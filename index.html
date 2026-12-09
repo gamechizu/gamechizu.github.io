@@ -203,6 +203,10 @@ select.pick{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(
 .wrong s{color:var(--bad)}
 .wrong b{color:var(--ok)}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
+.rate{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:8px;font-size:13px;color:var(--muted)}
+.rate p{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.rate .btn{min-height:38px;padding:6px 12px;font-size:13px}
+.rate a{color:var(--accent);font-weight:700}
 .resTop{display:grid;grid-template-columns:150px minmax(0,1fr);gap:48px;align-items:center;margin-bottom:14px}
 .dar{position:relative}
 .dar svg{width:100%;height:auto;display:block;transform-origin:50% 95%;animation:wob 1.3s ease-out}
@@ -250,6 +254,7 @@ const T = {
     hint3:'點地圖上任何地方都可以跳過去作答。',hintZoom:'車站密集的地方，先放大地圖會比較好放。',name:'名稱（漢字）',read:'讀音（平假名或羅馬拼音）',prev:'上一個',next:'下一個',filled:'已填 {n}/{N}',alldone:'全部放好了',alldone2:'點上方的「對答案」看看分數。',
     which:'這是哪裡？',placed:'這裡放的是：{x}',empty:'未放',score:'分數',time:'時間',retry:'再玩一次',seeMap:'看地圖',menu:'其他玩法',traps:'加入 1–2 個陷阱讀音',trapNote:'（常見錯讀）',trapOk:'成功避開陷阱',trapBad:'中了陷阱',
     you:'你答',right:'正確',namePts:'名稱',readPts:'讀音',lenient:'接受中文字形（縣、廣、兒…）',blank:'（空白）',newBest:'新紀錄！',
+    rateQ:'這次難度如何？',rate0:'太簡單',rate1:'剛剛好',rate2:'太難',rateThx:'謝謝！',fbQ:'想要其他地圖或有意見？',fbLink:'填寫意見表',
     leftQ1:'還有 {n} 個未放，確定要對答案嗎？',leftQ3:'還有 {n} 個未填，確定要對答案嗎？',leftSub:'未完成的會當作答錯。',keep:'繼續作答',
     tier2:'滿分！達摩兩隻眼都畫好了。',tier1:'好成績！先畫一隻眼，滿分再畫另一隻。',tier0:'達摩還在等你畫眼睛，再試一次吧！',fact:'日本人許願時會先為達摩畫一隻眼，願望達成後再畫另一隻。',
     hk2:'滿分！一籠蝦餃全到齊。',hk1:'好成績！再多答對幾個就滿籠了。',hk0:'蒸籠還空空的，再試一次吧！',hkfact:'港式飲茶的蝦餃，通常一籠有三到四隻。'},
@@ -260,6 +265,7 @@ const T = {
     hint3:'地図のどこでもタップするとその場所に移動します。',hintZoom:'駅が密集しているところは、地図を拡大すると置きやすくなります。',name:'名前（漢字）',read:'読み（ひらがな・ローマ字）',prev:'前へ',next:'次へ',filled:'入力済み {n}/{N}',alldone:'全部置けました',alldone2:'上の「答え合わせ」でスコアを確認。',
     which:'ここはどこ？',placed:'ここ：{x}',empty:'未配置',score:'スコア',time:'時間',retry:'もう一回',seeMap:'地図を見る',menu:'ほかのモード',traps:'ひっかけの読みを1〜2個まぜる',trapNote:'（よくある読み間違い）',trapOk:'ひっかけを回避',trapBad:'ひっかけに注意',
     you:'あなた',right:'正解',namePts:'名前',readPts:'読み',lenient:'中国語の字体も可（縣・廣・兒…）',blank:'（空欄）',newBest:'新記録！',
+    rateQ:'今回の難しさは？',rate0:'かんたん',rate1:'ちょうどいい',rate2:'むずかしい',rateThx:'ありがとうございます！',fbQ:'ほかの地図のリクエストやご意見は？',fbLink:'意見フォームへ',
     leftQ1:'まだ {n} 個置いていません。答え合わせしますか？',leftQ3:'まだ {n} 個が空欄です。答え合わせしますか？',leftSub:'残りは不正解になります。',keep:'続ける',
     tier2:'満点！だるまに両目が入りました。',tier1:'いい調子！片目を入れて、満点でもう片方を。',tier0:'だるまはまだ目を待っています。もう一回！',fact:'願いをかけて片目を入れ、かなったらもう片方の目を入れます。',
     hk2:'満点！せいろにエビ餃子がそろいました。',hk1:'いい調子！あと少しでせいろがいっぱい。',hk0:'せいろはまだ空っぽ。もう一回！',hkfact:'香港の飲茶のエビ餃子は、ふつう一つのせいろに3〜4個です。'},
@@ -270,6 +276,7 @@ const T = {
     hint3:'Tap any place on the map to jump to it.',hintZoom:'Where stations are close together, zoom in first to place them more easily.',name:'Name (kanji)',read:'Reading (hiragana or romaji)',prev:'Previous',next:'Next',filled:'{n}/{N} filled',alldone:'All placed',alldone2:'Press "Check answers" at the top.',
     which:'Which prefecture is this?',placed:'Placed here: {x}',empty:'Empty',score:'Score',time:'Time',retry:'Play again',seeMap:'See map',menu:'Other modes',traps:'Mix in 1–2 trick readings',trapNote:' (common misreading)',trapOk:'Dodged the trick',trapBad:'Fell for the trick',
     you:'You',right:'Answer',namePts:'Names',readPts:'Readings',lenient:'Accept Chinese forms (縣, 廣, 兒…)',blank:'(blank)',newBest:'New best!',
+    rateQ:'How hard was this?',rate0:'Too easy',rate1:'Just right',rate2:'Too hard',rateThx:'Thanks!',fbQ:'Want another map or have feedback?',fbLink:'Send feedback',
     leftQ1:'{n} names are not placed yet. Check answers anyway?',leftQ3:'{n} places are still empty. Check answers anyway?',leftSub:'Anything unfinished counts as wrong.',keep:'Keep playing',
     tier2:'Perfect! The daruma gets both eyes.',tier1:'Nice! One eye now, the other when you get full marks.',tier0:'The daruma is still waiting for its eyes. Try again!',fact:'In Japan you paint one eye on a daruma when you make a wish, and the other when it comes true.',
     hk2:'Perfect! A full basket of har gow.',hk1:'Nice! A few more and the basket is full.',hk0:'The steamer is still empty. Try again!',hkfact:'At a Hong Kong dim sum table, har gow usually come three or four to a basket.'}
@@ -675,7 +682,7 @@ function targetsFor(mode){
   return [...new Set(ls.flatMap(l => l.segs.flat()))];
 }
 function start(mode){
-  Object.assign(S, { mode, placed: {}, typed: {}, sel: null, focus: null, checked: false, res: null, t0: Date.now(), tEnd: 0 });
+  Object.assign(S, { mode, placed: {}, typed: {}, sel: null, focus: null, checked: false, res: null, rated: '', t0: Date.now(), tEnd: 0 });
   S.targets = targetsFor(mode); S.order = shuffle([...S.targets]);
   S.traps = mode === 'reading' && opt.traps ? shuffle(TRAPS.map((_, i) => '~' + i)).slice(0, 1 + (Math.random() < .5)) : [];
   S.tray = shuffle([...S.order, ...S.traps]);
@@ -764,6 +771,16 @@ function confetti(){
   c.innerHTML = Array.from({ length: 60 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cols[i % 5]};animation-duration:${2.2 + Math.random() * 2}s;animation-delay:${Math.random() * .8}s"></i>`).join('');
   document.body.appendChild(c); setTimeout(() => c.remove(), 5200);
 }
+// Feedback on the results screen goes to a Google Form (no sign-in, no e-mail collected).
+// One tap on a difficulty button posts it in the background; only on the public site, so local testing is not recorded.
+const LIVE = location.hostname === 'gamechizu.github.io';
+const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfWzzJp6QamRsfRZBF6PD2GVghL5R22GA33T9HnXCTC4qKwjw/';
+const RATES = ['easy', 'ok', 'hard'];
+function formFields(rate){
+  const p = new URLSearchParams({ 'entry.1871834123': gameName(), 'entry.1730314147': `${S.res.pts}/${S.res.max}`, 'entry.2138500801': lang });
+  if (rate) p.set('entry.564606470', rate);
+  return p;
+}
 function showRes(fresh){
   const r = S.res, wrong = S.targets.filter(id => !r.items[id].ok), pct = r.pts / r.max;
   const lvl = pct === 1 ? 2 : pct >= .7 ? 1 : 0, hk = R.id === 'hongkong';
@@ -776,11 +793,19 @@ function showRes(fresh){
     ${S.traps.length ? `<p class="fact" style="margin-top:6px">${S.traps.map(id => { const hit = Object.values(S.placed).includes(id); return `${hit ? '✗' : '✓'} ${esc(t(hit ? 'trapBad' : 'trapOk'))}：<s>${esc(tokenText(id))}</s>`; }).join('<br>')}</p>` : ''}</div></div>
     ${wrong.length ? `<ul class="wrong">${wrong.map(id => `<li><s>${esc(r.items[id].you)}</s><br><b>${esc(r.items[id].ans)}</b></li>`).join('')}</ul>` : ''}
     <div class="acts"><button class="btn pri" type="button" data-a="retry">${esc(t('retry'))}</button>
-    <button class="btn" type="button" data-a="map">${esc(t('seeMap'))}</button><button class="btn" type="button" data-a="menu">${esc(t('menu'))}</button></div>`;
+    <button class="btn" type="button" data-a="map">${esc(t('seeMap'))}</button><button class="btn" type="button" data-a="menu">${esc(t('menu'))}</button></div>
+    <div class="rate"><p>${S.rated ? esc(t('rateThx')) : esc(t('rateQ')) + RATES.map((v, i) => ` <button class="btn" type="button" data-rate="${v}">${esc(t('rate' + i))}</button>`).join('')}</p>
+    <p>${esc(t('fbQ'))} <a href="${esc(FORM + 'viewform?usp=pp_url&' + formFields(S.rated))}" target="_blank" rel="noopener">${esc(t('fbLink'))} ↗</a></p></div>`;
   $('#resVeil').hidden = false;
   if (fresh && lvl === 2) confetti();
 }
 $('#res').addEventListener('click', e => {
+  const rb = e.target.closest('[data-rate]');
+  if (rb){
+    S.rated = rb.dataset.rate;
+    if (LIVE) fetch(FORM + 'formResponse', { method: 'POST', mode: 'no-cors', body: formFields(S.rated) }).catch(() => {});
+    showRes(); if (e.detail === 0) $('#res .rate a').focus(); return;
+  }
   const a = e.target.closest('[data-a]'); if (!a) return;
   const k = a.dataset.a;
   if (k === 'force'){ $('#resVeil').hidden = true; check(); }
@@ -859,7 +884,7 @@ async function openMap(id){
 }
 // Visitor counts (GoatCounter, no cookies). Only on the public site, so local testing is not counted.
 // To stop using it, remove this block and the track() calls.
-const GC_ON = location.hostname === 'gamechizu.github.io', gcQueue = [];
+const GC_ON = LIVE, gcQueue = [];
 function track(path, event){
   if (!GC_ON) return;
   const gc = window.goatcounter;
@@ -868,7 +893,7 @@ function track(path, event){
 if (GC_ON){
   window.goatcounter = { no_onload: true };
   const s = document.createElement('script');
-  s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = 'https://chizu.goatcounter.com/count';
+  s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = 'https://gamechizu.goatcounter.com/count';
   s.onload = () => { for (const [p, e] of gcQueue.splice(0)) track(p, e); };
   document.head.appendChild(s);
 }
