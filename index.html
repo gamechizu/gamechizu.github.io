@@ -169,6 +169,7 @@ aside{background:var(--panel);border-inline-start:1px solid var(--line);display:
 .card{background:var(--panel);border-radius:20px;max-width:760px;width:100%;padding:clamp(18px,3vw,32px);box-shadow:0 20px 60px #0006;max-height:calc(100dvh - 32px);overflow-y:auto}
 .card h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.05;text-wrap:balance}
 .card .lead{margin:8px 0 18px;color:var(--muted)}
+.card .copy{margin:18px 0 0;text-align:center;font-size:12px;color:var(--muted)}
 .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .back{background:none;border:0;color:var(--muted);padding:4px 0;font-size:14px;min-height:36px;margin:-6px 0 4px}
 .back:hover{color:var(--accent)}
@@ -807,7 +808,8 @@ function home(){
   const best = store.get('best', {});
   $('#start').innerHTML = `<h1>${esc(t('home'))}</h1><p class="lead">${esc(t('homeLead'))}</p>
     <div class="maps">${MAPS.map(m => `<a class="mapcard" href="#${m.id}"><div class="th">${thumbSvg(m.id)}</div>
-      <div class="tx"><h3>${esc(m.title[lang])}</h3><p>${esc(m.modes.map(x => t(x)).join(' · '))}</p><span class="go2">${esc(t('play'))} →</span></div></a>`).join('')}</div>`;
+      <div class="tx"><h3>${esc(m.title[lang])}</h3><p>${esc(m.modes.map(x => t(x)).join(' · '))}</p><span class="go2">${esc(t('play'))} →</span></div></a>`).join('')}</div>
+    <p class="copy">© 2026 Chizu</p>`;
   $('#startVeil').hidden = false;
 }
 function menu(){
