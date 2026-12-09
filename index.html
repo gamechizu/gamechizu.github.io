@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chizu · Map Puzzles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly study drill, tidy and calm, a little playful
+   IDEA: a school blank map (白地図) floating on an indigo sea with seigaiha waves
+   PICTURE: the map itself fills the first screen; the name tray sits beside it
+   COLOUR and TYPE: indigo band, pale sea, washi land, vermilion accent; M PLUS Rounded 1c
+   LAYOUT: header band, map + side tray (stacked on phones) */
+:root{color-scheme:light dark;
+--sea:light-dark(#cfe2ee,#0c1f31);--wave:light-dark(#b6d1e2,#14304a);--land:light-dark(#fbf8f1,#e9e2d2);
+--panel:light-dark(#fffdf8,#132a40);--ink:light-dark(#13263a,#e9f0f6);--muted:light-dark(#566879,#a2b5c8);
+--line:light-dark(#d6dfe7,#28445f);--chip:light-dark(#fff,#1b3753);--band:#16324f;
+--accent:light-dark(#d93d26,#ff6e55);--ok:light-dark(#178a55,#4fd193);--bad:light-dark(#d93d26,#ff7a63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Noto Sans JP",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:relative;z-index:41;background:var(--band);color:#fff;display:flex;align-items:center;gap:10px;padding:8px max(2vw,12px);flex:none;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:.02em;background:none;border:0;padding:4px 2px;color:#fff}
+.logo i{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#e2462f;font-style:normal;font-size:15px}
+.hud{display:flex;align-items:center;gap:8px;margin-inline-start:auto;flex-wrap:wrap}
+.pill{background:#ffffff1c;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hbtn{background:#ffffff1c;border:0;border-radius:999px;padding:6px 14px;min-height:36px;color:#fff;font-size:14px}
+.hbtn:hover{background:#ffffff33}
+.go{background:#e2462f;font-weight:700}
+.go:hover{background:#f05a42}
+.go:disabled{background:#ffffff14;color:#ffffff80;cursor:default}
+select.hbtn{appearance:none;padding-inline:12px}
+select.hbtn option{color:#13263a}
+.langbox{display:inline-flex;align-items:center;gap:6px;border:1px solid #ffffff45;cursor:pointer}
+.langbox select{appearance:none;background:none;border:0;color:#fff;font-size:14px;padding:0;cursor:pointer}
+.langbox select option{color:#13263a}
+</style>
+<header>
+  <button class="logo" id="home" type="button"><i>地</i><span>Chizu</span></button>
+  <div class="hud">
+    <span class="pill" id="lvl" hidden></span>
+    <span class="pill" id="prog" hidden></span>
+    <span class="pill" id="clock" hidden>0:00</span>
+    <button class="hbtn go" id="check" type="button" hidden disabled></button>
+    <label class="hbtn langbox"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="2"/></svg><select id="lang" aria-label="Language / 語言">
+      <option value="zh">中文</option><option value="ja">日本語</option><option value="en">English</option>
+    </select><span aria-hidden="true">▾</span></label>
+  </div>
+</header>
+
+<style>
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
+.mapbox{position:relative;min-height:0;overflow:hidden;background:var(--sea) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Cpath d='M0 20a20 20 0 0 1 40 0M-20 10a20 20 0 0 1 40 0M20 10a20 20 0 0 1 40 0' fill='none' stroke='%237fa7c4' stroke-opacity='.3'/%3E%3C/svg%3E")}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;display:block}
+#map path.a{fill:var(--land);stroke:#55606a;stroke-width:.7;vector-effect:non-scaling-stroke;stroke-linejoin:round;transition:fill .15s}
+#map path.a.g0{fill:#f3ecf7}#map path.a.g1{fill:#f6efdf}#map path.a.g2{fill:#e9f3e4}#map path.a.g3{fill:#eef4dc}
+#map path.a.g4{fill:#fbefdc}#map path.a.g5{fill:#f8e8e1}#map path.a.g6{fill:#fbe9ee}#map path.a.g7{fill:#f8e4dd}
+#map path.a.on{fill:#a9cbe8}
+#map path.a.hot{stroke:var(--accent);stroke-width:2.4}
+#map path.a.src{opacity:.45}
+#map path.a.focus{fill:#ffd36b;stroke:var(--accent);stroke-width:2.4}
+#map path.a.ok{fill:#9fdcbc}#map path.a.bad{fill:#f7aa9b}
+#map path.land{fill:#f7f4ec;stroke:#c3ccd3;stroke-width:.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#map .ln{fill:none;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#map .ln.dim{opacity:.16}
+#map circle.st{fill:#fff;stroke:#2c3a46;stroke-width:2;vector-effect:non-scaling-stroke}
+#map circle.st.dim{opacity:.3}
+#map circle.st.on{fill:#3d7cc9}
+#map circle.st.hot{stroke:var(--accent);stroke-width:4}
+#map circle.st.src{opacity:.35}
+#map circle.st.ok{fill:#2fae6e}#map circle.st.bad{fill:#e2462f}
+#map circle.hit{fill:transparent}
+#map text.sl{text-anchor:start}
+#map .inset{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+#map text{fill:#13263a;stroke:#fffdf6;stroke-width:3px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;pointer-events:none;font-weight:700}
+#map text .r{fill:#a2321f}
+#map text.badt{fill:#a2321f}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:20px;font-weight:700;box-shadow:0 2px 6px #0002}
+.status{position:absolute;left:12px;top:12px;right:12px;pointer-events:none}
+.status span{display:inline-block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:14px;box-shadow:0 2px 6px #0002;max-width:100%}
+.status span:empty{display:none}
+.credit{padding:6px 14px 8px;font-size:11px;color:var(--muted);border-top:1px solid var(--line)}
+.credit a{color:inherit}
+</style>
+<main>
+  <div class="mapbox">
+    <svg id="map" aria-label="Map"></svg>
+    <div class="status"><span id="status"></span></div>
+    <div class="zoom">
+      <button id="zin" type="button" aria-label="Zoom in">+</button>
+      <button id="zout" type="button" aria-label="Zoom out">−</button>
+      <button id="zfit" type="button" aria-label="Reset view">⤢</button>
+    </div>
+  </div>
+
+<style>
+aside{background:var(--panel);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.sidehead{padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.sidehead h2{margin:0;font-size:18px;line-height:1.3}
+.sidehead p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.tray{flex:1;overflow-y:auto;padding:12px 14px 20px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.chip{border:1px solid var(--line);background:var(--chip);border-radius:12px;padding:8px 12px;min-height:42px;font-size:16px;font-weight:700;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 1px 0 var(--line)}
+@media (hover:hover){.chip:hover{border-color:var(--accent)}}
+.chip.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.lift{transform:scale(1.08);box-shadow:0 6px 16px #0003}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-130%);background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 10px 24px #0004}
+.done{margin:auto;text-align:center;color:var(--muted);padding:20px}
+.done b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.type{padding:16px;display:grid;gap:12px}
+.type label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.type input{font-size:18px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--chip);min-height:46px}
+.type .row{display:flex;gap:8px}
+.type .row button{flex:1}
+.btn{border:1px solid var(--line);background:var(--chip);border-radius:12px;padding:10px 14px;min-height:44px;font-weight:700}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.where{font-size:22px;font-weight:800}
+.where small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+@media (max-width:820px){
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,42%)}
+  aside{border-inline-start:0;border-top:1px solid var(--line)}
+  .sidehead{padding:10px 14px 8px}.sidehead h2{font-size:16px}
+  .chip{font-size:15px;padding:7px 10px;min-height:40px}
+  .type{padding:12px;gap:8px}
+  .type .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #lvl{display:none}
+  .logo span,.langbox>span{display:none}
+  .zoom{right:8px;bottom:8px}.zoom button{width:40px;height:40px}
+  .status{left:8px;top:8px}
+  header{padding:6px 10px;gap:6px}.logo{font-size:17px}.logo i{width:26px;height:26px;font-size:13px}.pill{padding:3px 9px;font-size:13px}
+}
+</style>
+  <aside>
+    <div class="sidehead"><h2 id="sideTitle"></h2><p id="sideHint"></p></div>
+    <div class="tray" id="tray"></div>
+  </aside>
+</main>
+
+<style>
+.veil{position:fixed;inset:var(--hh,56px) 0 0 0;background:#0b1a2acc;display:grid;place-items:center;padding:16px;z-index:40;overflow-y:auto}
+.veil[hidden]{display:none}
+.card{background:var(--panel);border-radius:20px;max-width:760px;width:100%;padding:clamp(18px,3vw,32px);box-shadow:0 20px 60px #0006;max-height:calc(100dvh - 32px);overflow-y:auto}
+.card h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.05;text-wrap:balance}
+.card .lead{margin:8px 0 18px;color:var(--muted)}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.back{background:none;border:0;color:var(--muted);padding:4px 0;font-size:14px;min-height:36px;margin:-6px 0 4px}
+.back:hover{color:var(--accent)}
+select.pick{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--chip);min-height:40px;font-size:14px}
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.mapcard{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--chip);text-decoration:none;color:inherit;transition:transform .15s,border-color .15s}
+.mapcard:hover{transform:translateY(-3px);border-color:var(--accent)}
+.mapcard .th{background:var(--sea);aspect-ratio:4/3;position:relative;overflow:hidden}
+.mapcard .th svg{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);display:block}
+.mapcard .th path{fill:#fbf8f1;stroke:#8ea0ae;stroke-width:1}
+.mapcard .th polyline{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.mapcard .tx{padding:12px 16px 16px}
+.mapcard h3{margin:0;font-size:19px}
+.mapcard p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.mapcard .go2{display:inline-block;margin-top:10px;color:var(--accent);font-weight:700;font-size:14px}
+.lv{border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--chip)}
+.lv h3{margin:0;font-size:18px}
+.lv .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--band);color:#fff;font-size:14px;margin-inline-end:6px}
+.lv p{margin:0;font-size:14px;color:var(--muted);flex:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:none;padding:6px 4px;min-height:36px;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--band);color:#fff}
+.best{font-size:13px;color:var(--muted)}
+.tick{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.tick input{width:18px;height:18px}
+.big{font-size:clamp(48px,10vw,76px);font-weight:800;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.big small{font-size:.35em;color:var(--muted);font-weight:700}
+.sub{color:var(--muted);margin:6px 0 16px}
+.wrong{list-style:none;padding:2px;margin:0 0 18px;max-height:min(260px,32dvh);overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.wrong li{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px}
+.wrong s{color:var(--bad)}
+.wrong b{color:var(--ok)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.resTop{display:grid;grid-template-columns:150px minmax(0,1fr);gap:48px;align-items:center;margin-bottom:14px}
+.dar{position:relative}
+.dar svg{width:100%;height:auto;display:block;transform-origin:50% 95%;animation:wob 1.3s ease-out}
+@keyframes wob{0%{transform:rotate(-16deg)}30%{transform:rotate(11deg)}55%{transform:rotate(-6deg)}78%{transform:rotate(3deg)}100%{transform:rotate(0)}}
+.stamp{position:absolute;right:-34px;bottom:-8px;width:96px;height:96px;border:5px double #d93d26;border-radius:50%;color:#d93d26;display:grid;place-items:center;text-align:center;font-weight:800;font-size:13px;line-height:1.25;background:#fffbf3d9;transform:rotate(-14deg);animation:stamp .45s .4s both cubic-bezier(.3,1.6,.5,1)}
+@keyframes stamp{0%{opacity:0;transform:rotate(-14deg) scale(2.4)}100%{opacity:1;transform:rotate(-14deg) scale(1)}}
+.msg{font-weight:700;margin:10px 0 2px;font-size:17px}
+.fact{font-size:13px;color:var(--muted);margin:0}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:45}
+.conf i{position:absolute;top:-24px;width:9px;height:15px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(800deg)}}
+@media (max-width:520px){.resTop{grid-template-columns:104px minmax(0,1fr);gap:34px}.stamp{width:74px;height:74px;font-size:10.5px;right:-26px;bottom:-8px;border-width:4px}}
+@media (max-width:640px){.levels{grid-template-columns:minmax(0,1fr)}}
+.steam path{animation:rise 2.4s ease-in-out infinite;opacity:.7}
+.steam path:nth-child(2){animation-delay:.5s}.steam path:nth-child(3){animation-delay:1s}
+@keyframes rise{0%{transform:translateY(6px);opacity:0}40%{opacity:.75}100%{transform:translateY(-10px);opacity:0}}
+</style>
+<div class="veil" id="startVeil">
+  <div class="card" id="start"></div>
+</div>
+<div class="veil" id="resVeil" hidden>
+  <div class="card" id="res"></div>
+</div>
+
+<script>
+{
+/* ---------- maps on offer: each region is one data file plus the modes it supports ---------- */
+const MAPS = [
+  { id: 'japan', file: 'japan.json', modes: ['place', 'reading', 'type'], native: { zh: '漢字', ja: '漢字', en: 'Kanji' },
+    title: { zh: '日本 47 都道府縣', ja: '日本の都道府県', en: 'Japan · 47 prefectures' },
+    lead: { zh: '把日本 47 個都道府縣放回地圖上。地圖上不會顯示名稱。', ja: '日本の47都道府県を地図に戻そう。地図には名前が表示されません。', en: 'Put Japan\'s 47 prefectures back on the map. The map shows no names.' },
+    noun: { zh: '都道府縣', ja: '都道府県', en: 'prefecture' },
+    credit: { zh: '地圖資料：國土地理院「地球地圖日本」', ja: '地図データ：国土地理院「地球地図日本」', en: 'Map data: GSI Japan, Global Map Japan' } },
+  { id: 'hongkong', file: 'hongkong.json', modes: ['place', 'mtr'], native: { zh: '中文', ja: '中国語', en: 'Chinese' }, maxZoom: 16,
+    title: { zh: '香港 18 區與港鐵', ja: '香港 18区とMTR', en: 'Hong Kong · 18 districts & MTR' },
+    lead: { zh: '18 區在哪裡？港鐵站又在哪裡？地圖上不會顯示名稱。', ja: '18区はどこ？MTRの駅はどこ？地図には名前が表示されません。', en: 'Where are the 18 districts, and where is each MTR station? The map shows no names.' },
+    noun: { zh: '區', ja: '区', en: 'district' },
+    credit: { zh: '區界：Paul Chu「HKMap」（MIT）；車站位置：地政總署 iGeoCom（DATA.GOV.HK）', ja: '区界：Paul Chu「HKMap」（MIT）、駅の位置：地政総署 iGeoCom（DATA.GOV.HK）', en: 'Districts: HKMap by Paul Chu (MIT); stations: Lands Department iGeoCom via DATA.GOV.HK' } },
+];
+const T = {
+  zh:{home:'Chizu 地圖拼圖',homeLead:'把名稱放回地圖上。不用註冊，打開就能玩。',play:'開始玩',nModes:'{n} 種玩法',allMaps:'所有地圖',
+    place:'放名稱',placeD:'把 {n} 個{noun}的名稱拖到地圖上正確的位置。',reading:'配讀音',readingD:'地圖會顯示名稱，把讀音拖到每個都道府縣上。',type:'打字作答（達人）',typeD:'逐個都道府縣輸入名稱和讀音。',
+    mtr:'港鐵站',mtrD:'選一條綫，把站名拖到地圖上的車站。',line:'綫路',allLines:'全部綫',stations:'{n} 站',
+    en:'英文',kana:'平假名',romaji:'羅馬拼音',start:'開始',best:'最佳',check:'對答案',hint:'拖曳到地圖，或先點名稱再點地圖。地圖上的答案可以拖到別處修改（手機請長按），點一下則取回。',
+    hint3:'點地圖上任何地方都可以跳過去作答。',name:'名稱（漢字）',read:'讀音（平假名或羅馬拼音）',prev:'上一個',next:'下一個',filled:'已填 {n}/{N}',alldone:'全部放好了',alldone2:'點上方的「對答案」看看分數。',
+    which:'這是哪裡？',placed:'這裡放的是：{x}',empty:'未放',score:'分數',time:'時間',retry:'再玩一次',seeMap:'看地圖',menu:'其他玩法',traps:'加入 1–2 個陷阱讀音',trapNote:'（常見錯讀）',trapOk:'成功避開陷阱',trapBad:'中了陷阱',
+    you:'你答',right:'正確',namePts:'名稱',readPts:'讀音',lenient:'接受中文字形（縣、廣、兒…）',blank:'（空白）',newBest:'新紀錄！',
+    leftQ1:'還有 {n} 個未放，確定要對答案嗎？',leftQ3:'還有 {n} 個未填，確定要對答案嗎？',leftSub:'未完成的會當作答錯。',keep:'繼續作答',
+    tier2:'滿分！達摩兩隻眼都畫好了。',tier1:'好成績！先畫一隻眼，滿分再畫另一隻。',tier0:'達摩還在等你畫眼睛，再試一次吧！',fact:'日本人許願時會先為達摩畫一隻眼，願望達成後再畫另一隻。',
+    hk2:'滿分！一籠蝦餃全到齊。',hk1:'好成績！再多答對幾個就滿籠了。',hk0:'蒸籠還空空的，再試一次吧！',hkfact:'港式飲茶的蝦餃，通常一籠有三到四隻。'},
+  ja:{home:'Chizu 地図パズル',homeLead:'名前を地図に戻そう。登録なしですぐ遊べます。',play:'あそぶ',nModes:'{n} つのモード',allMaps:'すべての地図',
+    place:'名前を置く',placeD:'{n}の{noun}の名前を地図の正しい場所にドラッグ。',reading:'読みを合わせる',readingD:'名前が表示された地図に、読みをドラッグ。',type:'入力で答える（達人）',typeD:'都道府県ごとに名前と読みを入力。',
+    mtr:'MTRの駅',mtrD:'路線を選んで、駅名を地図上の駅にドラッグ。',line:'路線',allLines:'全路線',stations:'{n} 駅',
+    en:'英語',kana:'ひらがな',romaji:'ローマ字',start:'スタート',best:'ベスト',check:'答え合わせ',hint:'地図にドラッグ、または名前→地図の順にタップ。置いた答えは地図上でドラッグして移動（スマホは長押し）、タップで戻せます。',
+    hint3:'地図のどこでもタップするとその場所に移動します。',name:'名前（漢字）',read:'読み（ひらがな・ローマ字）',prev:'前へ',next:'次へ',filled:'入力済み {n}/{N}',alldone:'全部置けました',alldone2:'上の「答え合わせ」でスコアを確認。',
+    which:'ここはどこ？',placed:'ここ：{x}',empty:'未配置',score:'スコア',time:'時間',retry:'もう一回',seeMap:'地図を見る',menu:'ほかのモード',traps:'ひっかけの読みを1〜2個まぜる',trapNote:'（よくある読み間違い）',trapOk:'ひっかけを回避',trapBad:'ひっかけに注意',
+    you:'あなた',right:'正解',namePts:'名前',readPts:'読み',lenient:'中国語の字体も可（縣・廣・兒…）',blank:'（空欄）',newBest:'新記録！',
+    leftQ1:'まだ {n} 個置いていません。答え合わせしますか？',leftQ3:'まだ {n} 個が空欄です。答え合わせしますか？',leftSub:'残りは不正解になります。',keep:'続ける',
+    tier2:'満点！だるまに両目が入りました。',tier1:'いい調子！片目を入れて、満点でもう片方を。',tier0:'だるまはまだ目を待っています。もう一回！',fact:'願いをかけて片目を入れ、かなったらもう片方の目を入れます。',
+    hk2:'満点！せいろにエビ餃子がそろいました。',hk1:'いい調子！あと少しでせいろがいっぱい。',hk0:'せいろはまだ空っぽ。もう一回！',hkfact:'香港の飲茶のエビ餃子は、ふつう一つのせいろに3〜4個です。'},
+  en:{home:'Chizu map puzzles',homeLead:'Put the names back on the map. No sign-up, just play.',play:'Play',nModes:'{n} ways to play',allMaps:'All maps',
+    place:'Place the names',placeD:'Drag all {n} {noun} names onto the right places on the map.',reading:'Match the readings',readingD:'The map shows each name. Drag its reading onto it.',type:'Type the answers (Expert)',typeD:'Type the name and reading of each prefecture.',
+    mtr:'MTR stations',mtrD:'Pick a line and drag each station name onto its stop.',line:'Line',allLines:'All lines',stations:'{n} stations',
+    en:'English',kana:'Hiragana',romaji:'Romaji',start:'Start',best:'Best',check:'Check answers',hint:'Drag onto the map, or tap a name then tap the map. Drag a placed answer to move it (long-press on phones), or tap it to take it back.',
+    hint3:'Tap any place on the map to jump to it.',name:'Name (kanji)',read:'Reading (hiragana or romaji)',prev:'Previous',next:'Next',filled:'{n}/{N} filled',alldone:'All placed',alldone2:'Press "Check answers" at the top.',
+    which:'Which prefecture is this?',placed:'Placed here: {x}',empty:'Empty',score:'Score',time:'Time',retry:'Play again',seeMap:'See map',menu:'Other modes',traps:'Mix in 1–2 trick readings',trapNote:' (common misreading)',trapOk:'Dodged the trick',trapBad:'Fell for the trick',
+    you:'You',right:'Answer',namePts:'Names',readPts:'Readings',lenient:'Accept Chinese forms (縣, 廣, 兒…)',blank:'(blank)',newBest:'New best!',
+    leftQ1:'{n} names are not placed yet. Check answers anyway?',leftQ3:'{n} places are still empty. Check answers anyway?',leftSub:'Anything unfinished counts as wrong.',keep:'Keep playing',
+    tier2:'Perfect! The daruma gets both eyes.',tier1:'Nice! One eye now, the other when you get full marks.',tier0:'The daruma is still waiting for its eyes. Try again!',fact:'In Japan you paint one eye on a daruma when you make a wish, and the other when it comes true.',
+    hk2:'Perfect! A full basket of har gow.',hk1:'Nice! A few more and the basket is full.',hk0:'The steamer is still empty. Try again!',hkfact:'At a Hong Kong dim sum table, har gow usually come three or four to a basket.'}
+};
+const ICON = { place: '地', reading: '音', type: '字', mtr: '鐵' };
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = { get(k, d){ try{ const v = localStorage.getItem('chizu-' + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('chizu-' + k, JSON.stringify(v)); }catch(e){} } };
+const nav = (navigator.language || 'en').toLowerCase();
+let lang = store.get('lang', nav.startsWith('zh') ? 'zh' : nav.startsWith('ja') ? 'ja' : 'en');
+const t = (k, v = {}) => (T[lang][k] || k).replace(/\{(\w+)\}/g, (_, n) => v[n]);
+const opt = Object.assign({ nameStyle: lang === 'en' ? 'en' : 'native', readStyle: 'kana', lenient: false, traps: true, line: 'ISL' }, store.get('opt', {}));
+
+const svg = $('#map'), NS = 'http://www.w3.org/2000/svg';
+let M = null, R = null, vb = null, els = {}, labels = {}, byId = {}, thumbs = null;
+const cache = {};
+const S = { mode: '', placed: {}, typed: {}, sel: null, focus: null, checked: false, res: null, t0: 0, tEnd: 0, order: [], tray: [], traps: [], targets: [] };
+const N = () => S.targets.length;
+
+/* ---------- answer checking (typing mode, Japan) ---------- */
+const SUF = { '県': ['けん', 'ken'], '都': ['と', 'to'], '府': ['ふ', 'fu'] };
+const HANZI = { '縣': '県', '廣': '広', '兒': '児', '德': '徳', '靜': '静', '繩': '縄', '瀉': '潟' };
+const kata2hira = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+const romaNorm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '')
+  .replace(/shi/g, 'si').replace(/chi/g, 'ti').replace(/tsu/g, 'tu').replace(/fu/g, 'hu').replace(/ji/g, 'zi')
+  .replace(/sh/g, 'sy').replace(/ch/g, 'ty').replace(/j/g, 'zy').replace(/m(?=[bmp])/g, 'n')
+  .replace(/oh(?![aiueo])/g, 'o').replace(/ou/g, 'o').replace(/oo/g, 'o').replace(/uu/g, 'u');
+function nameOk(input, a){
+  let s = (input || '').replace(/\s/g, '');
+  if (opt.lenient) s = [...s].map(c => HANZI[c] || c).join('');
+  if (s === a.name) return true;
+  return a.id !== '01' && SUF[a.name.slice(-1)] && s === a.name.slice(0, -1);
+}
+function readOk(input, a){
+  const s = kata2hira((input || '').trim().toLowerCase()).replace(/\s|・|-/g, '');
+  if (!s) return false;
+  const suf = SUF[a.name.slice(-1)];
+  if (/[ぁ-ゖー]/.test(s)) return s === a.kana || (a.id !== '01' && suf && s === a.kana.slice(0, -suf[0].length));
+  const r = romaNorm(s), base = romaNorm(a.en);
+  return r === base || (a.id !== '01' && suf && r === base + romaNorm(suf[1]));
+}
+
+/* ---------- map drawing ---------- */
+const isPt = id => !!(R.points && byId[id] && byId[id].x != null);
+const lineOf = id => R.lines.find(l => l.id === id);
+function selLines(){ return S.mode !== 'mtr' ? [] : opt.line === 'all' ? R.lines : [lineOf(opt.line) || R.lines[0]]; }
+function buildMap(){
+  svg.innerHTML = ''; els = {}; labels = {};
+  const g = document.createElementNS(NS, 'g'), lg = document.createElementNS(NS, 'g');
+  const mtr = S.mode === 'mtr';
+  (R.insets || []).forEach(i => g.insertAdjacentHTML('beforeend', `<rect class="inset" x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" rx="6"/>`));
+  for (const a of R.areas){
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', a.d);
+    if (mtr) p.setAttribute('class', 'land');
+    else { p.setAttribute('class', 'a g' + a.group); p.dataset.id = a.id; els[a.id] = p; }
+    g.appendChild(p);
+    if (!mtr){
+      if (a.hit) g.insertAdjacentHTML('beforeend', `<circle cx="${a.lx}" cy="${a.ly}" r="${a.hit}" fill="transparent" data-id="${a.id}"/>`);
+      const tx = document.createElementNS(NS, 'text'); tx.setAttribute('x', a.lx); tx.setAttribute('y', a.ly); lg.appendChild(tx); labels[a.id] = tx;
+    }
+  }
+  if (mtr){
+    const on = new Set(selLines().map(l => l.id)), tg = new Set(S.targets);
+    const xy = id => byId[id].x + ',' + byId[id].y;
+    for (const l of R.lines) for (const sg of l.segs)
+      g.insertAdjacentHTML('beforeend', `<polyline class="ln${on.has(l.id) ? '' : ' dim'}" stroke="${l.color}" points="${sg.map(xy).join(' ')}"/>`);
+    const hits = document.createElementNS(NS, 'g');
+    for (const p of R.points){
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('class', 'st' + (tg.has(p.id) ? '' : ' dim'));
+      g.appendChild(c); els[p.id] = c;
+      if (tg.has(p.id)){
+        hits.insertAdjacentHTML('beforeend', `<circle class="hit" cx="${p.x}" cy="${p.y}" data-id="${p.id}"/>`);
+        const tx = document.createElementNS(NS, 'text'); tx.setAttribute('class', 'sl'); lg.appendChild(tx); labels[p.id] = tx;
+      }
+    }
+    g.appendChild(hits);
+  }
+  svg.append(g, lg);
+  fit();
+}
+const scr = () => { const b = svg.getBoundingClientRect(); return Math.min(b.width / vb.w, b.height / vb.h) || 1; };
+const maxK = () => (M && M.maxZoom) || 9;
+function setVB(){
+  vb.x = Math.min(Math.max(vb.x, -vb.w * .4), R.w - vb.w * .6); vb.y = Math.min(Math.max(vb.y, -vb.h * .4), R.h - vb.h * .6);
+  svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  drawLabels();
+}
+function fitBox(x0, y0, x1, y1){
+  const k = Math.min(Math.max(Math.min(R.w / (x1 - x0), R.h / (y1 - y0)), 1), maxK()), w = R.w / k, h = R.h / k;
+  vb = { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h }; setVB();
+}
+function fit(){
+  if (S.mode === 'mtr' && S.targets.length){
+    const ps = S.targets.map(id => byId[id]), xs = ps.map(p => p.x), ys = ps.map(p => p.y);
+    const pad = 14; fitBox(Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad); return;
+  }
+  vb = { x: 0, y: 0, w: R.w, h: R.h }; setVB();
+}
+function zoomAt(f, cx, cy){
+  const k = R.w / vb.w, nk = Math.min(Math.max(k * f, 1), maxK()), nw = R.w / nk, nh = R.h / nk;
+  if (cx == null){ cx = vb.x + vb.w / 2; cy = vb.y + vb.h / 2; }
+  vb = { x: cx - (cx - vb.x) * nw / vb.w, y: cy - (cy - vb.y) * nh / vb.h, w: nw, h: nh }; setVB();
+}
+function toSvg(x, y){ const p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+function focusOn(a){
+  const size = Math.max(a.w, a.h);
+  let k = R.w / vb.w;
+  if (size * scr() < 60) k = Math.min(maxK(), Math.max(k, 90 / (size * scr() / k)));
+  const nw = R.w / k, nh = R.h / k;
+  vb = { x: a.lx - nw / 2, y: a.ly - nh / 2, w: nw, h: nh }; setVB();
+}
+
+const TRAPS = [['08', 'いばらぎけん', 'Ibaragi'], ['44', 'おおわけけん', 'Owake'], ['21', 'きふけん', 'Kifu'], ['38', 'あいひめけん', 'Aihime'], ['10', 'ぐんばけん', 'Gunba'],
+  ['25', 'じがけん', 'Jiga'], ['24', 'みしげけん', 'Mishige'], ['09', 'とちきけん', 'Tochiki'], ['04', 'みやしろけん', 'Miyashiro'], ['39', 'たかちけん', 'Takachi'], ['12', 'せんばけん', 'Senba'], ['28', 'へいこけん', 'Heiko']];
+const isTrap = id => id[0] === '~';
+const nameOf = o => opt.nameStyle === 'en' ? o.en : o.name;
+const readOf = a => opt.readStyle === 'romaji' ? a.en : a.kana;
+const tokenText = id => { if (isTrap(id)){ const tr = TRAPS[+id.slice(1)]; return opt.readStyle === 'romaji' ? tr[2] : tr[1]; } const o = byId[id]; return S.mode === 'reading' ? readOf(o) : nameOf(o); };
+
+function drawLabels(){
+  if (!R || !S.mode) { for (const k in labels) labels[k].textContent = ''; sizePoints(); return; }
+  const s = scr(), fs = 13 / s, cand = [];
+  const width = str => [...str].reduce((m, c) => m + (c.charCodeAt(0) > 255 ? 13 : 7.5), 0);
+  for (const id of S.targets){
+    const o = byId[id], tx = labels[id], pt = isPt(id);
+    let l1 = '', l2 = '', bad = false;
+    if (S.mode === 'reading') l1 = o.name;
+    if (S.checked){
+      if (S.mode === 'type'){ l1 = o.name; l2 = readOf(o); }
+      else if (S.mode === 'reading') l2 = tokenText(id);
+      else l1 = tokenText(id);
+      bad = !S.res.items[id].ok;
+    } else if (S.mode === 'reading'){ if (S.placed[id]) l2 = tokenText(S.placed[id]); }
+    else if (S.mode === 'type'){ if (S.typed[id]){ l1 = S.typed[id].n || ''; l2 = S.typed[id].r || ''; } }
+    else if (S.placed[id]) l1 = tokenText(S.placed[id]);
+    tx.textContent = ''; tx.setAttribute('font-size', fs); tx.style.strokeWidth = (3 / s) + 'px'; tx.setAttribute('class', (pt ? 'sl' : '') + (bad ? ' badt' : ''));
+    const lines = (l1 ? 1 : 0) + (l2 ? 1 : 0);
+    if (!lines) continue;
+    const w = Math.max(width(l1), width(l2)) + 4, h = lines * 16;
+    if (pt){ cand.push({ id, x: o.x + 8 / s, y: o.y, l1, l2, lines, w: w / s, h: h / s, pt, pri: S.focus === id ? 1e9 : 1 }); continue; }
+    const fits = o.w * s >= w * .85 && o.h * s >= h * .8;
+    if (fits || S.focus === id) cand.push({ id, x: o.lx, y: o.ly, l1, l2, lines, w: w / s, h: h / s, pri: S.focus === id ? 1e9 : o.w * o.h });
+  }
+  cand.sort((p, q) => q.pri - p.pri);
+  const taken = [];
+  if (S.mode === 'mtr') for (const id of S.targets){ const o = byId[id], r = 6 / s; taken.push([o.x - r, o.y - r, o.x + r, o.y + r]); }
+  for (const c of cand){
+    const box = c.pt ? [c.x, c.y - c.h / 2, c.x + c.w, c.y + c.h / 2] : [c.x - c.w / 2, c.y - c.h / 2, c.x + c.w / 2, c.y + c.h / 2];
+    if (c.pri < 1e9 && taken.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+    taken.push(box);
+    const y0 = c.lines === 2 ? -.6 : 0;
+    labels[c.id].innerHTML = (c.l1 ? `<tspan x="${c.x}" y="${c.y}" dy="${y0}em">${esc(c.l1)}</tspan>` : '') + (c.l2 ? `<tspan x="${c.x}" ${c.l1 ? 'dy="1.2em"' : `y="${c.y}" dy="${y0}em"`} class="${S.mode === 'reading' ? 'r' : ''}">${esc(c.l2)}</tspan>` : '');
+  }
+  sizePoints();
+}
+function sizePoints(){
+  if (!R || !R.points || S.mode !== 'mtr') return;
+  const s = scr();
+  for (const p of R.points){ const c = els[p.id]; if (c) c.setAttribute('r', (c.classList.contains('dim') ? 3 : 5.5) / s); }
+  svg.querySelectorAll('circle.hit').forEach(c => c.setAttribute('r', 13 / s));
+}
+function paint(){
+  for (const id of S.targets){
+    const c = els[id].classList;
+    c.toggle('on', !S.checked && (S.mode === 'type' ? !!(S.typed[id] && (S.typed[id].n || S.typed[id].r)) : !!S.placed[id]));
+    c.toggle('focus', !S.checked && S.mode === 'type' && S.focus === id);
+    c.toggle('ok', S.checked && S.res.items[id].ok);
+    c.toggle('bad', S.checked && !S.res.items[id].ok);
+  }
+  drawLabels(); hud();
+}
+
+/* ---------- map gestures ---------- */
+const ptrs = new Map(); let gest = null;
+const isTarget = id => id && S.targets.includes(id);
+svg.addEventListener('pointerdown', e => {
+  svg.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const el = e.target.closest && e.target.closest('[data-id]'), id = el ? el.dataset.id : null;
+  if (gest){ clearTimeout(gest.timer); if (gest.mv) finishMv(false); }
+  gest = { id, x: e.clientX, y: e.clientY, vb: { ...vb }, moved: ptrs.size > 1, pinch: null, touch: e.pointerType !== 'mouse', pid: e.pointerId };
+  // a placed answer can be picked up and moved: at once with a mouse, after a long press on touch
+  if (ptrs.size === 1 && isTarget(id) && S.placed[id] && S.mode !== 'type' && !S.checked){
+    gest.pick = id;
+    if (!gest.touch) gest.ready = true;
+    else gest.timer = setTimeout(() => { if (gest && gest.pick === id && !gest.moved && ptrs.size === 1){ gest.ready = true; setHot(id); try { navigator.vibrate && navigator.vibrate(15); } catch (er) {} } }, 280);
+  }
+});
+function startMv(x, y){
+  const tok = S.placed[gest.pick], g = document.createElement('div');
+  g.className = 'chip ghost'; g.textContent = tokenText(tok); document.body.appendChild(g);
+  gest.mv = { tok, g }; gest.moved = true; els[gest.pick].classList.add('src'); moveMv(x, y);
+}
+function hitAt(x, y){ const el = document.elementFromPoint(x, y), p = el && el.closest && el.closest('#map [data-id]'); return p && isTarget(p.dataset.id) ? p.dataset.id : null; }
+function moveMv(x, y){ gest.mv.g.style.left = x + 'px'; gest.mv.g.style.top = y + 'px'; setHot(hitAt(x, y)); }
+function finishMv(drop){
+  const from = gest.pick, to = hot;
+  gest.mv.g.remove(); els[from].classList.remove('src'); setHot(null); gest.mv = null;
+  if (!drop) return;
+  const tok = S.placed[from];
+  if (to && to !== from){ const other = S.placed[to]; S.placed[to] = tok; if (other) S.placed[from] = other; else delete S.placed[from]; }
+  else if (!to) delete S.placed[from];
+  S.sel = null; renderTray(); paint(); status(to || null);
+}
+svg.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)){ hover(e); return; }
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (!gest) return;
+  if (ptrs.size === 2){
+    clearTimeout(gest.timer); if (gest.mv) finishMv(false); gest.ready = false;
+    const [p, q] = [...ptrs.values()], d = Math.hypot(p.x - q.x, p.y - q.y), m = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+    if (gest.pinch){ const c = toSvg(m.x, m.y); zoomAt(d / gest.pinch.d, c.x, c.y);
+      const s = scr(); vb.x -= (m.x - gest.pinch.m.x) / s; vb.y -= (m.y - gest.pinch.m.y) / s; setVB(); }
+    gest.pinch = { d, m }; gest.moved = true; return;
+  }
+  const dx = e.clientX - gest.x, dy = e.clientY - gest.y, dist = Math.hypot(dx, dy);
+  if (gest.mv){ moveMv(e.clientX, e.clientY); return; }
+  if (gest.ready && dist > (gest.touch ? 2 : 5)){ startMv(e.clientX, e.clientY); return; }
+  if (!gest.moved && dist > 6){ gest.moved = true; clearTimeout(gest.timer); }
+  if (gest.moved && !gest.pinch){ const s = scr(); vb = { ...gest.vb, x: gest.vb.x - dx / s, y: gest.vb.y - dy / s }; setVB(); }
+});
+const endPtr = e => {
+  ptrs.delete(e.pointerId);
+  if (gest){
+    clearTimeout(gest.timer);
+    if (gest.mv) finishMv(e.type === 'pointerup');
+    else if (!gest.moved && e.type === 'pointerup' && !(gest.ready && gest.touch)) tapArea(gest.id);
+    else if (gest.ready && gest.touch) setHot(null);
+  }
+  if (!ptrs.size) gest = null; else if (gest){ gest.pinch = null; const [p] = [...ptrs.values()]; Object.assign(gest, { x: p.x, y: p.y, vb: { ...vb } }); }
+};
+svg.addEventListener('pointerup', endPtr); svg.addEventListener('pointercancel', endPtr);
+svg.addEventListener('wheel', e => { e.preventDefault(); if (!R) return; const c = toSvg(e.clientX, e.clientY); zoomAt(Math.exp(-e.deltaY * .0015), c.x, c.y); }, { passive: false });
+$('#zin').onclick = () => R && zoomAt(1.5); $('#zout').onclick = () => R && zoomAt(1 / 1.5); $('#zfit').onclick = () => R && fit();
+let hot = null;
+function setHot(id){ if (hot === id) return; if (hot && els[hot]) els[hot].classList.remove('hot'); hot = id; if (id && els[id]) els[id].classList.add('hot'); }
+function hover(e){ if (e.pointerType !== 'mouse' || !S.mode) return; const el = e.target.closest && e.target.closest('#map [data-id]'), id = el && isTarget(el.dataset.id) ? el.dataset.id : null; setHot(id); status(id); }
+function status(id){
+  const st = $('#status');
+  if (!id || !S.mode){ st.textContent = ''; return; }
+  const o = byId[id];
+  if (S.checked){ st.textContent = S.res.items[id].text; return; }
+  if (S.mode === 'reading') st.textContent = o.name + (S.placed[id] ? ' ← ' + tokenText(S.placed[id]) : '');
+  else if (S.mode === 'type') st.textContent = '';
+  else st.textContent = S.placed[id] ? t('placed', { x: tokenText(S.placed[id]) }) : (S.sel ? '' : t('empty'));
+}
+function tapArea(id){
+  if (!isTarget(id)) return;
+  status(id);
+  if (S.checked) return;
+  if (S.mode === 'type'){ setFocus(id, false); return; }
+  if (S.sel){ place(id, S.sel); return; }
+  if (S.placed[id]){ const tok = S.placed[id]; delete S.placed[id]; S.sel = tok; renderTray(); paint(); status(id); }
+}
+
+/* ---------- tray ---------- */
+function place(id, tok){
+  for (const k in S.placed) if (S.placed[k] === tok) delete S.placed[k];
+  S.placed[id] = tok; S.sel = null; renderTray(); paint(); status(id);
+}
+function renderTray(){
+  const tr = $('#tray');
+  if (S.mode === 'type') return;
+  const used = new Set(Object.values(S.placed)), left = S.tray.filter(id => !used.has(id));
+  if (!left.length){ tr.innerHTML = `<p class="done"><b>${esc(t('alldone'))}</b>${esc(t('alldone2'))}</p>`; return; }
+  tr.innerHTML = (Object.keys(S.placed).length === N() ? `<p class="done" style="width:100%;padding:8px 0"><b>${esc(t('alldone'))}</b>${esc(t('alldone2'))}</p>` : '') + left.map(id => `<button type="button" class="chip${S.sel === id ? ' sel' : ''}" data-tok="${esc(id)}">${esc(tokenText(id))}</button>`).join('');
+}
+let drag = null;
+const tray = $('#tray');
+tray.addEventListener('pointerdown', e => {
+  const c = e.target.closest('.chip'); if (!c || S.checked) return;
+  drag = { tok: c.dataset.tok, el: c, x: e.clientX, y: e.clientY, active: false, touch: e.pointerType !== 'mouse', pid: e.pointerId, timer: 0 };
+  if (drag.touch) drag.timer = setTimeout(() => { if (drag && !drag.cancel) startDrag(e.clientX, e.clientY); }, 220);
+});
+function startDrag(x, y){
+  drag.active = true; drag.el.classList.add('lift');
+  const g = document.createElement('div'); g.className = 'chip ghost'; g.textContent = drag.el.textContent; document.body.appendChild(g); drag.ghost = g; moveGhost(x, y);
+}
+function moveGhost(x, y){ drag.ghost.style.left = x + 'px'; drag.ghost.style.top = y + 'px'; setHot(hitAt(x, y)); }
+window.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  const d = Math.hypot(e.clientX - drag.x, e.clientY - drag.y);
+  if (!drag.active){
+    if (drag.touch){ if (d > 8){ clearTimeout(drag.timer); drag.cancel = true; } return; }
+    if (d > 5) startDrag(e.clientX, e.clientY); else return;
+  }
+  moveGhost(e.clientX, e.clientY);
+});
+window.addEventListener('touchmove', e => { if (drag && drag.active) e.preventDefault(); }, { passive: false });
+const endDrag = e => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  clearTimeout(drag.timer);
+  const d = drag; drag = null;
+  if (d.active){
+    d.ghost.remove(); d.el.classList.remove('lift');
+    const id = hot; setHot(null);
+    if (id && e.type === 'pointerup') place(id, d.tok);
+  } else if (!d.cancel && e.type === 'pointerup'){
+    S.sel = S.sel === d.tok ? null : d.tok; renderTray(); status(null);
+  }
+};
+window.addEventListener('pointerup', endDrag); window.addEventListener('pointercancel', endDrag);
+tray.addEventListener('click', e => { const c = e.target.closest('.chip'); if (c && e.detail === 0 && !S.checked){ S.sel = S.sel === c.dataset.tok ? null : c.dataset.tok; renderTray(); const n = [...tray.querySelectorAll('.chip')].find(x => x.dataset.tok === c.dataset.tok); n && n.focus(); } });
+tray.addEventListener('contextmenu', e => { if (e.target.closest('.chip')) e.preventDefault(); });
+
+/* ---------- typing mode ---------- */
+const filled = () => S.mode === 'type' ? Object.values(S.typed).filter(x => x.n || x.r).length : Object.keys(S.placed).length;
+function renderType(){
+  const tr = $('#tray'), v = S.typed[S.focus] || {};
+  tr.innerHTML = `<div class="type" style="width:100%">
+    <div class="where">${esc(t('which'))}<small>${esc(t('filled', { n: filled(), N: N() }))}</small></div>
+    <div class="two"><label>${esc(t('name'))}<input id="inN" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" lang="ja" value="${esc(v.n || '')}"></label>
+    <label>${esc(t('read'))}<input id="inR" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" lang="ja" value="${esc(v.r || '')}"></label></div>
+    <div class="row"><button type="button" class="btn" id="pv">← ${esc(t('prev'))}</button><button type="button" class="btn pri" id="nx">${esc(t('next'))} →</button></div></div>`;
+  const inN = $('#inN'), inR = $('#inR');
+  const save = () => { S.typed[S.focus] = { n: inN.value.trim(), r: inR.value.trim() }; paint(); tr.querySelector('.where small').textContent = t('filled', { n: filled(), N: N() }); };
+  inN.oninput = inR.oninput = save;
+  inN.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing){ e.preventDefault(); inR.focus(); } };
+  inR.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing){ e.preventDefault(); step(1); } };
+  $('#pv').onclick = () => step(-1); $('#nx').onclick = () => step(1);
+}
+function step(d){
+  const n = N(), i = S.order.indexOf(S.focus);
+  let j = (i + d + n) % n;
+  for (let k = 1; k < n; k++){ const c = S.order[((i + d * k) % n + n) % n], v = S.typed[c]; if (d < 0 || !v || !v.n || !v.r){ j = ((i + d * k) % n + n) % n; break; } }
+  setFocus(S.order[j], true);
+}
+function setFocus(id, typeFocus){
+  S.focus = id; paint(); renderType(); focusOn(byId[id]);
+  if (typeFocus || matchMedia('(pointer:fine)').matches) $('#inN').focus({ preventScroll: true });
+}
+
+/* ---------- game flow ---------- */
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let tick = 0;
+function targetsFor(mode){
+  if (mode !== 'mtr') return R.areas.map(a => a.id);
+  const ls = opt.line === 'all' ? R.lines : [lineOf(opt.line) || R.lines[0]];
+  return [...new Set(ls.flatMap(l => l.segs.flat()))];
+}
+function start(mode){
+  Object.assign(S, { mode, placed: {}, typed: {}, sel: null, focus: null, checked: false, res: null, t0: Date.now(), tEnd: 0 });
+  S.targets = targetsFor(mode); S.order = shuffle([...S.targets]);
+  S.traps = mode === 'reading' && opt.traps ? shuffle(TRAPS.map((_, i) => '~' + i)).slice(0, 1 + (Math.random() < .5)) : [];
+  S.tray = shuffle([...S.order, ...S.traps]);
+  document.querySelectorAll('.conf').forEach(c => c.remove());
+  $('#startVeil').hidden = true; $('#resVeil').hidden = true;
+  buildMap(); side();
+  if (mode === 'type') setFocus(S.order[0], false); else { renderTray(); paint(); }
+  clearInterval(tick); tick = setInterval(hud, 1000); hud();
+}
+const fmt = ms => { const s = Math.round(ms / 1000); return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
+function modeTitle(){ return S.mode === 'mtr' ? `${t('mtr')} · ${opt.line === 'all' ? t('allLines') : lineName(lineOf(opt.line))}` : t(S.mode); }
+const par = s => esc(lang === 'en' ? ` (${s})` : `（${s}）`);
+const lineName = l => lang === 'en' ? l.en : l.name;
+function hud(){
+  const on = !!S.mode;
+  ['#lvl', '#prog', '#clock', '#check'].forEach(s => $(s).hidden = !on);
+  if (!on) return;
+  $('#lvl').textContent = modeTitle();
+  $('#prog').textContent = `${filled()}/${N()}`;
+  $('#clock').textContent = fmt((S.tEnd || Date.now()) - S.t0);
+  const c = $('#check'); c.textContent = S.checked ? t('score') : t('check'); c.disabled = false;
+}
+function side(){
+  $('#sideTitle').textContent = S.mode ? modeTitle() : '';
+  $('#sideHint').textContent = S.mode === 'type' ? t('hint3') : S.mode ? t('hint') : '';
+  $('#credit').textContent = M ? M.credit[lang] : '';
+}
+function check(){
+  if (S.checked){ showRes(); return; }
+  const items = {}; let pts = 0, nOk = 0, rOk = 0;
+  for (const id of S.targets){
+    const o = byId[id];
+    if (S.mode === 'type'){
+      const v = S.typed[id] || {}, n = nameOk(v.n, o), r = readOk(v.r, o);
+      nOk += n; rOk += r; pts += n + r;
+      items[id] = { ok: n && r, you: `${v.n || t('blank')} / ${v.r || t('blank')}`, ans: `${o.name} / ${o.kana} · ${o.en}` };
+    } else {
+      const ok = S.placed[id] === id; pts += ok;
+      items[id] = { ok, you: S.placed[id] ? tokenText(S.placed[id]) + (isTrap(S.placed[id]) ? t('trapNote') : '') : t('blank'), ans: S.mode === 'reading' ? `${o.name} ${tokenText(id)}` : tokenText(id) };
+    }
+    const it = items[id]; it.text = it.ok ? `✓ ${it.ans}` : `${t('you')}: ${it.you} → ${t('right')}: ${it.ans}`;
+  }
+  const max = S.mode === 'type' ? N() * 2 : N();
+  S.tEnd = Date.now(); clearInterval(tick);
+  S.res = { items, pts, max, nOk, rOk, time: S.tEnd - S.t0 }; S.checked = true; S.sel = null; S.focus = null;
+  const key = bestKey(S.mode), b = store.get('best', {}), prev = b[key];
+  S.res.newBest = !prev || pts > prev.pts || (pts === prev.pts && S.res.time < prev.time);
+  if (S.res.newBest){ b[key] = { pts, max, time: S.res.time }; store.set('best', b); }
+  paint(); $('#tray').innerHTML = ''; showRes(true);
+}
+const bestKey = mode => `${R.id}-${mode}${mode === 'mtr' ? '-' + opt.line : ''}`;
+function daruma(eyes){
+  const eye = (x, on) => `<circle cx="${x}" cy="68" r="12" fill="#fff" stroke="#1b1b1b" stroke-width="2.5"/>${on ? `<circle cx="${x}" cy="68" r="7.5" fill="#1b1b1b"/>` : ''}`;
+  return `<svg viewBox="0 0 160 170" aria-hidden="true">
+    <ellipse cx="80" cy="163" rx="56" ry="6" fill="#0003"/>
+    <path d="M80 8C128 8 150 56 149 98C148 142 118 162 80 162C42 162 12 142 11 98C10 56 32 8 80 8Z" fill="#d93d26"/>
+    <path d="M30 98C30 140 52 156 80 158" stroke="#0002" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M44 32C56 19 70 15 84 16" stroke="#fff7" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <text x="80" y="146" font-size="25" fill="#f6c453" text-anchor="middle" font-weight="800">福</text>
+    <ellipse cx="80" cy="74" rx="47" ry="41" fill="none" stroke="#f2b33d" stroke-width="3"/>
+    <ellipse cx="80" cy="74" rx="43" ry="37" fill="#fff7ea"/>
+    <path d="M44 52q14-12 28-2M88 50q14-10 28 2" stroke="#1b1b1b" stroke-width="6" fill="none" stroke-linecap="round"/>
+    ${eye(60, eyes > 1)}${eye(100, eyes > 0)}
+    <path d="M77 83q3 4 6 0" stroke="#1b1b1b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M58 95q11-9 22-1q11-8 22 1" stroke="#1b1b1b" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M42 86q-4 14 8 22M118 86q4 14-8 22M62 106q18 9 36 0" stroke="#9a948a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+}
+function steamer(level){
+  const spots = [[56, 92], [104, 92], [80, 86], [80, 100]].slice(0, level === 2 ? 4 : level === 1 ? 2 : 0);
+  const dump = ([x, y]) => `<g transform="translate(${x} ${y})"><path d="M-17 6Q-18-14 0-15Q18-14 17 6Q0 11-17 6Z" fill="#fbf7ef" stroke="#d9ccb4" stroke-width="1.5"/>
+    <ellipse cx="0" cy="-3" rx="9" ry="6" fill="#f3a98f" opacity=".45"/><path d="M-9-11q2 5 0 9M-3-14q2 6 0 10M3-14q2 6 0 10M9-11q2 5 0 9" stroke="#d9ccb4" stroke-width="1.3" fill="none"/></g>`;
+  return `<svg viewBox="0 0 160 170" aria-hidden="true">
+    <ellipse cx="80" cy="160" rx="62" ry="7" fill="#0003"/>
+    ${level ? `<g class="steam" stroke="#b9c6d2" stroke-width="4" fill="none" stroke-linecap="round"><path d="M58 52q-8-10 0-20t0-20"/><path d="M80 48q-8-10 0-20t0-20"/><path d="M102 52q-8-10 0-20t0-20"/></g>` : ''}
+    <path d="M18 98L142 98L136 146Q80 160 24 146Z" fill="#d9a55b"/>
+    <path d="M21 116Q80 128 139 116M23 132Q80 144 137 132" stroke="#b47f3a" stroke-width="3" fill="none"/>
+    <ellipse cx="80" cy="98" rx="62" ry="17" fill="#e8bd74" stroke="#b47f3a" stroke-width="3"/>
+    <ellipse cx="80" cy="97" rx="53" ry="12" fill="#f4ead4"/>
+    ${spots.map(dump).join('')}</svg>`;
+}
+function confetti(){
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const c = document.createElement('div'); c.className = 'conf';
+  const cols = ['#d93d26', '#f6c453', '#16324f', '#4fb7a0', '#f29bb8'];
+  c.innerHTML = Array.from({ length: 60 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cols[i % 5]};animation-duration:${2.2 + Math.random() * 2}s;animation-delay:${Math.random() * .8}s"></i>`).join('');
+  document.body.appendChild(c); setTimeout(() => c.remove(), 5200);
+}
+function showRes(fresh){
+  const r = S.res, wrong = S.targets.filter(id => !r.items[id].ok), pct = r.pts / r.max;
+  const lvl = pct === 1 ? 2 : pct >= .7 ? 1 : 0, hk = R.id === 'hongkong';
+  const stamp = hk ? ['加油', '做得好', '滿分'][lvl] : pct === 1 ? 'たいへん<br>よく<br>できました' : pct >= .7 ? 'よく<br>できました' : pct >= .4 ? 'もう<br>すこし' : 'がんばり<br>ましょう';
+  $('#res').innerHTML = `<div class="resTop"><div class="dar">${hk ? steamer(lvl) : daruma(lvl)}<div class="stamp"${hk ? ' style="font-size:20px"' : ''}>${stamp}</div></div>
+    <div><div class="big">${r.pts}<small> / ${r.max}</small></div>
+    <p class="msg">${esc(t((hk ? 'hk' : 'tier') + lvl))}</p>
+    <p class="sub" style="margin:2px 0 6px">${esc(t('time'))} ${fmt(r.time)}${S.mode === 'type' ? ` · ${esc(t('namePts'))} ${r.nOk}/${N()} · ${esc(t('readPts'))} ${r.rOk}/${N()}` : ''}${r.newBest ? ` · <b>${esc(t('newBest'))}</b>` : ''}</p>
+    <p class="fact">${esc(t(hk ? 'hkfact' : 'fact'))}</p>
+    ${S.traps.length ? `<p class="fact" style="margin-top:6px">${S.traps.map(id => { const hit = Object.values(S.placed).includes(id); return `${hit ? '✗' : '✓'} ${esc(t(hit ? 'trapBad' : 'trapOk'))}：<s>${esc(tokenText(id))}</s>`; }).join('<br>')}</p>` : ''}</div></div>
+    ${wrong.length ? `<ul class="wrong">${wrong.map(id => `<li><s>${esc(r.items[id].you)}</s><br><b>${esc(r.items[id].ans)}</b></li>`).join('')}</ul>` : ''}
+    <div class="acts"><button class="btn pri" type="button" data-a="retry">${esc(t('retry'))}</button>
+    <button class="btn" type="button" data-a="map">${esc(t('seeMap'))}</button><button class="btn" type="button" data-a="menu">${esc(t('menu'))}</button></div>`;
+  $('#resVeil').hidden = false;
+  if (fresh && lvl === 2) confetti();
+}
+$('#res').addEventListener('click', e => {
+  const a = e.target.closest('[data-a]'); if (!a) return;
+  const k = a.dataset.a;
+  if (k === 'force'){ $('#resVeil').hidden = true; check(); }
+  else if (k === 'retry') start(S.mode);
+  else if (k === 'map') $('#resVeil').hidden = true; else menu();
+});
+$('#resVeil').addEventListener('click', e => { if (e.target.id === 'resVeil') $('#resVeil').hidden = true; });
+$('#check').onclick = () => {
+  const left = N() - filled();
+  if (S.checked || !left){ check(); return; }
+  $('#res').innerHTML = `<h2 style="margin:0 0 6px;font-size:22px;line-height:1.3">${esc(t(S.mode === 'type' ? 'leftQ3' : 'leftQ1', { n: left }))}</h2>
+    <p class="sub">${esc(t('leftSub'))}</p>
+    <div class="acts"><button class="btn" type="button" data-a="map">${esc(t('keep'))}</button><button class="btn pri" type="button" data-a="force">${esc(t('check'))}</button></div>`;
+  $('#resVeil').hidden = false; $('#res [data-a="map"]').focus();
+};
+
+/* ---------- screens: home (all maps) and a map's menu ---------- */
+function stopGame(){ document.querySelectorAll('.conf').forEach(c => c.remove()); S.mode = ''; S.checked = false; S.targets = []; clearInterval(tick); hud(); $('#tray').innerHTML = ''; $('#status').textContent = ''; $('#resVeil').hidden = true; }
+function thumbSvg(id){
+  const th = thumbs && thumbs[id]; if (!th) return '';
+  return `<svg viewBox="0 0 ${th.w} ${th.h}" aria-hidden="true"><path d="${th.d}"/>${(th.lines || []).map(l => l.s.map(p => `<polyline points="${p}" stroke="${l.c}"/>`).join('')).join('')}</svg>`;
+}
+function home(){
+  stopGame(); M = null; R = null; svg.innerHTML = ''; side();
+  document.title = 'Chizu · ' + t('home');
+  const best = store.get('best', {});
+  $('#start').innerHTML = `<h1>${esc(t('home'))}</h1><p class="lead">${esc(t('homeLead'))}</p>
+    <div class="maps">${MAPS.map(m => `<a class="mapcard" href="#${m.id}"><div class="th">${thumbSvg(m.id)}</div>
+      <div class="tx"><h3>${esc(m.title[lang])}</h3><p>${esc(m.modes.map(x => t(x)).join(' · '))}</p><span class="go2">${esc(t('play'))} →</span></div></a>`).join('')}</div>`;
+  $('#startVeil').hidden = false;
+}
+function menu(){
+  stopGame();
+  if (R){ buildMap(); }
+  document.title = 'Chizu · ' + M.title[lang];
+  const best = store.get('best', {});
+  const seg = (key, vals) => `<div class="seg">${vals.map(v => `<button type="button" data-o="${key}" data-v="${v[0]}" aria-pressed="${(opt[key] === v[0]) || (key === 'nameStyle' && v[0] === 'native' && opt[key] !== 'en')}">${esc(v[1])}</button>`).join('')}</div>`;
+  const nameSeg = seg('nameStyle', [['native', M.native[lang]], ['en', t('en')]]);
+  const lines = R ? R.lines : null;
+  const opts = { place: nameSeg,
+    reading: seg('readStyle', [['kana', t('kana')], ['romaji', t('romaji')]]) + `<label class="tick"><input type="checkbox" data-o="traps" ${opt.traps ? 'checked' : ''}>${esc(t('traps'))}</label>`,
+    type: `<label class="tick"><input type="checkbox" data-o="lenient" ${opt.lenient ? 'checked' : ''}>${esc(t('lenient'))}</label>`,
+    mtr: lines ? `<select class="pick" data-o="line" aria-label="${esc(t('line'))}">${lines.map(l => `<option value="${l.id}" ${opt.line === l.id ? 'selected' : ''}>${esc(lineName(l))}${par(t('stations', { n: new Set(l.segs.flat()).size }))}</option>`).join('')}<option value="all" ${opt.line === 'all' ? 'selected' : ''}>${esc(t('allLines'))}${par(t('stations', { n: R.points.length }))}</option></select>` + nameSeg : '' };
+  const n = R ? R.areas.length : '';
+  $('#start').innerHTML = `<button class="back" type="button" data-home="1">← ${esc(t('allMaps'))}</button>
+    <h1>${esc(M.title[lang])}</h1><p class="lead">${esc(M.lead[lang])}</p>
+    <div class="levels">${M.modes.map(m => { const key = R && (m === 'mtr' ? `${R.id}-mtr-${opt.line}` : `${R.id}-${m}`), b = key && best[key];
+      return `<div class="lv"><h3><span class="n">${ICON[m]}</span>${esc(t(m))}</h3><p>${esc(t(m + 'D', { n, noun: M.noun[lang] }))}</p>${opts[m]}
+      <span class="best">${b ? `${esc(t('best'))}: ${b.pts}/${b.max} · ${fmt(b.time)}` : '&nbsp;'}</span>
+      <button class="btn pri" type="button" data-start="${m}" ${R ? '' : 'disabled'}>${esc(t('start'))}</button></div>`; }).join('')}</div>`;
+  $('#startVeil').hidden = false;
+}
+$('#start').addEventListener('click', e => {
+  if (e.target.closest('[data-home]')){ location.hash = ''; return; }
+  const o = e.target.closest('button[data-o]');
+  if (o){ opt[o.dataset.o] = o.dataset.v; store.set('opt', opt); menu(); return; }
+  const s = e.target.closest('[data-start]'); if (s) start(s.dataset.start);
+});
+$('#start').addEventListener('change', e => { const k = e.target.dataset.o;
+  if (k === 'lenient' || k === 'traps'){ opt[k] = e.target.checked; store.set('opt', opt); }
+  if (k === 'line'){ opt.line = e.target.value; store.set('opt', opt); menu(); } });
+$('#home').onclick = () => { if (location.hash.length > 1 && S.mode) menu(); else location.hash = ''; };
+async function openMap(id){
+  M = MAPS.find(m => m.id === id);
+  stopGame(); R = null; svg.innerHTML = ''; menu(); side();
+  try {
+    const j = cache[id] || (cache[id] = await fetch(M.file).then(r => { if (!r.ok) throw 0; return r.json(); }));
+    if (!M || M.id !== id) return;
+    R = j; byId = {};
+    for (const a of R.areas){ a.en = a.en || a.romaji; byId[a.id] = a; }
+    for (const p of R.points || []) byId[p.id] = p;
+    if (R.lines && !R.lines.some(l => l.id === opt.line) && opt.line !== 'all') opt.line = R.lines[0].id;
+    menu();
+  } catch (er) { $('#start .lead').textContent = 'Could not load the map data.'; }
+}
+function route(){ const id = location.hash.slice(1); if (MAPS.some(m => m.id === id)) openMap(id); else home(); }
+window.addEventListener('hashchange', route);
+
+$('#lang').value = lang;
+$('#lang').onchange = e => { lang = e.target.value; store.set('lang', lang); document.documentElement.lang = { zh: 'zh-Hant', ja: 'ja', en: 'en' }[lang];
+  side(); if (!M) home(); else if (!S.mode) menu(); else { hud(); if (S.mode === 'type' && !S.checked) renderType(); else if (!S.checked) renderTray(); drawLabels(); if (S.checked && !$('#resVeil').hidden) showRes(); } };
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!$('#resVeil').hidden) $('#resVeil').hidden = true; else if (S.sel){ S.sel = null; renderTray(); } } });
+new ResizeObserver(() => R && vb && drawLabels()).observe(svg);
+new ResizeObserver(() => document.documentElement.style.setProperty('--hh', $('header').offsetHeight + 'px')).observe($('header'));
+
+document.documentElement.lang = { zh: 'zh-Hant', ja: 'ja', en: 'en' }[lang];
+const cr = document.createElement('div'); cr.className = 'credit'; cr.id = 'credit'; $('aside').appendChild(cr);
+route();
+fetch('thumbs.json').then(r => r.json()).then(j => { thumbs = j; if (!M) home(); }).catch(() => {});
+}
+</script>
+</body>
+</html>
