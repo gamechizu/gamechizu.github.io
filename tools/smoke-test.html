@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chizu smoke test</title>
+<style>
+:root{color-scheme:light}
+body{font:14px/1.5 system-ui,sans-serif;margin:0;padding:16px;background:#fff;color:#13263a}
+h1{font-size:20px;margin:0 0 4px}
+p{margin:0 0 12px;color:#566879}
+button{font:inherit;font-weight:700;padding:6px 16px;border-radius:8px;border:1px solid #16324f;background:#16324f;color:#fff;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+#sum{margin-left:12px;font-weight:700}
+#log{list-style:none;padding:0;margin:12px 0;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+#log li{padding:2px 0}
+.pass{color:#178a55}.fail{color:#d93d26}.info{color:#566879}
+iframe{display:block;border:1px solid #d6dfe7;max-width:100%}
+</style>
+</head>
+<body>
+<h1>Chizu smoke test</h1>
+<p>Plays every mode of every map to the results screen, plus keyboard, phone width, languages and external requests.
+Serve the repo root (<code>python -m http.server 8000</code>) and open <code>http://localhost:8000/tools/smoke-test.html</code>.
+Your saved languages, options and best scores are put back when the test ends.</p>
+<button id="run" type="button">Run</button><span id="sum"></span>
+<ul id="log"></ul>
+<iframe id="game" title="Game under test" width="1024" height="700"></iframe>
+<script>
+{
+const $ = s => document.querySelector(s);
+const frame = $('#game'), log = $('#log');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let win, doc, errors, pass, fail;
+
+function line(cls, text){ const li = document.createElement('li'); li.className = cls; li.textContent = text; log.appendChild(li); li.scrollIntoView({ block: 'nearest' }); }
+function check(ok, text){ if (ok) pass++; else fail++; line(ok ? 'pass' : 'fail', (ok ? 'PASS ' : 'FAIL ') + text); }
+async function waitFor(fn, what, ms = 8000){
+  const t0 = Date.now();
+  for (;;){ const v = fn(); if (v) return v; if (Date.now() - t0 > ms) throw new Error('timed out waiting for ' + what); await sleep(50); }
+}
+
+// load a fresh copy of the game at the given width and collect its errors
+async function load(width){
+  frame.style.width = width + 'px';
+  await new Promise(r => { frame.onload = r; frame.src = '../index.html?t=' + Date.now(); });
+  win = frame.contentWindow; doc = win.document;
+  win.addEventListener('error', e => errors.push(e.message));
+  win.addEventListener('unhandledrejection', e => errors.push(String(e.reason)));
+  const ce = win.console.error; win.console.error = (...a) => { errors.push(a.join(' ')); ce.apply(win.console, a); };
+  await waitFor(() => doc.querySelector('#start .mapcard'), 'home page');
+  // synthetic pointers have no real pointer to capture
+  doc.querySelector('#map').setPointerCapture = () => {};
+}
+const q = s => doc.querySelector(s);
+function tap(el){
+  const b = el.getBoundingClientRect(), o = { bubbles: true, pointerId: 7, pointerType: 'mouse', clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 };
+  el.dispatchEvent(new win.PointerEvent('pointerdown', o)); el.dispatchEvent(new win.PointerEvent('pointerup', o));
+}
+const target = id => q(`#map [data-id="${CSS.escape(id)}"]`);
+// go through the home page so that the hash always changes
+async function openMenu(map, line){
+  win.location.hash = '';
+  await waitFor(() => q('#start .mapcard') && !q('#startVeil').hidden, 'home page');
+  win.location.hash = map;
+  await waitFor(() => { const b = q('[data-start]'); return b && !b.disabled; }, map + ' menu');
+  if (line){ const s = q('select[data-o=line]'); s.value = line; s.dispatchEvent(new win.Event('change', { bubbles: true })); await sleep(50); }
+}
+
+// play one mode with all answers right and check the results screen
+async function play(map, mode, line, jp){
+  const name = `${map} / ${mode}${line ? ' / ' + line : ''}`;
+  await openMenu(map, line);
+  q(`[data-start="${mode}"]`).click();
+  await waitFor(() => q('#prog') && !q('#prog').hidden, name + ' start');
+  if (mode === 'type'){
+    for (const a of jp.areas){
+      tap(target(a.id));
+      const n = q('#inN'), r = q('#inR');
+      n.value = a.name; n.dispatchEvent(new win.Event('input'));
+      r.value = a.id === '13' ? a.romaji : a.kana; r.dispatchEvent(new win.Event('input')); // one romaji answer
+    }
+  } else {
+    for (let guard = 0; guard < 300; guard++){
+      const chip = [...doc.querySelectorAll('#tray .chip')].find(c => !c.dataset.tok.startsWith('~')); // '~' = trick reading
+      if (!chip) break;
+      chip.click(); tap(target(chip.dataset.tok));
+    }
+  }
+  const [done, total] = q('#prog').textContent.split('/').map(Number);
+  q('#check').click();
+  await waitFor(() => !q('#resVeil').hidden, name + ' results');
+  const m = q('#resVeil').innerText.match(/(\d+)\s*\/\s*(\d+)/), pts = m ? +m[1] : -1, max = m ? +m[2] : -2;
+  check(total > 0 && done === total && pts === max, `${name}: placed ${done}/${total}, score ${pts}/${max}`);
+}
+
+async function keyboard(){
+  await openMenu('japan');
+  q('[data-start="place"]').click();
+  await waitFor(() => q('#tray .chip'), 'tray');
+  const chip = [...doc.querySelectorAll('#tray .chip')].find(c => c.dataset.tok === '12'); // Chiba
+  chip.click();
+  target('13').focus(); // Tokyo
+  const key = k => doc.activeElement.dispatchEvent(new win.KeyboardEvent('keydown', { key: k, bubbles: true }));
+  key('ArrowRight');
+  check(doc.activeElement.dataset.id === '12', `keyboard: Tokyo + ArrowRight focuses Chiba (got ${doc.activeElement.dataset.id})`);
+  key('Enter');
+  check(q('#prog').textContent.startsWith('1/'), 'keyboard: Enter places the selected name');
+  const order = [...doc.querySelectorAll('.zoom button, #map [tabindex="0"], #tray .chip')].map(e => e.closest('.zoom') ? 'zoom' : e.closest('#map') ? 'map' : 'tray');
+  check(order.indexOf('map') === 3 && order[4] === 'tray', 'keyboard: tab order is zoom buttons, map, tray');
+}
+
+async function run(){
+  $('#run').disabled = true; log.innerHTML = ''; $('#sum').textContent = 'running...'; $('#sum').className = '';
+  errors = []; pass = 0; fail = 0;
+  // keep the player's own settings and best scores
+  const saved = {};
+  try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.startsWith('chizu-')) saved[k] = localStorage.getItem(k); } } catch (er) {}
+  try {
+    const jp = await fetch('../japan.json').then(r => r.json());
+    await load(1024);
+    check(doc.querySelectorAll('#start .mapcard').length > 0, 'home page lists the maps');
+    for (const lang of ['zh', 'ja', 'en']){
+      const s = q('#lang'); s.value = lang; s.dispatchEvent(new win.Event('change', { bubbles: true })); await sleep(50);
+      const text = q('#start').innerText;
+      check(text.length > 20 && !/undefined|NaN/.test(text), `language ${lang}: home page text`);
+    }
+    q('#lang').value = 'ja'; q('#lang').dispatchEvent(new win.Event('change', { bubbles: true }));
+    await play('japan', 'place');
+    await play('japan', 'reading');
+    await play('japan', 'type', null, jp);
+    await play('hongkong', 'place');
+    const lines = await fetch('../hongkong.json').then(r => r.json()).then(h => h.lines.map(l => l.id));
+    await play('hongkong', 'mtr', lines[0]);
+    await play('hongkong', 'mtr', 'all');
+    await keyboard();
+    const ext = win.performance.getEntriesByType('resource').map(e => e.name).filter(u => !u.startsWith(win.location.origin));
+    check(!ext.length, 'no requests to other servers' + (ext.length ? ': ' + ext.join(', ') : ''));
+
+    await load(390);
+    await openMenu('japan'); q('[data-start="place"]').click(); await waitFor(() => q('#tray .chip'), 'tray');
+    check(doc.documentElement.scrollWidth <= 390, `phone width 390px: no sideways scroll (page is ${doc.documentElement.scrollWidth}px)`);
+  } catch (er) {
+    check(false, 'test stopped: ' + er.message);
+  } finally {
+    check(!errors.length, 'no errors in the game console' + (errors.length ? ': ' + errors.join(' | ') : ''));
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--){ const k = localStorage.key(i); if (k.startsWith('chizu-')) localStorage.removeItem(k); }
+      for (const k in saved) localStorage.setItem(k, saved[k]);
+    } catch (er) {}
+    $('#sum').textContent = fail ? `${fail} failed, ${pass} passed` : `all ${pass} passed`;
+    $('#sum').className = fail ? 'fail' : 'pass';
+    $('#run').disabled = false;
+  }
+}
+$('#run').onclick = run;
+if (location.hash === '#run') run();
+}
+</script>
+</body>
+</html>

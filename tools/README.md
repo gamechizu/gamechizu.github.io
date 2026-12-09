@@ -25,6 +25,21 @@ npm run build      # all three
 Open the `preview/*.svg` files in a browser to check shapes, label points and lines.
 Running the scripts unchanged reproduces the committed JSON files byte for byte.
 
+## Smoke test
+
+`smoke-test.html` checks the game in the browser, with no install. Serve the repo root and open it:
+
+```sh
+python -m http.server 8000      # from the repo root (python3 on macOS / Linux)
+# then open http://localhost:8000/tools/smoke-test.html and press Run
+# (or open .../smoke-test.html#run to start at once)
+```
+
+It loads `index.html` in a frame and checks: the home page in zh / ja / en, every mode of every
+map played to the results screen with all answers right (MTR: the first line and all lines),
+keyboard play on the map, no requests to other servers, no sideways scroll at 390 px, and no
+errors in the console. Saved languages, options and best scores are put back afterwards.
+
 ## What each script does
 
 ### build-japan.mjs

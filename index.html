@@ -549,13 +549,19 @@ svg.addEventListener('keydown', e => {
       const score = Math.hypot(cx - x, cy - y) + side * 2 + (side > along ? 1e6 : 0);
       if (score < best){ best = score; n = c; }
     }
-    if (n){ el.tabIndex = -1; n.tabIndex = 0; n.focus({ preventScroll: true }); }
+    if (n) n.focus({ preventScroll: true });
   } else if (e.key === 'Enter' || e.key === ' '){
     e.preventDefault();
     if (S.mode === 'type') setFocus(el.dataset.id, true); else tapArea(el.dataset.id);
   }
 });
-svg.addEventListener('focusin', e => { const el = e.target; if (el.dataset && el.dataset.id && el.matches(':focus-visible')){ keepInView(el.dataset.id); setHot(el.dataset.id); status(el.dataset.id); } });
+svg.addEventListener('focusin', e => {
+  const el = e.target; if (!el.dataset || !el.dataset.id || !el.hasAttribute('tabindex')) return;
+  // whatever target has focus (by key or by click) is the single one in the tab order
+  for (const o of svg.querySelectorAll('[data-id][tabindex="0"]')) if (o !== el) o.tabIndex = -1;
+  el.tabIndex = 0;
+  if (el.matches(':focus-visible')){ keepInView(el.dataset.id); setHot(el.dataset.id); status(el.dataset.id); }
+});
 // pan (without zooming) so that a target reached by keyboard is on screen
 function keepInView(id){
   const [x, y] = ctrOf(id), m = Math.min(vb.w, vb.h) * .1;
