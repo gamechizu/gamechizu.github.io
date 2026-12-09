@@ -236,7 +236,7 @@ const T = {
     place:'放名稱',placeD:'把 {n} 個{noun}的名稱拖到地圖上正確的位置。',reading:'配讀音',readingD:'地圖會顯示名稱，把讀音拖到每個都道府縣上。',type:'打字作答（達人）',typeD:'逐個都道府縣輸入名稱和讀音。',
     landmarks:'顯示地標（太平山頂、廟街…）',mtr:'港鐵站',mtrD:'選一條綫，把站名拖到地圖上的車站。',line:'綫路',allLines:'全部綫',stations:'{n} 站',
     en:'英文',kana:'平假名',romaji:'羅馬拼音',start:'開始',best:'最佳',check:'對答案',hint:'拖曳到地圖，或先點名稱再點地圖。地圖上的答案可以拖到別處修改（手機請長按），點一下則取回。',
-    hint3:'點地圖上任何地方都可以跳過去作答。',name:'名稱（漢字）',read:'讀音（平假名或羅馬拼音）',prev:'上一個',next:'下一個',filled:'已填 {n}/{N}',alldone:'全部放好了',alldone2:'點上方的「對答案」看看分數。',
+    hint3:'點地圖上任何地方都可以跳過去作答。',hintZoom:'車站密集的地方，先放大地圖會比較好放。',name:'名稱（漢字）',read:'讀音（平假名或羅馬拼音）',prev:'上一個',next:'下一個',filled:'已填 {n}/{N}',alldone:'全部放好了',alldone2:'點上方的「對答案」看看分數。',
     which:'這是哪裡？',placed:'這裡放的是：{x}',empty:'未放',score:'分數',time:'時間',retry:'再玩一次',seeMap:'看地圖',menu:'其他玩法',traps:'加入 1–2 個陷阱讀音',trapNote:'（常見錯讀）',trapOk:'成功避開陷阱',trapBad:'中了陷阱',
     you:'你答',right:'正確',namePts:'名稱',readPts:'讀音',lenient:'接受中文字形（縣、廣、兒…）',blank:'（空白）',newBest:'新紀錄！',
     leftQ1:'還有 {n} 個未放，確定要對答案嗎？',leftQ3:'還有 {n} 個未填，確定要對答案嗎？',leftSub:'未完成的會當作答錯。',keep:'繼續作答',
@@ -246,7 +246,7 @@ const T = {
     place:'名前を置く',placeD:'{n}の{noun}の名前を地図の正しい場所にドラッグ。',reading:'読みを合わせる',readingD:'名前が表示された地図に、読みをドラッグ。',type:'入力で答える（達人）',typeD:'都道府県ごとに名前と読みを入力。',
     landmarks:'ランドマークを表示（ビクトリア・ピーク、廟街…）',mtr:'MTRの駅',mtrD:'路線を選んで、駅名を地図上の駅にドラッグ。',line:'路線',allLines:'全路線',stations:'{n} 駅',
     en:'英語',kana:'ひらがな',romaji:'ローマ字',start:'スタート',best:'ベスト',check:'答え合わせ',hint:'地図にドラッグ、または名前→地図の順にタップ。置いた答えは地図上でドラッグして移動（スマホは長押し）、タップで戻せます。',
-    hint3:'地図のどこでもタップするとその場所に移動します。',name:'名前（漢字）',read:'読み（ひらがな・ローマ字）',prev:'前へ',next:'次へ',filled:'入力済み {n}/{N}',alldone:'全部置けました',alldone2:'上の「答え合わせ」でスコアを確認。',
+    hint3:'地図のどこでもタップするとその場所に移動します。',hintZoom:'駅が密集しているところは、地図を拡大すると置きやすくなります。',name:'名前（漢字）',read:'読み（ひらがな・ローマ字）',prev:'前へ',next:'次へ',filled:'入力済み {n}/{N}',alldone:'全部置けました',alldone2:'上の「答え合わせ」でスコアを確認。',
     which:'ここはどこ？',placed:'ここ：{x}',empty:'未配置',score:'スコア',time:'時間',retry:'もう一回',seeMap:'地図を見る',menu:'ほかのモード',traps:'ひっかけの読みを1〜2個まぜる',trapNote:'（よくある読み間違い）',trapOk:'ひっかけを回避',trapBad:'ひっかけに注意',
     you:'あなた',right:'正解',namePts:'名前',readPts:'読み',lenient:'中国語の字体も可（縣・廣・兒…）',blank:'（空欄）',newBest:'新記録！',
     leftQ1:'まだ {n} 個置いていません。答え合わせしますか？',leftQ3:'まだ {n} 個が空欄です。答え合わせしますか？',leftSub:'残りは不正解になります。',keep:'続ける',
@@ -256,7 +256,7 @@ const T = {
     place:'Place the names',placeD:'Drag all {n} {noun} names onto the right places on the map.',reading:'Match the readings',readingD:'The map shows each name. Drag its reading onto it.',type:'Type the answers (Expert)',typeD:'Type the name and reading of each prefecture.',
     landmarks:'Show landmarks (The Peak, Temple Street…)',mtr:'MTR stations',mtrD:'Pick a line and drag each station name onto its stop.',line:'Line',allLines:'All lines',stations:'{n} stations',
     en:'English',kana:'Hiragana',romaji:'Romaji',start:'Start',best:'Best',check:'Check answers',hint:'Drag onto the map, or tap a name then tap the map. Drag a placed answer to move it (long-press on phones), or tap it to take it back.',
-    hint3:'Tap any place on the map to jump to it.',name:'Name (kanji)',read:'Reading (hiragana or romaji)',prev:'Previous',next:'Next',filled:'{n}/{N} filled',alldone:'All placed',alldone2:'Press "Check answers" at the top.',
+    hint3:'Tap any place on the map to jump to it.',hintZoom:'Where stations are close together, zoom in first to place them more easily.',name:'Name (kanji)',read:'Reading (hiragana or romaji)',prev:'Previous',next:'Next',filled:'{n}/{N} filled',alldone:'All placed',alldone2:'Press "Check answers" at the top.',
     which:'Which prefecture is this?',placed:'Placed here: {x}',empty:'Empty',score:'Score',time:'Time',retry:'Play again',seeMap:'See map',menu:'Other modes',traps:'Mix in 1–2 trick readings',trapNote:' (common misreading)',trapOk:'Dodged the trick',trapBad:'Fell for the trick',
     you:'You',right:'Answer',namePts:'Names',readPts:'Readings',lenient:'Accept Chinese forms (縣, 廣, 兒…)',blank:'(blank)',newBest:'New best!',
     leftQ1:'{n} names are not placed yet. Check answers anyway?',leftQ3:'{n} places are still empty. Check answers anyway?',leftSub:'Anything unfinished counts as wrong.',keep:'Keep playing',
@@ -650,7 +650,7 @@ function hud(){
 }
 function side(){
   $('#sideTitle').textContent = S.mode ? modeTitle() : '';
-  $('#sideHint').textContent = S.mode === 'type' ? t('hint3') : S.mode ? t('hint') : '';
+  $('#sideHint').textContent = S.mode === 'type' ? t('hint3') : S.mode ? t('hint') + (S.mode === 'mtr' && opt.line === 'all' ? (lang === 'en' ? ' ' : '') + t('hintZoom') : '') : '';
   $('#credit').textContent = M ? M.credit[lang] : '';
 }
 function check(){
