@@ -90,6 +90,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
 #map circle.st.src{opacity:.35}
 #map circle.st.ok{fill:#2fae6e}#map circle.st.bad{fill:#e2462f}
 #map circle.hit{fill:transparent}
+#map [data-id]:focus-visible{outline:none}
 #map text.sl{text-anchor:start}
 #map .lmg text{fill:#56636f;font-weight:500;stroke-width:3px;text-anchor:start}
 #map .lmg path{fill:#7f9470;stroke:#fff;stroke-width:1}
@@ -100,7 +101,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
 #map text{fill:#13263a;stroke:#fffdf6;stroke-width:3px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;pointer-events:none;font-weight:700}
 #map text .r{fill:#a2321f}
 #map text.badt{fill:#a2321f}
-.zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:1}
 .zoom button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:20px;font-weight:700;box-shadow:0 2px 6px #0002}
 .status{position:absolute;left:12px;top:12px;right:12px;pointer-events:none}
 .status span{display:inline-block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:14px;box-shadow:0 2px 6px #0002;max-width:100%}
@@ -110,13 +111,14 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
 </style>
 <main>
   <div class="mapbox">
-    <svg id="map" aria-label="Map"></svg>
-    <div class="status"><span id="status"></span></div>
+    <!-- zoom buttons come first in the DOM so that Tab goes straight from the map to the tray -->
     <div class="zoom">
       <button id="zin" type="button" aria-label="Zoom in">+</button>
       <button id="zout" type="button" aria-label="Zoom out">−</button>
       <button id="zfit" type="button" aria-label="Reset view">⤢</button>
     </div>
+    <svg id="map" aria-label="Map" tabindex="-1"></svg>
+    <div class="status"><span id="status"></span></div>
   </div>
 
 <style>
@@ -323,7 +325,7 @@ function buildMap(){
     const p = document.createElementNS(NS, 'path');
     p.setAttribute('d', a.d);
     if (mtr) p.setAttribute('class', 'land');
-    else { p.setAttribute('class', 'a g' + a.group); p.dataset.id = a.id; els[a.id] = p; }
+    else { p.setAttribute('class', 'a g' + a.group); p.dataset.id = a.id; p.setAttribute('tabindex', '-1'); els[a.id] = p; }
     g.appendChild(p);
     if (!mtr){
       if (a.hit) g.insertAdjacentHTML('beforeend', `<circle cx="${a.lx}" cy="${a.ly}" r="${a.hit}" fill="transparent" data-id="${a.id}"/>`);
@@ -342,13 +344,15 @@ function buildMap(){
       c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('class', 'st' + (tg.has(p.id) ? '' : ' dim'));
       g.appendChild(c); els[p.id] = c;
       if (tg.has(p.id)){
-        hits.insertAdjacentHTML('beforeend', `<circle class="hit" cx="${p.x}" cy="${p.y}" data-id="${p.id}"/>`);
+        hits.insertAdjacentHTML('beforeend', `<circle class="hit" cx="${p.x}" cy="${p.y}" data-id="${p.id}" tabindex="-1"/>`);
         const tx = document.createElementNS(NS, 'text'); tx.setAttribute('class', 'sl'); lg.appendChild(tx); labels[p.id] = tx;
       }
     }
     g.appendChild(hits);
   }
   svg.append(g, lg);
+  // keyboard: only one target is in the tab order (roving tabindex), and only during a game
+  const k0 = S.mode && svg.querySelector('[data-id][tabindex]'); if (k0) k0.tabIndex = 0;
   fit();
 }
 const scr = () => { const b = svg.getBoundingClientRect(); return Math.min(b.width / vb.w, b.height / vb.h) || 1; };
@@ -527,6 +531,37 @@ svg.addEventListener('pointerup', endPtr); svg.addEventListener('pointercancel',
 svg.addEventListener('wheel', e => { e.preventDefault(); if (!R) return; const c = toSvg(e.clientX, e.clientY); zoomAt(Math.exp(-e.deltaY * .0015), c.x, c.y); }, { passive: false });
 $('#zin').onclick = () => R && zoomAt(1.5); $('#zout').onclick = () => R && zoomAt(1 / 1.5); $('#zfit').onclick = () => R && fit();
 let hot = null;
+/* ---------- map keyboard ---------- */
+// arrow keys move to the nearest target in that direction, Enter / Space acts like a tap
+const ARROW = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+const ctrOf = id => { const o = byId[id]; return o.lx != null ? [o.lx, o.ly] : [o.x, o.y]; };
+svg.addEventListener('keydown', e => {
+  const el = e.target.closest && e.target.closest('[data-id][tabindex]'); if (!el || !S.mode) return;
+  if (ARROW[e.key]){
+    e.preventDefault();
+    const [dx, dy] = ARROW[e.key], [x, y] = ctrOf(el.dataset.id);
+    let n = null, best = Infinity;
+    for (const c of svg.querySelectorAll('[data-id][tabindex]')){
+      if (c === el) continue;
+      const [cx, cy] = ctrOf(c.dataset.id), along = (cx - x) * dx + (cy - y) * dy, side = Math.abs((cx - x) * dy - (cy - y) * dx);
+      if (along <= 0) continue;
+      // prefer targets within 45° of the arrow, then the closest and most straight ahead
+      const score = Math.hypot(cx - x, cy - y) + side * 2 + (side > along ? 1e6 : 0);
+      if (score < best){ best = score; n = c; }
+    }
+    if (n){ el.tabIndex = -1; n.tabIndex = 0; n.focus({ preventScroll: true }); }
+  } else if (e.key === 'Enter' || e.key === ' '){
+    e.preventDefault();
+    if (S.mode === 'type') setFocus(el.dataset.id, true); else tapArea(el.dataset.id);
+  }
+});
+svg.addEventListener('focusin', e => { const el = e.target; if (el.dataset && el.dataset.id && el.matches(':focus-visible')){ keepInView(el.dataset.id); setHot(el.dataset.id); status(el.dataset.id); } });
+// pan (without zooming) so that a target reached by keyboard is on screen
+function keepInView(id){
+  const [x, y] = ctrOf(id), m = Math.min(vb.w, vb.h) * .1;
+  if (x < vb.x + m || x > vb.x + vb.w - m || y < vb.y + m || y > vb.y + vb.h - m){ vb = { ...vb, x: x - vb.w / 2, y: y - vb.h / 2 }; setVB(); }
+}
+svg.addEventListener('focusout', () => setHot(null));
 function setHot(id){ if (hot === id) return; if (hot && els[hot]) els[hot].classList.remove('hot'); hot = id; if (id && els[id]) els[id].classList.add('hot'); }
 function hover(e){ if (e.pointerType !== 'mouse' || !S.mode) return; const id = hitAt(e.clientX, e.clientY); setHot(id); status(id); }
 function status(id){
