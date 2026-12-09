@@ -83,6 +83,11 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
 #map circle.st.ok{fill:#2fae6e}#map circle.st.bad{fill:#e2462f}
 #map circle.hit{fill:transparent}
 #map text.sl{text-anchor:start}
+#map .lmg text{fill:#56636f;font-weight:500;stroke-width:3px;text-anchor:start}
+#map .lmg path{fill:#7f9470;stroke:#fff;stroke-width:1}
+#map .lmg circle{fill:#c98a35;stroke:#fff;stroke-width:1}
+#map .lmg .lm-w text{fill:#3a77a8;font-style:italic;letter-spacing:.12em;text-anchor:middle;stroke:none}
+#map .lmg .lm-x text{fill:#7d8a96;letter-spacing:.2em;text-anchor:middle}
 #map .inset{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
 #map text{fill:#13263a;stroke:#fffdf6;stroke-width:3px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;pointer-events:none;font-weight:700}
 #map text .r{fill:#a2321f}
@@ -229,7 +234,7 @@ const MAPS = [
 const T = {
   zh:{home:'Chizu 地圖拼圖',homeLead:'把名稱放回地圖上。不用註冊，打開就能玩。',play:'開始玩',nModes:'{n} 種玩法',allMaps:'所有地圖',
     place:'放名稱',placeD:'把 {n} 個{noun}的名稱拖到地圖上正確的位置。',reading:'配讀音',readingD:'地圖會顯示名稱，把讀音拖到每個都道府縣上。',type:'打字作答（達人）',typeD:'逐個都道府縣輸入名稱和讀音。',
-    mtr:'港鐵站',mtrD:'選一條綫，把站名拖到地圖上的車站。',line:'綫路',allLines:'全部綫',stations:'{n} 站',
+    landmarks:'顯示地標（太平山頂、廟街…）',mtr:'港鐵站',mtrD:'選一條綫，把站名拖到地圖上的車站。',line:'綫路',allLines:'全部綫',stations:'{n} 站',
     en:'英文',kana:'平假名',romaji:'羅馬拼音',start:'開始',best:'最佳',check:'對答案',hint:'拖曳到地圖，或先點名稱再點地圖。地圖上的答案可以拖到別處修改（手機請長按），點一下則取回。',
     hint3:'點地圖上任何地方都可以跳過去作答。',name:'名稱（漢字）',read:'讀音（平假名或羅馬拼音）',prev:'上一個',next:'下一個',filled:'已填 {n}/{N}',alldone:'全部放好了',alldone2:'點上方的「對答案」看看分數。',
     which:'這是哪裡？',placed:'這裡放的是：{x}',empty:'未放',score:'分數',time:'時間',retry:'再玩一次',seeMap:'看地圖',menu:'其他玩法',traps:'加入 1–2 個陷阱讀音',trapNote:'（常見錯讀）',trapOk:'成功避開陷阱',trapBad:'中了陷阱',
@@ -239,7 +244,7 @@ const T = {
     hk2:'滿分！一籠蝦餃全到齊。',hk1:'好成績！再多答對幾個就滿籠了。',hk0:'蒸籠還空空的，再試一次吧！',hkfact:'港式飲茶的蝦餃，通常一籠有三到四隻。'},
   ja:{home:'Chizu 地図パズル',homeLead:'名前を地図に戻そう。登録なしですぐ遊べます。',play:'あそぶ',nModes:'{n} つのモード',allMaps:'すべての地図',
     place:'名前を置く',placeD:'{n}の{noun}の名前を地図の正しい場所にドラッグ。',reading:'読みを合わせる',readingD:'名前が表示された地図に、読みをドラッグ。',type:'入力で答える（達人）',typeD:'都道府県ごとに名前と読みを入力。',
-    mtr:'MTRの駅',mtrD:'路線を選んで、駅名を地図上の駅にドラッグ。',line:'路線',allLines:'全路線',stations:'{n} 駅',
+    landmarks:'ランドマークを表示（ビクトリア・ピーク、廟街…）',mtr:'MTRの駅',mtrD:'路線を選んで、駅名を地図上の駅にドラッグ。',line:'路線',allLines:'全路線',stations:'{n} 駅',
     en:'英語',kana:'ひらがな',romaji:'ローマ字',start:'スタート',best:'ベスト',check:'答え合わせ',hint:'地図にドラッグ、または名前→地図の順にタップ。置いた答えは地図上でドラッグして移動（スマホは長押し）、タップで戻せます。',
     hint3:'地図のどこでもタップするとその場所に移動します。',name:'名前（漢字）',read:'読み（ひらがな・ローマ字）',prev:'前へ',next:'次へ',filled:'入力済み {n}/{N}',alldone:'全部置けました',alldone2:'上の「答え合わせ」でスコアを確認。',
     which:'ここはどこ？',placed:'ここ：{x}',empty:'未配置',score:'スコア',time:'時間',retry:'もう一回',seeMap:'地図を見る',menu:'ほかのモード',traps:'ひっかけの読みを1〜2個まぜる',trapNote:'（よくある読み間違い）',trapOk:'ひっかけを回避',trapBad:'ひっかけに注意',
@@ -249,7 +254,7 @@ const T = {
     hk2:'満点！せいろにエビ餃子がそろいました。',hk1:'いい調子！あと少しでせいろがいっぱい。',hk0:'せいろはまだ空っぽ。もう一回！',hkfact:'香港の飲茶のエビ餃子は、ふつう一つのせいろに3〜4個です。'},
   en:{home:'Chizu map puzzles',homeLead:'Put the names back on the map. No sign-up, just play.',play:'Play',nModes:'{n} ways to play',allMaps:'All maps',
     place:'Place the names',placeD:'Drag all {n} {noun} names onto the right places on the map.',reading:'Match the readings',readingD:'The map shows each name. Drag its reading onto it.',type:'Type the answers (Expert)',typeD:'Type the name and reading of each prefecture.',
-    mtr:'MTR stations',mtrD:'Pick a line and drag each station name onto its stop.',line:'Line',allLines:'All lines',stations:'{n} stations',
+    landmarks:'Show landmarks (The Peak, Temple Street…)',mtr:'MTR stations',mtrD:'Pick a line and drag each station name onto its stop.',line:'Line',allLines:'All lines',stations:'{n} stations',
     en:'English',kana:'Hiragana',romaji:'Romaji',start:'Start',best:'Best',check:'Check answers',hint:'Drag onto the map, or tap a name then tap the map. Drag a placed answer to move it (long-press on phones), or tap it to take it back.',
     hint3:'Tap any place on the map to jump to it.',name:'Name (kanji)',read:'Reading (hiragana or romaji)',prev:'Previous',next:'Next',filled:'{n}/{N} filled',alldone:'All placed',alldone2:'Press "Check answers" at the top.',
     which:'Which prefecture is this?',placed:'Placed here: {x}',empty:'Empty',score:'Score',time:'Time',retry:'Play again',seeMap:'See map',menu:'Other modes',traps:'Mix in 1–2 trick readings',trapNote:' (common misreading)',trapOk:'Dodged the trick',trapBad:'Fell for the trick',
@@ -266,10 +271,10 @@ const store = { get(k, d){ try{ const v = localStorage.getItem('chizu-' + k); re
 const nav = (navigator.language || 'en').toLowerCase();
 let lang = store.get('lang', nav.startsWith('zh') ? 'zh' : nav.startsWith('ja') ? 'ja' : 'en');
 const t = (k, v = {}) => (T[lang][k] || k).replace(/\{(\w+)\}/g, (_, n) => v[n]);
-const opt = Object.assign({ nameStyle: lang === 'en' ? 'en' : 'native', readStyle: 'kana', lenient: false, traps: true, line: 'ISL' }, store.get('opt', {}));
+const opt = Object.assign({ nameStyle: lang === 'en' ? 'en' : 'native', readStyle: 'kana', lenient: false, traps: true, line: 'ISL', landmarks: true }, store.get('opt', {}));
 
 const svg = $('#map'), NS = 'http://www.w3.org/2000/svg';
-let M = null, R = null, vb = null, els = {}, labels = {}, byId = {}, thumbs = null;
+let M = null, R = null, vb = null, els = {}, labels = {}, byId = {}, thumbs = null, lmG = null;
 const cache = {};
 const S = { mode: '', placed: {}, typed: {}, sel: null, focus: null, checked: false, res: null, t0: 0, tEnd: 0, order: [], tray: [], traps: [], targets: [] };
 const N = () => S.targets.length;
@@ -302,7 +307,7 @@ const isPt = id => !!(R.points && byId[id] && byId[id].x != null);
 const lineOf = id => R.lines.find(l => l.id === id);
 function selLines(){ return S.mode !== 'mtr' ? [] : opt.line === 'all' ? R.lines : [lineOf(opt.line) || R.lines[0]]; }
 function buildMap(){
-  svg.innerHTML = ''; els = {}; labels = {};
+  svg.innerHTML = ''; els = {}; labels = {}; lmG = null;
   const g = document.createElementNS(NS, 'g'), lg = document.createElementNS(NS, 'g');
   const mtr = S.mode === 'mtr';
   (R.insets || []).forEach(i => g.insertAdjacentHTML('beforeend', `<rect class="inset" x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" rx="6"/>`));
@@ -322,6 +327,7 @@ function buildMap(){
     const xy = id => byId[id].x + ',' + byId[id].y;
     for (const l of R.lines) for (const sg of l.segs)
       g.insertAdjacentHTML('beforeend', `<polyline class="ln${on.has(l.id) ? '' : ' dim'}" stroke="${l.color}" points="${sg.map(xy).join(' ')}"/>`);
+    lmG = document.createElementNS(NS, 'g'); lmG.setAttribute('class', 'lmg'); g.appendChild(lmG);
     const hits = document.createElementNS(NS, 'g');
     for (const p of R.points){
       const c = document.createElementNS(NS, 'circle');
@@ -409,6 +415,17 @@ function drawLabels(){
     taken.push(box);
     const y0 = c.lines === 2 ? -.6 : 0;
     labels[c.id].innerHTML = (c.l1 ? `<tspan x="${c.x}" y="${c.y}" dy="${y0}em">${esc(c.l1)}</tspan>` : '') + (c.l2 ? `<tspan x="${c.x}" ${c.l1 ? 'dy="1.2em"' : `y="${c.y}" dy="${y0}em"`} class="${S.mode === 'reading' ? 'r' : ''}">${esc(c.l2)}</tspan>` : '');
+  }
+  if (lmG){
+    let h = '';
+    if (opt.landmarks && R.landmarks) for (const l of R.landmarks){
+      const txt = nameOf(l), tw = width(txt) * 11.5 / 13 + 4, icon = l.t === 'm' || l.t === 's';
+      const bx = icon ? [l.x - 6 / s, l.y - 8 / s, l.x + (10 + tw) / s, l.y + 8 / s] : [l.x - tw / 2 / s, l.y - 9 / s, l.x + tw / 2 / s, l.y + 9 / s];
+      if (taken.some(b => bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1])) continue;
+      taken.push(bx);
+      h += `<g class="lm-${l.t}" transform="translate(${l.x} ${l.y}) scale(${1 / s})">${l.t === 'm' ? '<path d="M-5.5 4.5L0-5L5.5 4.5Z"/>' : l.t === 's' ? '<circle r="3.2"/>' : ''}<text x="${icon ? 8 : 0}" font-size="11.5">${esc(txt)}</text></g>`;
+    }
+    lmG.innerHTML = h;
   }
   sizePoints();
 }
@@ -744,7 +761,7 @@ function menu(){
   const opts = { place: nameSeg,
     reading: seg('readStyle', [['kana', t('kana')], ['romaji', t('romaji')]]) + `<label class="tick"><input type="checkbox" data-o="traps" ${opt.traps ? 'checked' : ''}>${esc(t('traps'))}</label>`,
     type: `<label class="tick"><input type="checkbox" data-o="lenient" ${opt.lenient ? 'checked' : ''}>${esc(t('lenient'))}</label>`,
-    mtr: lines ? `<select class="pick" data-o="line" aria-label="${esc(t('line'))}">${lines.map(l => `<option value="${l.id}" ${opt.line === l.id ? 'selected' : ''}>${esc(lineName(l))}${par(t('stations', { n: new Set(l.segs.flat()).size }))}</option>`).join('')}<option value="all" ${opt.line === 'all' ? 'selected' : ''}>${esc(t('allLines'))}${par(t('stations', { n: R.points.length }))}</option></select>` + nameSeg : '' };
+    mtr: lines ? `<select class="pick" data-o="line" aria-label="${esc(t('line'))}">${lines.map(l => `<option value="${l.id}" ${opt.line === l.id ? 'selected' : ''}>${esc(lineName(l))}${par(t('stations', { n: new Set(l.segs.flat()).size }))}</option>`).join('')}<option value="all" ${opt.line === 'all' ? 'selected' : ''}>${esc(t('allLines'))}${par(t('stations', { n: R.points.length }))}</option></select>` + nameSeg + `<label class="tick"><input type="checkbox" data-o="landmarks" ${opt.landmarks ? 'checked' : ''}>${esc(t('landmarks'))}</label>` : '' };
   const n = R ? R.areas.length : '';
   $('#start').innerHTML = `<button class="back" type="button" data-home="1">← ${esc(t('allMaps'))}</button>
     <h1>${esc(M.title[lang])}</h1><p class="lead">${esc(M.lead[lang])}</p>
@@ -761,7 +778,7 @@ $('#start').addEventListener('click', e => {
   const s = e.target.closest('[data-start]'); if (s) start(s.dataset.start);
 });
 $('#start').addEventListener('change', e => { const k = e.target.dataset.o;
-  if (k === 'lenient' || k === 'traps'){ opt[k] = e.target.checked; store.set('opt', opt); }
+  if (k === 'lenient' || k === 'traps' || k === 'landmarks'){ opt[k] = e.target.checked; store.set('opt', opt); }
   if (k === 'line'){ opt.line = e.target.value; store.set('opt', opt); menu(); } });
 $('#home').onclick = () => { if (location.hash.length > 1 && S.mode) menu(); else location.hash = ''; };
 async function openMap(id){
