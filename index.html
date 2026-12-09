@@ -433,7 +433,7 @@ function sizePoints(){
   if (!R || !R.points || S.mode !== 'mtr') return;
   const s = scr();
   for (const p of R.points){ const c = els[p.id]; if (c) c.setAttribute('r', (c.classList.contains('dim') ? 3 : 5.5) / s); }
-  svg.querySelectorAll('circle.hit').forEach(c => c.setAttribute('r', 13 / s));
+  svg.querySelectorAll('circle.hit').forEach(c => c.setAttribute('r', 20 / s));
 }
 function paint(){
   for (const id of S.targets){
@@ -451,7 +451,7 @@ const ptrs = new Map(); let gest = null;
 const isTarget = id => id && S.targets.includes(id);
 svg.addEventListener('pointerdown', e => {
   svg.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  const el = e.target.closest && e.target.closest('[data-id]'), id = el ? el.dataset.id : null;
+  const el = e.target.closest && e.target.closest('[data-id]'), id = S.mode === 'mtr' ? hitAt(e.clientX, e.clientY) : el ? el.dataset.id : null;
   if (gest){ clearTimeout(gest.timer); if (gest.mv) finishMv(false); }
   gest = { id, x: e.clientX, y: e.clientY, vb: { ...vb }, moved: ptrs.size > 1, pinch: null, touch: e.pointerType !== 'mouse', pid: e.pointerId };
   // a placed answer can be picked up and moved: at once with a mouse, after a long press on touch
@@ -466,7 +466,18 @@ function startMv(x, y){
   g.className = 'chip ghost'; g.textContent = tokenText(tok); document.body.appendChild(g);
   gest.mv = { tok, g }; gest.moved = true; els[gest.pick].classList.add('src'); moveMv(x, y);
 }
-function hitAt(x, y){ const el = document.elementFromPoint(x, y), p = el && el.closest && el.closest('#map [data-id]'); return p && isTarget(p.dataset.id) ? p.dataset.id : null; }
+function hitAt(x, y){
+  if (S.mode === 'mtr'){
+    // station hit circles overlap where stations are close: take the nearest one
+    let best = null, bd = Infinity;
+    for (const c of document.elementsFromPoint(x, y)){
+      if (!c.matches('#map circle.hit')) continue;
+      const b = c.getBoundingClientRect(), d = Math.hypot(b.left + b.width / 2 - x, b.top + b.height / 2 - y);
+      if (d < bd){ bd = d; best = c.dataset.id; }
+    }
+    return best;
+  }
+  const el = document.elementFromPoint(x, y), p = el && el.closest && el.closest('#map [data-id]'); return p && isTarget(p.dataset.id) ? p.dataset.id : null; }
 function moveMv(x, y){ gest.mv.g.style.left = x + 'px'; gest.mv.g.style.top = y + 'px'; setHot(hitAt(x, y)); }
 function finishMv(drop){
   const from = gest.pick, to = hot;
@@ -509,7 +520,7 @@ svg.addEventListener('wheel', e => { e.preventDefault(); if (!R) return; const c
 $('#zin').onclick = () => R && zoomAt(1.5); $('#zout').onclick = () => R && zoomAt(1 / 1.5); $('#zfit').onclick = () => R && fit();
 let hot = null;
 function setHot(id){ if (hot === id) return; if (hot && els[hot]) els[hot].classList.remove('hot'); hot = id; if (id && els[id]) els[id].classList.add('hot'); }
-function hover(e){ if (e.pointerType !== 'mouse' || !S.mode) return; const el = e.target.closest && e.target.closest('#map [data-id]'), id = el && isTarget(el.dataset.id) ? el.dataset.id : null; setHot(id); status(id); }
+function hover(e){ if (e.pointerType !== 'mouse' || !S.mode) return; const id = hitAt(e.clientX, e.clientY); setHot(id); status(id); }
 function status(id){
   const st = $('#status');
   if (!id || !S.mode){ st.textContent = ''; return; }
