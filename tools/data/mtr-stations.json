@@ -1,0 +1,1005 @@
+[
+{
+"id": "HOK",
+"lines": [
+"AEL",
+"TCL"
+],
+"en": "Hong Kong",
+"zh": "香港",
+"lat": 22.28467,
+"lng": 114.15822
+},
+{
+"id": "KOW",
+"lines": [
+"AEL",
+"TCL"
+],
+"en": "Kowloon",
+"zh": "九龍",
+"lat": 22.30426,
+"lng": 114.16144
+},
+{
+"id": "TSY",
+"lines": [
+"AEL",
+"TCL"
+],
+"en": "Tsing Yi",
+"zh": "青衣",
+"lat": 22.3584,
+"lng": 114.10728
+},
+{
+"id": "AIR",
+"lines": [
+"AEL"
+],
+"en": "Airport",
+"zh": "機場",
+"lat": 22.31592,
+"lng": 113.93648
+},
+{
+"id": "AWE",
+"lines": [
+"AEL"
+],
+"en": "AsiaWorld Expo",
+"zh": "博覽館",
+"lat": 22.32175,
+"lng": 113.94124
+},
+{
+"id": "OLY",
+"lines": [
+"TCL"
+],
+"en": "Olympic",
+"zh": "奧運",
+"lat": 22.31779,
+"lng": 114.16025
+},
+{
+"id": "NAC",
+"lines": [
+"TCL",
+"TML"
+],
+"en": "Nam Cheong",
+"zh": "南昌",
+"lat": 22.32688,
+"lng": 114.1535
+},
+{
+"id": "LAK",
+"lines": [
+"TCL",
+"TWL"
+],
+"en": "Lai King",
+"zh": "荔景",
+"lat": 22.34834,
+"lng": 114.12619
+},
+{
+"id": "SUN",
+"lines": [
+"TCL",
+"DRL"
+],
+"en": "Sunny Bay",
+"zh": "欣澳",
+"lat": 22.33211,
+"lng": 114.02904
+},
+{
+"id": "TUC",
+"lines": [
+"TCL"
+],
+"en": "Tung Chung",
+"zh": "東涌",
+"lat": 22.28918,
+"lng": 113.94127
+},
+{
+"id": "WKS",
+"lines": [
+"TML"
+],
+"en": "Wu Kai Sha",
+"zh": "烏溪沙",
+"lat": 22.42915,
+"lng": 114.24385
+},
+{
+"id": "MOS",
+"lines": [
+"TML"
+],
+"en": "Ma On Shan",
+"zh": "馬鞍山",
+"lat": 22.42491,
+"lng": 114.23198
+},
+{
+"id": "HEO",
+"lines": [
+"TML"
+],
+"en": "Heng On",
+"zh": "恆安",
+"lat": 22.41786,
+"lng": 114.22588
+},
+{
+"id": "TSH",
+"lines": [
+"TML"
+],
+"en": "Tai Shui Hang",
+"zh": "大水坑",
+"lat": 22.40819,
+"lng": 114.2226
+},
+{
+"id": "SHM",
+"lines": [
+"TML"
+],
+"en": "Shek Mun",
+"zh": "石門",
+"lat": 22.38788,
+"lng": 114.20852
+},
+{
+"id": "CIO",
+"lines": [
+"TML"
+],
+"en": "City One",
+"zh": "第一城",
+"lat": 22.38296,
+"lng": 114.20363
+},
+{
+"id": "STW",
+"lines": [
+"TML"
+],
+"en": "Sha Tin Wai",
+"zh": "沙田圍",
+"lat": 22.37691,
+"lng": 114.19481
+},
+{
+"id": "CKT",
+"lines": [
+"TML"
+],
+"en": "Che Kung Temple",
+"zh": "車公廟",
+"lat": 22.37477,
+"lng": 114.18589
+},
+{
+"id": "TAW",
+"lines": [
+"TML",
+"EAL"
+],
+"en": "Tai Wai",
+"zh": "大圍",
+"lat": 22.37276,
+"lng": 114.17869
+},
+{
+"id": "HIK",
+"lines": [
+"TML"
+],
+"en": "Hin Keng",
+"zh": "顯徑",
+"lat": 22.36373,
+"lng": 114.17074
+},
+{
+"id": "DIH",
+"lines": [
+"TML",
+"KTL"
+],
+"en": "Diamond Hill",
+"zh": "鑽石山",
+"lat": 22.34003,
+"lng": 114.20165
+},
+{
+"id": "KAT",
+"lines": [
+"TML"
+],
+"en": "Kai Tak",
+"zh": "啟德",
+"lat": 22.33042,
+"lng": 114.19935
+},
+{
+"id": "SUW",
+"lines": [
+"TML"
+],
+"en": "Sung Wong Toi",
+"zh": "宋皇臺",
+"lat": 22.32563,
+"lng": 114.19062
+},
+{
+"id": "TKW",
+"lines": [
+"TML"
+],
+"en": "To Kwa Wan",
+"zh": "土瓜灣",
+"lat": 22.31792,
+"lng": 114.18762
+},
+{
+"id": "HOM",
+"lines": [
+"TML",
+"KTL"
+],
+"en": "Ho Man Tin",
+"zh": "何文田",
+"lat": 22.30939,
+"lng": 114.18259
+},
+{
+"id": "HUH",
+"lines": [
+"TML",
+"EAL"
+],
+"en": "Hung Hom",
+"zh": "紅磡",
+"lat": 22.30299,
+"lng": 114.18219
+},
+{
+"id": "ETS",
+"lines": [
+"TML"
+],
+"en": "East Tsim Sha Tsui",
+"zh": "尖東",
+"lat": 22.29531,
+"lng": 114.17465
+},
+{
+"id": "AUS",
+"lines": [
+"TML"
+],
+"en": "Austin",
+"zh": "柯士甸",
+"lat": 22.30491,
+"lng": 114.16632
+},
+{
+"id": "MEF",
+"lines": [
+"TML",
+"TWL"
+],
+"en": "Mei Foo",
+"zh": "美孚",
+"lat": 22.33793,
+"lng": 114.13639
+},
+{
+"id": "TWW",
+"lines": [
+"TML"
+],
+"en": "Tsuen Wan West",
+"zh": "荃灣西",
+"lat": 22.36839,
+"lng": 114.10966
+},
+{
+"id": "KSR",
+"lines": [
+"TML"
+],
+"en": "Kam Sheung Road",
+"zh": "錦上路",
+"lat": 22.43513,
+"lng": 114.06318
+},
+{
+"id": "YUL",
+"lines": [
+"TML"
+],
+"en": "Yuen Long",
+"zh": "元朗",
+"lat": 22.44607,
+"lng": 114.03517
+},
+{
+"id": "LOP",
+"lines": [
+"TML"
+],
+"en": "Long Ping",
+"zh": "朗屏",
+"lat": 22.44763,
+"lng": 114.02545
+},
+{
+"id": "TIS",
+"lines": [
+"TML"
+],
+"en": "Tin Shui Wai",
+"zh": "天水圍",
+"lat": 22.44788,
+"lng": 114.00447
+},
+{
+"id": "SIH",
+"lines": [
+"TML"
+],
+"en": "Siu Hong",
+"zh": "兆康",
+"lat": 22.41153,
+"lng": 113.9788
+},
+{
+"id": "TUM",
+"lines": [
+"TML"
+],
+"en": "Tuen Mun",
+"zh": "屯門",
+"lat": 22.39511,
+"lng": 113.97319
+},
+{
+"id": "NOP",
+"lines": [
+"TKL",
+"ISL"
+],
+"en": "North Point",
+"zh": "北角",
+"lat": 22.29118,
+"lng": 114.20039
+},
+{
+"id": "QUB",
+"lines": [
+"TKL",
+"ISL"
+],
+"en": "Quarry Bay",
+"zh": "鰂魚涌",
+"lat": 22.28857,
+"lng": 114.2087
+},
+{
+"id": "YAT",
+"lines": [
+"TKL",
+"KTL"
+],
+"en": "Yau Tong",
+"zh": "油塘",
+"lat": 22.298,
+"lng": 114.237
+},
+{
+"id": "TIK",
+"lines": [
+"TKL",
+"KTL"
+],
+"en": "Tiu Keng Leng",
+"zh": "調景嶺",
+"lat": 22.30426,
+"lng": 114.25264
+},
+{
+"id": "TKO",
+"lines": [
+"TKL"
+],
+"en": "Tseung Kwan O",
+"zh": "將軍澳",
+"lat": 22.30744,
+"lng": 114.26001
+},
+{
+"id": "LHP",
+"lines": [
+"TKL"
+],
+"en": "LOHAS Park",
+"zh": "康城",
+"lat": 22.29559,
+"lng": 114.26873
+},
+{
+"id": "HAH",
+"lines": [
+"TKL"
+],
+"en": "Hang Hau",
+"zh": "坑口",
+"lat": 22.31574,
+"lng": 114.26431
+},
+{
+"id": "POA",
+"lines": [
+"TKL"
+],
+"en": "Po Lam",
+"zh": "寶琳",
+"lat": 22.32256,
+"lng": 114.25787
+},
+{
+"id": "ADM",
+"lines": [
+"EAL",
+"TWL",
+"ISL",
+"SIL"
+],
+"en": "Admiralty",
+"zh": "金鐘",
+"lat": 22.27942,
+"lng": 114.16435
+},
+{
+"id": "EXC",
+"lines": [
+"EAL"
+],
+"en": "Exhibition Centre",
+"zh": "會展",
+"lat": 22.28166,
+"lng": 114.17532
+},
+{
+"id": "MKK",
+"lines": [
+"EAL"
+],
+"en": "Mong Kok East",
+"zh": "旺角東",
+"lat": 22.32202,
+"lng": 114.17259
+},
+{
+"id": "KOT",
+"lines": [
+"EAL",
+"KTL"
+],
+"en": "Kowloon Tong",
+"zh": "九龍塘",
+"lat": 22.33712,
+"lng": 114.17578
+},
+{
+"id": "SHT",
+"lines": [
+"EAL"
+],
+"en": "Sha Tin",
+"zh": "沙田",
+"lat": 22.38213,
+"lng": 114.18691
+},
+{
+"id": "FOT",
+"lines": [
+"EAL"
+],
+"en": "Fo Tan",
+"zh": "火炭",
+"lat": 22.39582,
+"lng": 114.1985
+},
+{
+"id": "RAC",
+"lines": [
+"EAL"
+],
+"en": "Racecourse",
+"zh": "馬場",
+"lat": 22.40019,
+"lng": 114.20278
+},
+{
+"id": "UNI",
+"lines": [
+"EAL"
+],
+"en": "University",
+"zh": "大學",
+"lat": 22.41366,
+"lng": 114.21004
+},
+{
+"id": "TAP",
+"lines": [
+"EAL"
+],
+"en": "Tai Po Market",
+"zh": "大埔墟",
+"lat": 22.44458,
+"lng": 114.17039
+},
+{
+"id": "TWO",
+"lines": [
+"EAL"
+],
+"en": "Tai Wo",
+"zh": "太和",
+"lat": 22.45107,
+"lng": 114.16118
+},
+{
+"id": "FAN",
+"lines": [
+"EAL"
+],
+"en": "Fanling",
+"zh": "粉嶺",
+"lat": 22.4921,
+"lng": 114.13867
+},
+{
+"id": "SHS",
+"lines": [
+"EAL"
+],
+"en": "Sheung Shui",
+"zh": "上水",
+"lat": 22.50162,
+"lng": 114.12753
+},
+{
+"id": "LOW",
+"lines": [
+"EAL"
+],
+"en": "Lo Wu",
+"zh": "羅湖",
+"lat": 22.52764,
+"lng": 114.11323
+},
+{
+"id": "LMC",
+"lines": [
+"EAL"
+],
+"en": "Lok Ma Chau",
+"zh": "落馬洲",
+"lat": 22.51447,
+"lng": 114.06569
+},
+{
+"id": "OCP",
+"lines": [
+"SIL"
+],
+"en": "Ocean Park",
+"zh": "海洋公園",
+"lat": 22.24871,
+"lng": 114.17432
+},
+{
+"id": "WCH",
+"lines": [
+"SIL"
+],
+"en": "Wong Chuk Hang",
+"zh": "黃竹坑",
+"lat": 22.24798,
+"lng": 114.168
+},
+{
+"id": "LET",
+"lines": [
+"SIL"
+],
+"en": "Lei Tung",
+"zh": "利東",
+"lat": 22.24185,
+"lng": 114.156
+},
+{
+"id": "SOH",
+"lines": [
+"SIL"
+],
+"en": "South Horizons",
+"zh": "海怡半島",
+"lat": 22.24285,
+"lng": 114.14885
+},
+{
+"id": "CEN",
+"lines": [
+"TWL",
+"ISL"
+],
+"en": "Central",
+"zh": "中環",
+"lat": 22.28215,
+"lng": 114.15768
+},
+{
+"id": "TST",
+"lines": [
+"TWL"
+],
+"en": "Tsim Sha Tsui",
+"zh": "尖沙咀",
+"lat": 22.2977,
+"lng": 114.17218
+},
+{
+"id": "JOR",
+"lines": [
+"TWL"
+],
+"en": "Jordan",
+"zh": "佐敦",
+"lat": 22.30481,
+"lng": 114.17165
+},
+{
+"id": "YMT",
+"lines": [
+"TWL",
+"KTL"
+],
+"en": "Yau Ma Tei",
+"zh": "油麻地",
+"lat": 22.31283,
+"lng": 114.17066
+},
+{
+"id": "MOK",
+"lines": [
+"TWL",
+"KTL"
+],
+"en": "Mong Kok",
+"zh": "旺角",
+"lat": 22.3193,
+"lng": 114.16935
+},
+{
+"id": "PRE",
+"lines": [
+"TWL",
+"KTL"
+],
+"en": "Prince Edward",
+"zh": "太子",
+"lat": 22.32441,
+"lng": 114.16828
+},
+{
+"id": "SSP",
+"lines": [
+"TWL"
+],
+"en": "Sham Shui Po",
+"zh": "深水埗",
+"lat": 22.33089,
+"lng": 114.16212
+},
+{
+"id": "CSW",
+"lines": [
+"TWL"
+],
+"en": "Cheung Sha Wan",
+"zh": "長沙灣",
+"lat": 22.33555,
+"lng": 114.15605
+},
+{
+"id": "LCK",
+"lines": [
+"TWL"
+],
+"en": "Lai Chi Kok",
+"zh": "荔枝角",
+"lat": 22.33725,
+"lng": 114.14796
+},
+{
+"id": "KWF",
+"lines": [
+"TWL"
+],
+"en": "Kwai Fong",
+"zh": "葵芳",
+"lat": 22.3568,
+"lng": 114.12779
+},
+{
+"id": "KWH",
+"lines": [
+"TWL"
+],
+"en": "Kwai Hing",
+"zh": "葵興",
+"lat": 22.36307,
+"lng": 114.13122
+},
+{
+"id": "TWH",
+"lines": [
+"TWL"
+],
+"en": "Tai Wo Hau",
+"zh": "大窩口",
+"lat": 22.37076,
+"lng": 114.12501
+},
+{
+"id": "TSW",
+"lines": [
+"TWL"
+],
+"en": "Tsuen Wan",
+"zh": "荃灣",
+"lat": 22.37352,
+"lng": 114.11808
+},
+{
+"id": "KET",
+"lines": [
+"ISL"
+],
+"en": "Kennedy Town",
+"zh": "堅尼地城",
+"lat": 22.28121,
+"lng": 114.1284
+},
+{
+"id": "HKU",
+"lines": [
+"ISL"
+],
+"en": "HKU",
+"zh": "香港大學",
+"lat": 22.28405,
+"lng": 114.13556
+},
+{
+"id": "SYP",
+"lines": [
+"ISL"
+],
+"en": "Sai Ying Pun",
+"zh": "西營盤",
+"lat": 22.28551,
+"lng": 114.1427
+},
+{
+"id": "SHW",
+"lines": [
+"ISL"
+],
+"en": "Sheung Wan",
+"zh": "上環",
+"lat": 22.2866,
+"lng": 114.15201
+},
+{
+"id": "WAC",
+"lines": [
+"ISL"
+],
+"en": "Wan Chai",
+"zh": "灣仔",
+"lat": 22.27755,
+"lng": 114.17263
+},
+{
+"id": "CAB",
+"lines": [
+"ISL"
+],
+"en": "Causeway Bay",
+"zh": "銅鑼灣",
+"lat": 22.28019,
+"lng": 114.18424
+},
+{
+"id": "TIH",
+"lines": [
+"ISL"
+],
+"en": "Tin Hau",
+"zh": "天后",
+"lat": 22.28224,
+"lng": 114.19185
+},
+{
+"id": "FOH",
+"lines": [
+"ISL"
+],
+"en": "Fortress Hill",
+"zh": "炮台山",
+"lat": 22.28791,
+"lng": 114.19359
+},
+{
+"id": "TAK",
+"lines": [
+"ISL"
+],
+"en": "Tai Koo",
+"zh": "太古",
+"lat": 22.28465,
+"lng": 114.21648
+},
+{
+"id": "SWH",
+"lines": [
+"ISL"
+],
+"en": "Sai Wan Ho",
+"zh": "西灣河",
+"lat": 22.28218,
+"lng": 114.22182
+},
+{
+"id": "SKW",
+"lines": [
+"ISL"
+],
+"en": "Shau Kei Wan",
+"zh": "筲箕灣",
+"lat": 22.27923,
+"lng": 114.22895
+},
+{
+"id": "HFC",
+"lines": [
+"ISL"
+],
+"en": "Heng Fa Chuen",
+"zh": "杏花邨",
+"lat": 22.27664,
+"lng": 114.23971
+},
+{
+"id": "CHW",
+"lines": [
+"ISL"
+],
+"en": "Chai Wan",
+"zh": "柴灣",
+"lat": 22.26458,
+"lng": 114.23711
+},
+{
+"id": "WHA",
+"lines": [
+"KTL"
+],
+"en": "Whampoa",
+"zh": "黃埔",
+"lat": 22.30481,
+"lng": 114.18983
+},
+{
+"id": "SKM",
+"lines": [
+"KTL"
+],
+"en": "Shek Kip Mei",
+"zh": "石硤尾",
+"lat": 22.33179,
+"lng": 114.16882
+},
+{
+"id": "LOF",
+"lines": [
+"KTL"
+],
+"en": "Lok Fu",
+"zh": "樂富",
+"lat": 22.33801,
+"lng": 114.18703
+},
+{
+"id": "WTS",
+"lines": [
+"KTL"
+],
+"en": "Wong Tai Sin",
+"zh": "黃大仙",
+"lat": 22.34168,
+"lng": 114.19387
+},
+{
+"id": "CHH",
+"lines": [
+"KTL"
+],
+"en": "Choi Hung",
+"zh": "彩虹",
+"lat": 22.33497,
+"lng": 114.20904
+},
+{
+"id": "KOB",
+"lines": [
+"KTL"
+],
+"en": "Kowloon Bay",
+"zh": "九龍灣",
+"lat": 22.32346,
+"lng": 114.214
+},
+{
+"id": "NTK",
+"lines": [
+"KTL"
+],
+"en": "Ngau Tau Kok",
+"zh": "牛頭角",
+"lat": 22.3155,
+"lng": 114.21898
+},
+{
+"id": "KWT",
+"lines": [
+"KTL"
+],
+"en": "Kwun Tong",
+"zh": "觀塘",
+"lat": 22.31209,
+"lng": 114.2265
+},
+{
+"id": "LAT",
+"lines": [
+"KTL"
+],
+"en": "Lam Tin",
+"zh": "藍田",
+"lat": 22.30683,
+"lng": 114.23274
+},
+{
+"id": "DIS",
+"lines": [
+"DRL"
+],
+"en": "Disneyland Resort",
+"zh": "迪士尼",
+"lat": 22.31549,
+"lng": 114.04485
+}
+]

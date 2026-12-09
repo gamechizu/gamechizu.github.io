@@ -1,0 +1,57 @@
+# tools/ — rebuild the map data
+
+The game reads `japan.json`, `hongkong.json` and `thumbs.json` from the repo root.
+These scripts regenerate them from the source data. The site itself needs no build.
+
+## Setup (once)
+
+```sh
+cd tools
+npm install
+git clone https://github.com/Paulkit/HKMap src/HKMap   # Hong Kong district boundaries (MIT)
+```
+
+`node_modules/`, `src/` and `preview/` are git-ignored.
+
+## Build
+
+```sh
+npm run japan      # -> ../japan.json     (+ preview/japan.svg)
+npm run hongkong   # -> ../hongkong.json  (+ preview/hongkong.svg)
+npm run thumbs     # -> ../thumbs.json    (run after the two above)
+npm run build      # all three
+```
+
+Open the `preview/*.svg` files in a browser to check shapes, label points and lines.
+Running the scripts unchanged reproduces the committed JSON files byte for byte.
+
+## What each script does
+
+### build-japan.mjs
+- Source: `jpn-atlas` (GSI Global Map Japan, already projected to plane coordinates).
+- Simplifies (`node build-japan.mjs 0.05`; bigger = coarser), crops to the main islands,
+  keeps Okinawa main island and Amami in their true positions, drops Ogasawara, Daito,
+  Miyako and Yaeyama.
+- Adds names, kana, romaji and region groups, label points (polylabel) and a larger tap
+  target for Okinawa (`hit`).
+
+### build-hongkong.mjs
+- Districts: HKMap by Paul Chu, merged per district, reprojected (Mercator, 600 px wide),
+  with a hand-drawn outline for the Penny's Bay reclamation (missing in the source).
+- Stations: `data/mtr-stations.json` — names and WGS84 coordinates of the 98 heavy-rail
+  stations (coordinates originally from Lands Department iGeoCom via DATA.GOV.HK).
+- Lines: the `L(...)` list sets each line's colour and station order. Branches are extra
+  segments (e.g. `'TKO LHP'`). The script fails if a station is missing or unused.
+- Landmarks: the `LM` list (name, English, lat, lng, type). Types: `m` mountain, `s` sight,
+  `w` water, `x` outside Hong Kong. Do not add a landmark that shares a station's name.
+
+### build-thumbs.mjs
+- Unions and heavily simplifies each map for the home page cards, plus MTR lines.
+
+## Adding a new region
+1. Find boundary data with a license that allows commercial use; add it to
+   `THIRD_PARTY_NOTICES.md`.
+2. Write `build-<region>.mjs` producing `{ id, w, h, insets, areas: [{ id, name, en, group,
+   lx, ly, w, h, d }] }` (see the existing files), output `../<region>.json`.
+3. Add it to `build-thumbs.mjs` and to `MAPS` in `index.html` (titles, lead, noun, credit,
+   modes) in zh / ja / en.
