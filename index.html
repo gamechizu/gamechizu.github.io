@@ -684,6 +684,7 @@ function start(mode){
   buildMap(); side();
   if (mode === 'type') setFocus(S.order[0], false); else { renderTray(); paint(); }
   clearInterval(tick); tick = setInterval(hud, 1000); hud();
+  track('start ' + gameName(), true);
 }
 const fmt = ms => { const s = Math.round(ms / 1000); return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
 function modeTitle(){ return S.mode === 'mtr' ? `${t('mtr')} · ${opt.line === 'all' ? t('allLines') : lineName(lineOf(opt.line))}` : t(S.mode); }
@@ -724,7 +725,7 @@ function check(){
   const key = bestKey(S.mode), b = store.get('best', {}), prev = b[key];
   S.res.newBest = !prev || pts > prev.pts || (pts === prev.pts && S.res.time < prev.time);
   if (S.res.newBest){ b[key] = { pts, max, time: S.res.time }; store.set('best', b); }
-  paint(); $('#tray').innerHTML = ''; showRes(true);
+  paint(); $('#tray').innerHTML = ''; showRes(true); track('finish ' + gameName(), true);
 }
 const bestKey = mode => `${R.id}-${mode}${mode === 'mtr' ? '-' + opt.line : ''}`;
 function daruma(eyes){
@@ -856,7 +857,24 @@ async function openMap(id){
     menu();
   } catch (er) { $('#start .lead').textContent = 'Could not load the map data.'; }
 }
-function route(){ const id = location.hash.slice(1); if (MAPS.some(m => m.id === id)) openMap(id); else home(); }
+// Visitor counts (GoatCounter, no cookies). Only on the public site, so local testing is not counted.
+// To stop using it, remove this block and the track() calls.
+const GC_ON = location.hostname === 'gamechizu.github.io', gcQueue = [];
+function track(path, event){
+  if (!GC_ON) return;
+  const gc = window.goatcounter;
+  if (gc && gc.count) gc.count({ path, title: path, event: !!event }); else gcQueue.push([path, event]);
+}
+if (GC_ON){
+  window.goatcounter = { no_onload: true };
+  const s = document.createElement('script');
+  s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = 'https://chizu.goatcounter.com/count';
+  s.onload = () => { for (const [p, e] of gcQueue.splice(0)) track(p, e); };
+  document.head.appendChild(s);
+}
+const gameName = () => `${R.id}/${S.mode}${S.mode === 'mtr' ? '/' + opt.line : ''}`;
+
+function route(){ const id = location.hash.slice(1); track('/' + (MAPS.some(m => m.id === id) ? id : '')); if (MAPS.some(m => m.id === id)) openMap(id); else home(); }
 window.addEventListener('hashchange', route);
 
 $('#lang').value = lang;
