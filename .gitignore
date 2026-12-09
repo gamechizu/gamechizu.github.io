@@ -1,0 +1,9 @@
+# Editor files
+.project
+.settings/
+.vscode/
+
+# tools: installed packages and downloaded source data
+tools/node_modules/
+tools/src/
+tools/preview/

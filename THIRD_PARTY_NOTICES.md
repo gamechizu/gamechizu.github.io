@@ -63,3 +63,9 @@ SOFTWARE.
 ## MTR station locations (hongkong.json)
 Coordinates: Lands Department, GeoCommunity Database (iGeoCom), published on DATA.GOV.HK.
 Station names and line order were compiled for this game.
+
+## Font (fonts/)
+M PLUS Rounded 1c by The M+ FONTS Project Authors (https://github.com/coz-m/MPLUS_FONTS).
+The woff2 files are the unmodified subsets served by Google Fonts, hosted here so that
+players do not connect to Google. Licensed under the SIL Open Font License, Version 1.1;
+the full license text is in `fonts/OFL.txt`.
