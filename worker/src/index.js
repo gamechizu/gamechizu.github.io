@@ -1,0 +1,120 @@
+// Chizu leaderboard API: a Cloudflare Worker with a D1 database. See ../README.md.
+//   POST /start         {board, player}             -> {token}        (when a game starts)
+//   POST /finish        {token, player, name, pts}  -> {best, rank, total, ms, improved}
+//   GET  /board?b=<board>[&limit=50]                -> {board, max, rows: [{name, tag, pts, max, ms}]}
+//   POST /admin/delete  {tag, name?, board?}        (header "Authorization: Bearer <ADMIN_KEY>")
+// Errors come back as {error: "<code>"} with status 400 (401 for admin, 404 for unknown paths).
+import BOARDS from './boards.json';
+import { badName } from './badwords.js';
+
+const PLAYER = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const MAX_RUN_MS = 6 * 3600e3; // a game must be finished within 6 hours
+const isBoard = b => typeof b === 'string' && Object.hasOwn(BOARDS, b);
+
+export default {
+  async fetch(req, env) {
+    // only the game's own pages may call the API from a browser (ORIGINS in wrangler.toml)
+    const origin = req.headers.get('Origin') || '';
+    const cors = (env.ORIGINS || '').split(',').map(s => s.trim()).includes(origin)
+      ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', Vary: 'Origin' }
+      : {};
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    const url = new URL(req.url);
+    try {
+      let r = { error: 'not_found', status: 404 };
+      if (req.method === 'GET' && url.pathname === '/board') r = await board(url, env);
+      else if (req.method === 'POST') {
+        const body = await req.json().catch(() => null);
+        if (!body || typeof body !== 'object') r = { error: 'bad_request' };
+        else if (url.pathname === '/start') r = await start(body, env);
+        else if (url.pathname === '/finish') r = await finish(body, env);
+        else if (url.pathname === '/admin/delete') r = await adminDelete(req, body, env);
+      }
+      const { status, ...out } = r;
+      return json(out, r.error ? status || 400 : 200, cors);
+    } catch (e) {
+      console.error(e);
+      return json({ error: 'server' }, 500, cors);
+    }
+  },
+};
+
+function json(data, status, headers) {
+  return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...headers } });
+}
+
+// the code after the name: 4 hex characters from the player ID and a secret key, so it cannot be chosen
+async function tagOf(player, env) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(env.TAG_SALT || 'local-dev'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(player)));
+  return [...sig.slice(0, 2)].map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+// 1 to 12 characters, no control characters, no "#" (it would look like a tag), no bad words
+function cleanName(s) {
+  const name = String(s ?? '').normalize('NFKC').replace(/[\p{Cc}\p{Cf}]/gu, '').replace(/\s+/g, ' ').trim();
+  const n = [...name].length;
+  if (!n || n > 12) return { error: 'name_length' };
+  if (name.includes('#')) return { error: 'name_chars' };
+  if (badName(name)) return { error: 'name_bad' };
+  return { name };
+}
+
+async function start({ board, player }, env) {
+  if (!isBoard(board)) return { error: 'board' };
+  if (!PLAYER.test(player || '')) return { error: 'player' };
+  const token = crypto.randomUUID(), now = Date.now();
+  await env.DB.prepare('INSERT INTO runs (token, board, player, started_at) VALUES (?1, ?2, ?3, ?4)').bind(token, board, player, now).run();
+  // now and then, clear runs that can no longer be finished
+  if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM runs WHERE started_at < ?1').bind(now - MAX_RUN_MS).run();
+  return { token };
+}
+
+async function finish({ token, player, name, pts }, env) {
+  const run = await env.DB.prepare('SELECT * FROM runs WHERE token = ?1').bind(String(token || '')).first();
+  if (!run || run.player !== player) return { error: 'token' };
+  if (run.used) return { error: 'used' };
+  const now = Date.now(), ms = now - run.started_at, max = BOARDS[run.board];
+  if (ms > MAX_RUN_MS) return { error: 'expired' };
+  if (!Number.isInteger(pts) || pts < 0 || pts > max) return { error: 'score' };
+  const nm = cleanName(name);
+  if (nm.error) return nm;
+  const tag = await tagOf(player, env);
+  await env.DB.batch([
+    env.DB.prepare('UPDATE runs SET used = 1 WHERE token = ?1').bind(token),
+    // keep only the player's best: a higher score, or the same score in less time
+    env.DB.prepare(`INSERT INTO scores (board, player, name, tag, pts, max, ms, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+      ON CONFLICT (board, player) DO UPDATE SET pts = excluded.pts, ms = excluded.ms, max = excluded.max, created_at = excluded.created_at
+      WHERE excluded.pts > scores.pts OR (excluded.pts = scores.pts AND excluded.ms < scores.ms)`)
+      .bind(run.board, player, nm.name, tag, pts, max, ms, now),
+    // the name always follows the latest one the player used, on every board
+    env.DB.prepare('UPDATE scores SET name = ?1 WHERE player = ?2 AND name <> ?1').bind(nm.name, player),
+  ]);
+  const best = await env.DB.prepare('SELECT name, tag, pts, max, ms FROM scores WHERE board = ?1 AND player = ?2').bind(run.board, player).first();
+  const { rank } = await env.DB.prepare('SELECT COUNT(*) + 1 AS rank FROM scores WHERE board = ?1 AND (pts > ?2 OR (pts = ?2 AND ms < ?3))')
+    .bind(run.board, best.pts, best.ms).first();
+  const { total } = await env.DB.prepare('SELECT COUNT(*) AS total FROM scores WHERE board = ?1').bind(run.board).first();
+  return { board: run.board, ms, improved: best.pts === pts && best.ms === ms, best, rank, total };
+}
+
+async function board(url, env) {
+  const b = url.searchParams.get('b');
+  if (!isBoard(b)) return { error: 'board' };
+  const limit = Math.min(Math.max(parseInt(url.searchParams.get('limit'), 10) || 50, 1), 100);
+  const { results } = await env.DB.prepare('SELECT name, tag, pts, max, ms FROM scores WHERE board = ?1 ORDER BY pts DESC, ms ASC, created_at ASC LIMIT ?2')
+    .bind(b, limit).all();
+  return { board: b, max: BOARDS[b], rows: results };
+}
+
+// delete a player's rows by tag (and name and board, to be precise); for the site owner only
+async function adminDelete(req, { tag, name, board }, env) {
+  if (!env.ADMIN_KEY || req.headers.get('Authorization') !== 'Bearer ' + env.ADMIN_KEY) return { error: 'auth', status: 401 };
+  if (typeof tag !== 'string' || !/^[0-9A-Fa-f]{4}$/.test(tag)) return { error: 'tag' };
+  let sql = 'DELETE FROM scores WHERE tag = ?1';
+  const args = [tag.toUpperCase()];
+  if (name) { args.push(String(name)); sql += ` AND name = ?${args.length}`; }
+  if (board) { args.push(String(board)); sql += ` AND board = ?${args.length}`; }
+  const r = await env.DB.prepare(sql).bind(...args).run();
+  return { deleted: r.meta.changes };
+}

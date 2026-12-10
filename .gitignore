@@ -7,3 +7,8 @@
 tools/node_modules/
 tools/src/
 tools/preview/
+
+# worker: installed packages, local database and local-only secrets
+worker/node_modules/
+worker/.wrangler/
+worker/.dev.vars

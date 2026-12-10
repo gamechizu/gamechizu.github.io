@@ -1,0 +1,14 @@
+# Cloudflare settings for the Chizu leaderboard API. See README.md.
+name = "chizu-api"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+# pages allowed to call the API from a browser: the public site and local testing
+ORIGINS = "https://gamechizu.github.io,http://localhost:8000"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "chizu"
+# replaced with the real ID when the database is created (README, "Going live")
+database_id = "00000000-0000-0000-0000-000000000000"
