@@ -95,10 +95,15 @@ async function play(map, mode, line, jp){
 }
 
 // share buttons on the results screen and the home page; the device share sheet is
-// switched off so that the fallback row of links shows (the links are not opened)
+// switched off so that the fallback row of links shows (the links are not opened),
+// and a stand-in clipboard records the text instead of the real one
 async function shareLinks(){
+  let copied = '';
   Object.defineProperty(win.navigator, 'share', { value: undefined, configurable: true });
+  Object.defineProperty(win.navigator, 'clipboard', { value: { writeText: s => { copied = s; return win.Promise.resolve(); } }, configurable: true });
   q('#res [data-share]').click();
+  await sleep(50);
+  check(copied.includes('20/20') && q('#res .shareHint'), 'share on results: text with the score is copied and the hint shows');
   const links = [...doc.querySelectorAll('#res .shareBox a')];
   check(links.length === 6 && links.every(a => /20%2F20|20\/20/.test(decodeURIComponent(a.href)) || a.href.includes('facebook')) && q('#res .shareBox [data-copy]'),
     `share on results: copy button and ${links.length} links with the score`);
@@ -107,7 +112,7 @@ async function shareLinks(){
   await waitFor(() => q('#start [data-share]'), 'home share button');
   q('#start [data-share]').click();
   check(doc.querySelectorAll('#start .shareBox a').length === 6, 'share on home page: 6 links');
-  delete win.navigator.share;
+  delete win.navigator.share; delete win.navigator.clipboard;
 }
 
 // link preview pages and images made by build-pages.mjs
