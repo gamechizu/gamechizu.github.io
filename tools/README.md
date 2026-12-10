@@ -32,6 +32,7 @@ npm run hongkong   # -> ../hongkong.json  (+ preview/hongkong.svg)
 npm run taiwan     # -> ../taiwan.json    (+ preview/taiwan.svg)
 npm run world      # -> ../world.json     (+ preview/world.svg)
 npm run thumbs     # -> ../thumbs.json    (run after the map files above)
+npm run pages      # -> link previews: ../<map>/index.html, ../og/*.png, ../og-image.png
 npm run build      # all of them
 ```
 
@@ -98,10 +99,22 @@ errors in the console. Saved languages, options and best scores are put back aft
 ### build-thumbs.mjs
 - Unions and heavily simplifies each map for the home page cards, plus MTR lines.
 
+### build-pages.mjs
+- Everything a link preview (Facebook, LINE, X...) needs, built from `SITE` and `MAPS` in `../index.html`:
+  the preview tags in the <head> of `index.html`, a small page `../<map id>/index.html` per map
+  (its own preview, then a jump to `../#<map id>`; share links point there), and the 1200x630
+  images drawn by `og.html` and saved with headless Edge or Chrome (`BROWSER=path` to pick one).
+- No extra packages: it serves the repo itself on a free local port while it takes the screenshots.
+
+## Moving the site to another address
+1. Change `SITE` in `index.html` (it also decides where visitor counts and feedback are sent from).
+2. `npm run pages`, then commit `index.html`, the map folders, `og/` and `og-image.png`.
+3. If the GoatCounter site or the feedback form should change too, they are `GC_ON` / `FORM` in `index.html`.
+
 ## Adding a new region
 1. Find boundary data with a license that allows commercial use; add it to
    `THIRD_PARTY_NOTICES.md`.
 2. Write `build-<region>.mjs` producing `{ id, w, h, insets, areas: [{ id, name, en, group,
    lx, ly, w, h, d }] }` (see the existing files), output `../<region>.json`.
 3. Add it to `build-thumbs.mjs` and to `MAPS` in `index.html` (titles, lead, noun, credit,
-   modes) in zh / ja / en.
+   modes) in zh / ja / en, then run `npm run thumbs` and `npm run pages`.

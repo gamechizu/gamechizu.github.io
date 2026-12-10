@@ -4,16 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chizu · Map Puzzles</title>
-<meta name="description" content="Put the names back on a blank map: Japan's 47 prefectures, Hong Kong's 18 districts and MTR stations. Free, no sign-up.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- preview tags: written by tools/build-pages.mjs, do not edit by hand -->
+<meta name="description" content="把名稱放回地圖上。不用註冊，打開就能玩。（世界各國與地區、日本 47 都道府縣、台灣 22 縣市、香港 18 區與港鐵） Put the names back on the map. No sign-up, just play.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Chizu · Map Puzzles">
-<meta property="og:description" content="Put the names back on a blank map: Japan's 47 prefectures, Hong Kong's 18 districts and MTR stations. Free, no sign-up.">
+<meta property="og:site_name" content="Chizu">
+<meta property="og:title" content="Chizu 地圖拼圖 / Chizu map puzzles">
+<meta property="og:description" content="把名稱放回地圖上。不用註冊，打開就能玩。（世界各國與地區、日本 47 都道府縣、台灣 22 縣市、香港 18 區與港鐵） Put the names back on the map. No sign-up, just play.">
 <meta property="og:url" content="https://gamechizu.github.io/">
 <meta property="og:image" content="https://gamechizu.github.io/og-image.png">
-<meta property="og:image:width" content="800">
-<meta property="og:image:height" content="420">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<!-- /preview tags -->
 <link href="fonts/fonts.css" rel="stylesheet">
 <style>
 /* VOICE: friendly study drill, tidy and calm, a little playful
@@ -849,7 +852,10 @@ function confetti(){
 }
 // Feedback on the results screen goes to a Google Form (no sign-in, no e-mail collected).
 // One tap on a difficulty button posts it in the background; only on the public site, so local testing is not recorded.
-const LIVE = location.hostname === 'gamechizu.github.io';
+// The public address of the site, used for share links and to tell the public site from local testing.
+// To move the site: change SITE here, then run `npm run pages` in tools/ (rewrites the preview tags and map pages).
+const SITE = 'https://gamechizu.github.io/';
+const LIVE = location.origin + '/' === SITE;
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfWzzJp6QamRsfRZBF6PD2GVghL5R22GA33T9HnXCTC4qKwjw/';
 const RATES = ['easy', 'ok', 'hard'];
 function formFields(rate){
@@ -893,10 +899,10 @@ $('#res').addEventListener('click', e => {
 $('#resVeil').addEventListener('click', e => { if (e.target.id === 'resVeil') $('#resVeil').hidden = true; });
 // Sharing (home page and results): the device's own share sheet when the browser has one,
 // otherwise a row of links. Nothing is sent anywhere until the player picks a service.
-const SITE = 'https://gamechizu.github.io/';
+// A map is shared as SITE/<id>/, a small page with that map's link preview that opens the game.
 const SHARE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
 function shareData(){
-  if (R && S.checked) return { text: t('shareScore', { game: `${M.title[lang]} · ${modeTitle()}`, pts: S.res.pts, max: S.res.max, time: fmt(S.res.time) }), url: SITE + '#' + R.id };
+  if (R && S.checked) return { text: t('shareScore', { game: `${M.title[lang]} · ${modeTitle()}`, pts: S.res.pts, max: S.res.max, time: fmt(S.res.time) }), url: SITE + R.id + '/' };
   return { text: t('home') + (lang === 'en' ? ': ' : '：') + t('homeLead'), url: SITE };
 }
 function share(box){

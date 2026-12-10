@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Chizu link preview image</title>
+<!-- Drawn at 1200x630 and saved as PNG by build-pages.mjs (headless Edge / Chrome).
+     Parameters: ?ids=world (one map, or several joined with commas for the home image)
+     &t1=big title (Chinese) &t2=Japanese &t3=English &host=site address -->
+<link href="../fonts/fonts.css" rel="stylesheet">
+<style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+body{display:grid;grid-template-columns:700px 500px;background:#cfe2ee;font-family:"M PLUS Rounded 1c",sans-serif;color:#13263a}
+.maps{display:grid;gap:18px;padding:36px;box-sizing:border-box;height:630px}
+.maps.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.maps svg{width:100%;height:100%;display:block;min-height:0}
+.maps path{fill:#fbf8f1;stroke:#8ea0ae;stroke-width:1;vector-effect:non-scaling-stroke}
+.maps polyline{fill:none;stroke-width:3;vector-effect:non-scaling-stroke}
+.n4 svg{background:#c3d8e6;border-radius:18px;padding:12px;box-sizing:border-box}
+.side{background:#fffdf8;display:flex;flex-direction:column;justify-content:center;padding:0 52px;box-sizing:border-box;border-left:10px solid #16324f}
+.logo{display:flex;align-items:center;gap:14px;font-weight:800;font-size:40px;margin-bottom:34px}
+.logo i{display:inline-grid;place-items:center;width:62px;height:62px;border-radius:50%;background:#e2462f;color:#fff;font-style:normal;font-size:31px}
+h1{margin:0;font-size:60px;line-height:1.2;font-weight:800;white-space:nowrap}
+.t2{margin:18px 0 0;font-size:32px;font-weight:700;color:#38506a}
+.t3{margin:8px 0 0;font-size:28px;font-weight:700;color:#566879}
+.host{margin-top:44px;font-size:24px;font-weight:700;color:#d93d26}
+</style>
+</head>
+<body>
+<div class="maps" id="maps"></div>
+<div class="side">
+  <div class="logo"><i>地</i>Chizu</div>
+  <h1 id="t1"></h1><p class="t2" id="t2"></p><p class="t3" id="t3"></p>
+  <div class="host" id="host"></div>
+</div>
+<script>
+const p = new URLSearchParams(location.search), ids = (p.get('ids') || '').split(',').filter(Boolean);
+for (const k of ['t1', 't2', 't3', 'host']) document.getElementById(k).textContent = p.get(k) || '';
+// shrink a long title until it fits on one line
+document.fonts.ready.then(() => { const h = document.getElementById('t1'); for (let s = 60; s > 30 && h.scrollWidth > h.clientWidth; s -= 2) h.style.fontSize = s + 'px'; });
+fetch('../thumbs.json').then(r => r.json()).then(th => {
+  const box = document.getElementById('maps');
+  if (ids.length > 1) box.className = 'maps n4';
+  // same outlines as the home page cards
+  box.innerHTML = ids.map(id => { const t = th[id];
+    return `<svg viewBox="0 0 ${t.w} ${t.h}"><path d="${t.d}"/>${(t.lines || []).map(l => l.s.map(s => `<polyline points="${s}" stroke="${l.c}"/>`).join('')).join('')}</svg>`; }).join('');
+});
+</script>
+</body>
+</html>

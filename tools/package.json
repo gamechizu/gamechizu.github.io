@@ -9,7 +9,8 @@
     "taiwan": "node build-taiwan.mjs",
     "world": "node build-world.mjs",
     "thumbs": "node build-thumbs.mjs",
-    "build": "node build-japan.mjs && node build-hongkong.mjs && node build-taiwan.mjs && node build-world.mjs && node build-thumbs.mjs"
+    "pages": "node build-pages.mjs",
+    "build": "node build-japan.mjs && node build-hongkong.mjs && node build-taiwan.mjs && node build-world.mjs && node build-thumbs.mjs && node build-pages.mjs"
   },
   "dependencies": {
     "@mapbox/geojson-rewind": "0.6.0",
