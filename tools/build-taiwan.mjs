@@ -71,7 +71,8 @@ const areas = fc.features.map(f => {
   const p = f.properties, extra = {};
   // small or scattered islands get a bigger tap target
   if (f.id === 'X' || INSETS[f.id]) extra.hit = 14;
-  return { id: f.id, name: p.COUNTYNAME, en: p.COUNTYENG, group: GROUP[f.id], lx: r1(lx), ly: r1(ly),
+  // the source writes 臺 (臺北市); the game follows Google Maps and everyday use: 台北市
+  return { id: f.id, name: p.COUNTYNAME.replace(/臺/g, '台'), en: p.COUNTYENG, group: GROUP[f.id], lx: r1(lx), ly: r1(ly),
     w: r1(Math.max(...xs) - Math.min(...xs)), h: r1(Math.max(...ys) - Math.min(...ys)), ...extra, d };
 }).sort((a, b) => a.id.localeCompare(b.id));
 
