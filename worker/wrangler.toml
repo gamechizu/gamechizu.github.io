@@ -10,5 +10,5 @@ ORIGINS = "https://gamechizu.github.io,http://localhost:8000"
 [[d1_databases]]
 binding = "DB"
 database_name = "chizu"
-# replaced with the real ID when the database is created (README, "Going live")
-database_id = "00000000-0000-0000-0000-000000000000"
+# the live database (made with `wrangler d1 create chizu`)
+database_id = "ae29b1c7-bc30-4296-a3d0-d3ed60f0ff42"

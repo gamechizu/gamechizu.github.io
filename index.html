@@ -886,7 +886,7 @@ const SITE = 'https://gamechizu.github.io/';
 const LIVE = location.origin + '/' === SITE;
 // Leaderboard API (worker/ in this repo). Local testing uses the local Worker (`npm run dev` in worker/).
 // An empty address turns the leaderboard off.
-const API = LIVE ? '' : 'http://localhost:8787';
+const API = LIVE ? 'https://chizu-api.gamechizu.workers.dev' : 'http://localhost:8787';
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfWzzJp6QamRsfRZBF6PD2GVghL5R22GA33T9HnXCTC4qKwjw/';
 const RATES = ['easy', 'ok', 'hard'];
 function formFields(rate){
