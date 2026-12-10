@@ -215,6 +215,14 @@ select.pick{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(
 .shareBox .btn{min-height:38px;padding:6px 12px;font-size:13px}
 .shareRow{display:grid;justify-items:center;margin-top:16px}.shareRow .shareBox{justify-content:center}
 .shareHint{margin:0;width:100%;color:var(--muted)}.shareRow .shareHint{text-align:center}
+.lb{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}.lb h3{margin:0 0 6px;font-size:16px}.lb p{margin:4px 0}
+.lbNote{font-size:13px;color:var(--muted);margin:4px 0}.lbErr{font-size:13px;color:var(--accent);margin:4px 0}
+.lbForm{display:flex;gap:8px;flex-wrap:wrap}.lbForm input{flex:1;min-width:140px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--chip);color:var(--ink)}
+.lbList{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px;font-size:14px}
+.lbList li{display:grid;grid-template-columns:2em minmax(0,1fr) auto 4.4em;gap:8px;padding:4px 8px;border-radius:8px}.lbList li.me{background:#ffd36b66;font-weight:700}
+.lbList .rk{color:var(--muted);text-align:right}.lbList .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbList small{color:var(--muted);font-weight:400}.lbList .tm{text-align:right;font-variant-numeric:tabular-nums}
+.lbBox{max-height:min(420px,55dvh);overflow-y:auto}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
 .shareText{width:100%;box-sizing:border-box;font-family:inherit;font-size:13px;line-height:1.5;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}
 [data-share]{display:inline-flex;align-items:center;gap:6px}
 .btn.shr{background:var(--band);border-color:light-dark(var(--band),#5d86ad);color:#fff}
@@ -283,6 +291,7 @@ const T = {
     tw2:'滿分！珍珠滿滿一整杯。',tw1:'好成績！再多答對幾個，珍珠就滿杯了。',tw0:'杯子裡還沒有珍珠，再試一次吧！',twfact:'珍珠奶茶誕生於 1980 年代的台灣，粗吸管就是為了吸到珍珠。',
     range:'範圍',nCountries:'{n} 個',setbasic:'入門（主要國家/城市）',setasia:'亞洲・大洋洲',seteurope:'歐洲',setafrica:'非洲',setamericas:'美洲',setexpert:'達人（全世界）',
     wd2:'滿分！護照蓋滿了印章。',wd1:'好成績！再多答對幾個，護照就蓋滿了。',wd0:'護照還是空白的，再試一次吧！',wdfact:'全世界大約有 195 個國家，其中 193 個是聯合國會員國。',wst0:'加油',wst1:'做得好',wst2:'滿分',
+    lbTitle:'排行榜',lbAll:'排行榜',lbJoin:'登上排行榜',lbName:'暱稱',lbNote:'暱稱、分數和作答時間會公開顯示。',lbRank:'你的最佳成績排第 {rank} 名（共 {total} 人）',lbNew:'新紀錄！',lbOff:'暫時無法連線到排行榜。',lbSending:'傳送中…',lbLoading:'載入中…',lbBad:'這個暱稱不能使用，請換一個。',lbLen:'暱稱請用 1 至 12 個字，不能有「#」。',lbRename:'更改暱稱',lbSave:'儲存',lbRenamed:'新暱稱會從下一局開始使用。',lbEmpty:'還沒有人上榜，快來搶第一！',lbClose:'關閉',
     copyScore:'複製成績',copyLink:'複製連結',copied:'已複製！',copiedHint:'貼到 Facebook、Instagram、LINE 等，跟朋友分享吧。',
     jpS2:'達磨兩隻眼都畫上了！你也能拿滿分嗎？',jpS1:'達磨畫上了一隻眼，還差 {left} 分就能畫上另一隻！',jpS0:'達磨還在等眼睛……你能幫它畫上嗎？',
     hkS2:'一籠蝦餃全部蒸好了！你也來試試？',hkS1:'蝦餃蒸好了一半，還差 {left} 個！',hkS0:'蒸籠還是空的……你能比我厲害嗎？',
@@ -303,6 +312,7 @@ const T = {
     tw2:'満点！タピオカがカップいっぱい。',tw1:'いい調子！あと少しでタピオカがいっぱいに。',tw0:'カップにはまだタピオカがありません。もう一回！',twfact:'タピオカミルクティーは1980年代の台湾生まれ。太いストローはタピオカを吸うためです。',
     range:'範囲',nCountries:'{n}か所',setbasic:'入門（主な国・都市）',setasia:'アジア・オセアニア',seteurope:'ヨーロッパ',setafrica:'アフリカ',setamericas:'南北アメリカ',setexpert:'達人（全世界）',
     wd2:'満点！パスポートがスタンプでいっぱい。',wd1:'いい調子！あと少しでパスポートがいっぱいに。',wd0:'パスポートはまだ真っ白。もう一回！',wdfact:'世界には約195の国があり、そのうち193か国が国連に加盟しています。',wst0:'もう<br>すこし',wst1:'よく<br>できました',wst2:'満点',
+    lbTitle:'ランキング',lbAll:'ランキング',lbJoin:'ランキングに登録',lbName:'ニックネーム',lbNote:'ニックネーム・点数・解答時間が公開されます。',lbRank:'あなたのベストは {total} 人中 {rank} 位',lbNew:'自己ベスト更新！',lbOff:'ランキングに接続できません。',lbSending:'送信中…',lbLoading:'読み込み中…',lbBad:'このニックネームは使えません。別の名前にしてください。',lbLen:'ニックネームは1〜12文字で、「#」は使えません。',lbRename:'ニックネームを変更',lbSave:'保存',lbRenamed:'新しいニックネームは次のゲームから使われます。',lbEmpty:'まだ誰もいません。1位をねらおう！',lbClose:'閉じる',
     copyScore:'結果をコピー',copyLink:'リンクをコピー',copied:'コピーしました！',copiedHint:'Facebook・Instagram・LINE などに貼り付けて、友だちにシェアしよう。',
     jpS2:'だるまに両目が入りました！あなたも満点をねらえる？',jpS1:'だるまに片目が入りました。あと {left} 点でもう片方も！',jpS0:'だるまはまだ目を待っています…入れてあげられる？',
     hkS2:'蒸籠のエビ餃子、全部蒸し上がり！あなたもどう？',hkS1:'エビ餃子が半分蒸し上がり。あと {left} 個！',hkS0:'蒸籠はまだ空っぽ…私に勝てる？',
@@ -323,6 +333,7 @@ const T = {
     tw2:'Perfect! A cup full of pearls.',tw1:'Nice! A few more and the cup is full of pearls.',tw0:'No pearls in the cup yet. Try again!',twfact:'Bubble tea was born in Taiwan in the 1980s. The wide straw is there to suck up the pearls.',
     range:'Range',nCountries:'{n} places',setbasic:'Starter (major countries / cities)',setasia:'Asia & Oceania',seteurope:'Europe',setafrica:'Africa',setamericas:'The Americas',setexpert:'Expert (whole world)',
     wd2:'Perfect! A passport full of stamps.',wd1:'Nice! A few more and the passport is full.',wd0:'The passport is still blank. Try again!',wdfact:'There are about 195 countries in the world; 193 of them are members of the United Nations.',wst0:'Try<br>again',wst1:'Well<br>done',wst2:'Perfect',
+    lbTitle:'Leaderboard',lbAll:'Leaderboard',lbJoin:'Join the leaderboard',lbName:'Nickname',lbNote:'Your nickname, score and answer time are shown in public.',lbRank:'Your best is #{rank} of {total}',lbNew:'New best!',lbOff:'Could not reach the leaderboard.',lbSending:'Sending…',lbLoading:'Loading…',lbBad:'That nickname cannot be used. Please pick another.',lbLen:'Use 1 to 12 characters for your nickname, without "#".',lbRename:'Change nickname',lbSave:'Save',lbRenamed:'The new nickname is used from your next game.',lbEmpty:'No one here yet. Be the first!',lbClose:'Close',
     copyScore:'Copy result',copyLink:'Copy link',copied:'Copied!',copiedHint:'Paste it into Facebook, Instagram, LINE and so on to share it with friends.',
     jpS2:'Both eyes painted on the daruma! Can you get full marks too?',jpS1:'One eye on the daruma. {left} more points to paint the other!',jpS0:'The daruma is still waiting for its eyes... can you paint them?',
     hkS2:'A whole steamer of har gow, all done! Your turn?',hkS1:'Half the har gow are steamed. {left} more to go!',hkS0:'The steamer is still empty... can you beat me?',
@@ -752,10 +763,10 @@ function start(mode){
   buildMap(); side();
   if (mode === 'type') setFocus(S.order[0], false); else { renderTray(); paint(); }
   clearInterval(tick); tick = setInterval(hud, 1000); hud();
-  track('start ' + gameName(), true);
+  track('start ' + gameName(), true); lbStart();
 }
 const fmt = ms => { const s = Math.round(ms / 1000); return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
-function modeTitle(){ return S.mode === 'mtr' ? `${t('mtr')} · ${opt.line === 'all' ? t('allLines') : lineName(lineOf(opt.line))}` : R && R.sets ? `${t(S.mode)} · ${t('set' + wset())}` : t(S.mode); }
+function modeTitle(mode = S.mode){ return mode === 'mtr' ? `${t('mtr')} · ${opt.line === 'all' ? t('allLines') : lineName(lineOf(opt.line))}` : R && R.sets ? `${t(mode)} · ${t('set' + wset())}` : t(mode); }
 const par = s => esc(lang === 'en' ? ` (${s})` : `（${s}）`);
 const lineName = l => lang === 'en' ? l.en : l.name;
 function hud(){
@@ -790,7 +801,7 @@ function check(){
   const key = bestKey(S.mode), b = store.get('best', {}), prev = b[key];
   S.res.newBest = !prev || pts > prev.pts || (pts === prev.pts && S.res.time < prev.time);
   if (S.res.newBest){ b[key] = { pts, max, time: S.res.time }; store.set('best', b); }
-  paint(); $('#tray').innerHTML = ''; showRes(true); track('finish ' + gameName(), true);
+  paint(); $('#tray').innerHTML = ''; showRes(true); track('finish ' + gameName(), true); lbFinish();
 }
 // result of one dragged answer; rebuilt on a language change because world names follow the language
 function resItem(id){
@@ -873,6 +884,9 @@ function confetti(){
 // To move the site: change SITE here, then run `npm run pages` in tools/ (rewrites the preview tags and map pages).
 const SITE = 'https://gamechizu.github.io/';
 const LIVE = location.origin + '/' === SITE;
+// Leaderboard API (worker/ in this repo). Local testing uses the local Worker (`npm run dev` in worker/).
+// An empty address turns the leaderboard off.
+const API = LIVE ? '' : 'http://localhost:8787';
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfWzzJp6QamRsfRZBF6PD2GVghL5R22GA33T9HnXCTC4qKwjw/';
 const RATES = ['easy', 'ok', 'hard'];
 function formFields(rate){
@@ -895,6 +909,7 @@ function showRes(fresh){
     <div class="acts"><button class="btn pri" type="button" data-a="retry">${esc(t('retry'))}</button>
     <button class="btn shr" type="button" data-share="1">${COPY_ICON}<span>${esc(t('copyScore'))}</span></button>
     <button class="btn" type="button" data-a="map">${esc(t('seeMap'))}</button><button class="btn" type="button" data-a="menu">${esc(t('menu'))}</button></div><div class="shareBox"></div>
+    ${S.lb ? `<div class="lb">${lbHtml()}</div>` : ''}
     <div class="rate"><p>${S.rated ? esc(t('rateThx')) : esc(t('rateQ')) + RATES.map((v, i) => ` <button class="btn" type="button" data-rate="${v}">${esc(t('rate' + i))}</button>`).join('')}</p>
     <p>${esc(t('fbQ'))} <a href="${esc(FORM + 'viewform?usp=pp_url&' + formFields(S.rated))}" target="_blank" rel="noopener">${esc(t('fbLink'))} ↗</a></p></div>`;
   $('#resVeil').hidden = false;
@@ -911,7 +926,7 @@ $('#res').addEventListener('click', e => {
   const k = a.dataset.a;
   if (k === 'force'){ $('#resVeil').hidden = true; check(); }
   else if (k === 'retry') start(S.mode);
-  else if (k === 'map') $('#resVeil').hidden = true; else menu();
+  else if (k === 'map' || k === 'close') $('#resVeil').hidden = true; else menu();
 });
 $('#resVeil').addEventListener('click', e => { if (e.target.id === 'resVeil') $('#resVeil').hidden = true; });
 // Sharing (home page and results) is copy only: the player pastes the text into Facebook, LINE and so on
@@ -939,6 +954,82 @@ function share(btn){
   try { navigator.clipboard.writeText(text).then(done, manual); } catch (er) { manual(); }
 }
 document.addEventListener('click', e => { const s = e.target.closest('[data-share]'); if (s) share(s); });
+
+/* ---------- leaderboard (worker/ in this repo): one board per game, each player's best result ---------- */
+// A player is a random ID made here and kept in localStorage (never shown); the board shows the
+// nickname and a 4-character tag the server derives from the ID. The game works the same without it.
+let lbSeq = 0;
+function playerId(){
+  let p = store.get('player', '');
+  if (!/^[0-9a-f-]{36}$/.test(p)){ p = crypto.randomUUID(); store.set('player', p); }
+  return p;
+}
+const lbPost = (path, body) => fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
+const lbBoard = (board, n) => fetch(`${API}/board?b=${encodeURIComponent(board)}&limit=${n}`).then(r => r.json());
+const lbTime = ms => { const s = ms / 1000; return `${s / 60 | 0}:${(s % 60).toFixed(1).padStart(4, '0')}`; };
+// a game starts: the server notes the start time, so the answer time on the board is measured there
+function lbStart(){
+  S.run = null; S.lb = null; ++lbSeq;
+  if (!API || !window.crypto || !crypto.randomUUID) return;
+  S.lb = { state: 'wait' };
+  // the token of this game (or null); sending the result waits for it, even after a very fast game
+  S.run = lbPost('/start', { board: gameName(), player: playerId() }).then(j => j.token || null).catch(() => null);
+}
+// results: send the score at once when the player already has a nickname, otherwise ask for one
+function lbFinish(){
+  if (!S.lb) return;
+  const name = store.get('name', '');
+  if (name) lbSubmit(name); else { S.lb = { state: 'form' }; lbShow(); }
+}
+function lbSubmit(name){
+  const seq = lbSeq, pts = S.res.pts;
+  S.lb = { state: 'send' }; lbShow();
+  S.run.then(token => { if (!token) throw 0; return lbPost('/finish', { token, player: playerId(), name, pts }); }).then(j => {
+    if (seq !== lbSeq) return;
+    if (j.error && j.error.startsWith('name')){ S.lb = { state: 'form', name, err: j.error === 'name_bad' ? 'lbBad' : 'lbLen' }; lbShow(); return; }
+    if (j.error) throw 0;
+    store.set('name', name); store.set('tag', j.best.tag);
+    S.lb = { state: 'done', ...j }; lbShow();
+    return lbBoard(j.board, 10).then(b => { if (seq === lbSeq){ S.lb.rows = b.rows; lbShow(); } });
+  }).catch(() => { if (seq === lbSeq && S.lb.state !== 'done'){ S.lb = { state: 'off' }; lbShow(); } });
+}
+const lbNameOk = n => n && [...n].length <= 12 && !/[#＃]/.test(n);
+function lbHtml(){
+  const L = S.lb, note = k => `<p class="lbNote">${esc(t(k))}</p>`;
+  let h = `<h3>${esc(t('lbTitle'))}</h3>`;
+  if (L.state === 'wait' || L.state === 'send') return h + note('lbSending');
+  if (L.state === 'off') return h + note('lbOff');
+  if (L.state === 'form' || L.state === 'rename')
+    return h + `<form class="lbForm"><input name="n" maxlength="12" autocomplete="nickname" aria-label="${esc(t('lbName'))}" placeholder="${esc(t('lbName'))}" value="${esc(L.name || store.get('name', ''))}">
+      <button class="btn pri" type="submit">${esc(t(L.state === 'rename' ? 'lbSave' : 'lbJoin'))}</button></form>${L.err ? `<p class="lbErr">${esc(t(L.err))}</p>` : ''}${note(L.state === 'rename' ? 'lbRenamed' : 'lbNote')}`;
+  h += `<p>${esc(t('lbRank', { rank: L.rank, total: L.total }))}${L.improved ? ` · <b>${esc(t('lbNew'))}</b>` : ''}</p>`;
+  if (L.rows) h += lbTable(L.rows);
+  return h + `<p class="lbNote">${L.renamed ? esc(t('lbRenamed')) + ' ' : ''}<button type="button" class="linkbtn" data-lb-rename="1">${esc(t('lbRename'))}</button></p>`;
+}
+function lbTable(rows){
+  if (!rows.length) return `<p class="lbNote">${esc(t('lbEmpty'))}</p>`;
+  const tag = store.get('tag', '');
+  return `<ol class="lbList">${rows.map((r, i) => `<li${r.tag === tag ? ' class="me"' : ''}><span class="rk">${i + 1}</span><span class="nm">${esc(r.name)} <small>#${esc(r.tag)}</small></span><span>${r.pts}/${r.max}</span><span class="tm">${lbTime(r.ms)}</span></li>`).join('')}</ol>`;
+}
+function lbShow(){ const el = $('#res .lb'); if (el) el.innerHTML = lbHtml(); }
+$('#res').addEventListener('submit', e => {
+  if (!e.target.matches('.lbForm')) return;
+  e.preventDefault();
+  const n = e.target.n.value.normalize('NFKC').replace(/\s+/g, ' ').trim();
+  if (!lbNameOk(n)){ S.lb = { ...S.lb, name: n, err: 'lbLen' }; lbShow(); return; }
+  // a new nickname after sending is kept for the next game (this game's result is already sent)
+  if (S.lb.state === 'rename'){ store.set('name', n); S.lb = { ...S.lb.prev, renamed: true }; lbShow(); return; }
+  lbSubmit(n);
+});
+$('#res').addEventListener('click', e => { if (e.target.closest('[data-lb-rename]')){ S.lb = { state: 'rename', prev: S.lb }; lbShow(); $('#res .lbForm input').focus(); } });
+// the menu's "Leaderboard" link: the top 50 of that game
+function lbOpen(mode){
+  $('#res').innerHTML = `<h2 style="margin:0;font-size:22px">${esc(t('lbTitle'))}</h2><p class="sub" style="margin:2px 0 10px">${esc(M.title[lang] + ' · ' + modeTitle(mode))}</p>
+    <div class="lbBox"><p class="lbNote">${esc(t('lbLoading'))}</p></div><div class="acts" style="margin-top:14px"><button class="btn" type="button" data-a="close">${esc(t('lbClose'))}</button></div>`;
+  $('#resVeil').hidden = false;
+  const fill = h => { const b = $('#res .lbBox'); if (b) b.innerHTML = h; };
+  lbBoard(gameName(mode), 50).then(b => fill(b.rows ? lbTable(b.rows) : `<p class="lbNote">${esc(t('lbOff'))}</p>`)).catch(() => fill(`<p class="lbNote">${esc(t('lbOff'))}</p>`));
+}
 $('#check').onclick = () => {
   const left = N() - filled();
   if (S.checked || !left){ check(); return; }
@@ -983,7 +1074,7 @@ function menu(){
     <h1>${esc(M.title[lang])}</h1><p class="lead">${esc(M.lead[lang])}</p>
     <div class="levels">${M.modes.map(m => { const key = R && bestKey(m), b = key && best[key];
       return `<div class="lv"><h3><span class="n">${ICON[m]}</span>${esc(t(m))}</h3><p>${esc(t(m + 'D', { n, noun: M.noun[lang] }))}</p>${opts[m]}
-      <span class="best">${b ? `${esc(t('best'))}: ${b.pts}/${b.max} · ${fmt(b.time)}` : '&nbsp;'}</span>
+      <span class="best">${b ? `${esc(t('best'))}: ${b.pts}/${b.max} · ${fmt(b.time)}` : '&nbsp;'}${API && R ? ` <button type="button" class="linkbtn" data-lb="${m}">${esc(t('lbAll'))} →</button>` : ''}</span>
       <button class="btn pri" type="button" data-start="${m}" ${R ? '' : 'disabled'}>${esc(t('start'))}</button></div>`; }).join('')}</div>`;
   $('#startVeil').hidden = false;
 }
@@ -991,6 +1082,7 @@ $('#start').addEventListener('click', e => {
   if (e.target.closest('[data-home]')){ location.hash = ''; return; }
   const o = e.target.closest('button[data-o]');
   if (o){ opt[o.dataset.o] = o.dataset.v; store.set('opt', opt); menu(); return; }
+  const l = e.target.closest('[data-lb]'); if (l){ lbOpen(l.dataset.lb); return; }
   const s = e.target.closest('[data-start]'); if (s) start(s.dataset.start);
 });
 $('#start').addEventListener('change', e => { const k = e.target.dataset.o;
@@ -1025,7 +1117,7 @@ if (GC_ON){
   s.onload = () => { for (const [p, e] of gcQueue.splice(0)) track(p, e); };
   document.head.appendChild(s);
 }
-const gameName = () => `${R.id}/${S.mode}${S.mode === 'mtr' ? '/' + opt.line : R.sets ? '/' + wset() : ''}`;
+const gameName = (mode = S.mode) => `${R.id}/${mode}${mode === 'mtr' ? '/' + opt.line : R.sets ? '/' + wset() : ''}`;
 
 function route(){ const id = location.hash.slice(1); track('/' + (MAPS.some(m => m.id === id) ? id : '')); if (MAPS.some(m => m.id === id)) openMap(id); else home(); }
 window.addEventListener('hashchange', route);

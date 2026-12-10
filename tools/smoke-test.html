@@ -51,6 +51,23 @@ async function load(width){
   await waitFor(() => doc.querySelector('#start .mapcard'), 'home page');
   // synthetic pointers have no real pointer to capture
   doc.querySelector('#map').setPointerCapture = () => {};
+  // a stand-in for the leaderboard API (the local Worker address), so that the test never reaches a real board
+  const realFetch = win.fetch.bind(win);
+  win.fetch = (url, o) => String(url).startsWith('http://localhost:8787/') ? fakeApi(String(url), o) : realFetch(url, o);
+}
+let api;
+function fakeApi(url, o){
+  const u = new URL(url), body = o && o.body ? JSON.parse(o.body) : {};
+  let r;
+  if (u.pathname === '/start'){ const token = 'run' + Object.keys(api.runs).length; api.runs[token] = body; r = { token }; }
+  else if (u.pathname === '/finish'){
+    const run = api.runs[body.token];
+    if (!run) r = { error: 'token' };
+    else if (/bad/i.test(body.name)) r = { error: 'name_bad' };
+    else { const best = { name: body.name, tag: 'AB12', pts: body.pts, max: body.pts, ms: 61200 }; api.scores[run.board] = best; api.finished.push(run.board);
+      r = { board: run.board, ms: 61200, improved: true, best, rank: 1, total: 1 }; }
+  } else if (u.pathname === '/board'){ const b = api.scores[u.searchParams.get('b')]; r = { board: u.searchParams.get('b'), rows: b ? [b] : [] }; }
+  return win.Promise.resolve(new win.Response(JSON.stringify(r), { headers: { 'Content-Type': 'application/json' } }));
 }
 const q = s => doc.querySelector(s);
 function tap(el){
@@ -113,6 +130,33 @@ async function shareLinks(){
   delete win.navigator.clipboard;
 }
 
+// leaderboard on the results screen and in the menu, against the stand-in API
+async function leaderboard(){
+  win.localStorage.removeItem('chizu-name'); win.localStorage.removeItem('chizu-tag');
+  await play('taiwan', 'place');
+  check(q('#res .lbForm') && Object.values(api.runs).some(r => r.board === 'taiwan/place' && /^[0-9a-f-]{36}$/.test(r.player)),
+    'leaderboard: game start is sent with the board and a player ID; first results ask for a nickname');
+  const send = name => { const f = q('#res .lbForm'); f.n.value = name; f.requestSubmit(); };
+  send('bad name');
+  await waitFor(() => q('#res .lbErr'), 'nickname refused');
+  check(true, 'leaderboard: a refused nickname shows a message');
+  send('Tester');
+  const me = await waitFor(() => q('#res .lbList li.me'), 'own row');
+  check(/Tester/.test(me.textContent) && /#AB12/.test(me.textContent) && /1:01\.2/.test(me.textContent), 'leaderboard: own row shows name, tag and time');
+  q('#res [data-a="retry"]').click();
+  await waitFor(() => q('#tray .chip'), 'retry');
+  const n = api.finished.length;
+  for (let guard = 0; guard < 100; guard++){ const chip = q('#tray .chip'); if (!chip) break; chip.click(); tap(target(chip.dataset.tok)); }
+  q('#check').click();
+  await waitFor(() => q('#res .lbList li.me'), 'second result sent');
+  check(api.finished.length === n + 1 && !q('#res .lbForm'), 'leaderboard: with a saved nickname the next result is sent by itself');
+  await openMenu('taiwan');
+  q('[data-lb="place"]').click();
+  await waitFor(() => q('#res .lbList li'), 'menu leaderboard');
+  check(!q('#resVeil').hidden, 'leaderboard: the menu link opens the board');
+  q('#res [data-a="close"]').click();
+}
+
 // link preview pages and images made by build-pages.mjs
 async function previewPages(){
   for (const id of ['world', 'japan', 'taiwan', 'hongkong']){
@@ -142,7 +186,7 @@ async function keyboard(){
 
 async function run(){
   $('#run').disabled = true; log.innerHTML = ''; $('#sum').textContent = 'running...'; $('#sum').className = '';
-  errors = []; pass = 0; fail = 0;
+  errors = []; pass = 0; fail = 0; api = { runs: {}, scores: {}, finished: [] };
   // keep the player's own settings and best scores
   const saved = {};
   try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.startsWith('chizu-')) saved[k] = localStorage.getItem(k); } } catch (er) {}
@@ -168,6 +212,7 @@ async function run(){
     await play('world', 'place', 'europe');
     await shareLinks();
     await previewPages();
+    await leaderboard();
     await keyboard();
     const ext = win.performance.getEntriesByType('resource').map(e => e.name).filter(u => !u.startsWith(win.location.origin));
     check(!ext.length, 'no requests to other servers' + (ext.length ? ': ' + ext.join(', ') : ''));
