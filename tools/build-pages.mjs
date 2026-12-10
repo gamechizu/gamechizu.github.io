@@ -2,13 +2,13 @@
 // Writes everything a link preview needs, all from the site address SITE in ../index.html:
 //   - the preview tags in the <head> of ../index.html (between the "preview tags" comments)
 //   - ../<map id>/index.html for each map: that map's preview, then a jump to ../#<map id>
-//   - the preview images ../og-image.png and ../og/<map id>.png (1200x630), drawn by og.html
-//     and saved with a headless Edge or Chrome (set BROWSER=path to use another one)
+//   - the preview images ../og-image.jpg and ../og/<map id>.jpg (1200x630 JPEG, small enough for WhatsApp),
+//     drawn by og.html and saved with a headless Edge or Chrome (set BROWSER=path to use another one)
 // Run again after changing SITE, a map's title or lead, or thumbs.json.
 import fs from 'fs';
 import path from 'path';
 import http from 'http';
-import { execFile } from 'child_process';
+import { spawn } from 'child_process';
 
 const ROOT = path.resolve('..');
 const indexFile = path.join(ROOT, 'index.html');
@@ -35,7 +35,7 @@ const tags = ({ title, desc, url, image }) => [
 // 1. home page tags (titles in Chinese and English; the image carries all three languages)
 const homeDesc = `${home.zh.lead}（${MAPS.map(m => m.title.zh).join('、')}） ${home.en.lead}`;
 const block = ['<!-- preview tags: written by tools/build-pages.mjs, do not edit by hand -->',
-  ...tags({ title: `${home.zh.name} / ${home.en.name}`, desc: homeDesc, url: SITE, image: SITE + 'og-image.png' }),
+  ...tags({ title: `${home.zh.name} / ${home.en.name}`, desc: homeDesc, url: SITE, image: SITE + 'og-image.jpg' }),
   '<!-- /preview tags -->'].join('\r\n');
 const re = /<!-- preview tags:[\s\S]*?<!-- \/preview tags -->/;
 if (!re.test(src)) throw new Error('preview tags comments not found in index.html');
@@ -48,7 +48,7 @@ for (const m of MAPS) {
   const html = ['<!DOCTYPE html>', '<html lang="zh-Hant">', '<head>', '<meta charset="utf-8">',
     `<title>${esc(t.zh)} · ${esc(t.en)} | Chizu</title>`,
     `<link rel="canonical" href="${esc(SITE + m.id + '/')}">`,
-    ...tags({ title: `${t.zh} / ${t.en} | Chizu`, desc: `${m.lead.zh} ${m.lead.en}`, url: SITE + m.id + '/', image: SITE + 'og/' + m.id + '.png' }),
+    ...tags({ title: `${t.zh} / ${t.en} | Chizu`, desc: `${m.lead.zh} ${m.lead.en}`, url: SITE + m.id + '/', image: SITE + 'og/' + m.id + '.jpg' }),
     `<meta http-equiv="refresh" content="0; url=../#${m.id}">`,
     `<script>location.replace('../#${m.id}');</script>`,
     '</head>', '<body>',
@@ -64,7 +64,7 @@ const browser = [process.env.BROWSER,
   'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/usr/bin/google-chrome', '/usr/bin/chromium'].find(p => p && fs.existsSync(p));
 if (!browser) throw new Error('no Edge or Chrome found: set BROWSER to its path');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
 const server = http.createServer((req, res) => {
   const f = path.join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
@@ -73,20 +73,38 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const port = server.address().port, host = new URL(SITE).host + new URL(SITE).pathname.replace(/\/$/, '');
 fs.mkdirSync(path.join(ROOT, 'og'), { recursive: true });
-const shots = [[path.join(ROOT, 'og-image.png'), { ids: MAPS.map(m => m.id).join(','), t1: home.zh.name.replace(/^Chizu\s*/, ''), t2: home.ja.name.replace(/^Chizu\s*/, ''), t3: home.en.name.replace(/^Chizu\s*(.)/, (_, c) => c.toUpperCase()) }],
-  ...MAPS.map(m => [path.join(ROOT, 'og', m.id + '.png'), { ids: m.id, t1: m.title.zh, t2: m.title.ja, t3: m.title.en }])];
+const shots = [[path.join(ROOT, 'og-image.jpg'), { ids: MAPS.map(m => m.id).join(','), t1: home.zh.name.replace(/^Chizu\s*/, ''), t2: home.ja.name.replace(/^Chizu\s*/, ''), t3: home.en.name.replace(/^Chizu\s*(.)/, (_, c) => c.toUpperCase()) }],
+  ...MAPS.map(m => [path.join(ROOT, 'og', m.id + '.jpg'), { ids: m.id, t1: m.title.zh, t2: m.title.ja, t3: m.title.en }])];
+// One browser for all shots, driven through its DevTools protocol (Node's own WebSocket, no packages),
+// because only that way can it save JPEG; the command-line --screenshot always writes PNG.
+const profile = path.join(path.resolve('preview'), 'browser-profile');
+fs.rmSync(path.join(profile, 'DevToolsActivePort'), { force: true });
+const proc = spawn(browser, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 try {
+  // the browser writes the port it picked into DevToolsActivePort
+  let devPort;
+  for (let i = 0; i < 80 && !devPort; i++) { await sleep(250); try { devPort = fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0].trim(); } catch (e) {} }
+  if (!devPort) throw new Error('the browser did not start');
+  const target = (await (await fetch(`http://127.0.0.1:${devPort}/json/list`)).json()).find(t => t.type === 'page');
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = fail; });
+  let id = 0; const waiting = {};
+  ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && waiting[m.id]) { waiting[m.id](m); delete waiting[m.id]; } };
+  const send = (method, params = {}) => new Promise((ok, fail) => { waiting[++id] = m => m.error ? fail(new Error(method + ': ' + m.error.message)) : ok(m.result); ws.send(JSON.stringify({ id, method, params })); });
+  await send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
   for (const [file, q] of shots) {
-    const url = `http://127.0.0.1:${port}/tools/og.html?` + new URLSearchParams({ ...q, host });
-    // run the browser asynchronously so that this script's own server can answer it;
-    // a fresh profile per shot, so that a browser still closing from the last shot is not reused
-    const t0 = Date.now(), profile = path.join(path.resolve('preview'), 'browser-profile', path.basename(file, '.png'));
-    await new Promise(ok => execFile(browser, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
-      '--window-size=1200,630', '--virtual-time-budget=5000', `--user-data-dir=${profile}`, `--screenshot=${file}`, url], { timeout: 60000 }, () => ok()));
-    // the browser may exit before the file is written: wait for a file newer than this shot
-    for (let i = 0; i < 60 && !(fs.existsSync(file) && fs.statSync(file).mtimeMs >= t0 - 1000); i++) await new Promise(r => setTimeout(r, 250));
-    if (!(fs.existsSync(file) && fs.statSync(file).mtimeMs >= t0 - 1000)) throw new Error('no screenshot: ' + file);
+    await send('Page.navigate', { url: `http://127.0.0.1:${port}/tools/og.html?` + new URLSearchParams({ ...q, host }) });
+    // og.html sets data-ready once the background, fonts and map card are in place
+    let ready = false;
+    for (let i = 0; i < 100 && !ready; i++) { await sleep(100); ready = (await send('Runtime.evaluate', { expression: 'document.body && document.body.dataset.ready === "1"', returnByValue: true })).result.value; }
+    if (!ready) throw new Error('og.html did not finish drawing: ' + file);
+    const shot = await send('Page.captureScreenshot', { format: 'jpeg', quality: 86, clip: { x: 0, y: 0, width: 1200, height: 630, scale: 1 } });
+    fs.writeFileSync(file, Buffer.from(shot.data, 'base64'));
     console.log(path.relative(ROOT, file), fs.statSync(file).size, 'bytes');
   }
-} finally { server.close(); }
+  // close the whole browser (all its helper processes), not just the window
+  await send('Browser.close').catch(() => {});
+  ws.close();
+} finally { proc.kill(); server.close(); }
 console.log('site', SITE, '- pages:', MAPS.map(m => m.id + '/').join(' '));

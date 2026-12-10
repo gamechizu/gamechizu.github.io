@@ -32,7 +32,7 @@ npm run hongkong   # -> ../hongkong.json  (+ preview/hongkong.svg)
 npm run taiwan     # -> ../taiwan.json    (+ preview/taiwan.svg)
 npm run world      # -> ../world.json     (+ preview/world.svg)
 npm run thumbs     # -> ../thumbs.json    (run after the map files above)
-npm run pages      # -> link previews: ../<map>/index.html, ../og/*.png, ../og-image.png
+npm run pages      # -> link previews: ../<map>/index.html, ../og/*.jpg, ../og-image.jpg
 npm run build      # all of them
 ```
 
@@ -102,13 +102,15 @@ errors in the console. Saved languages, options and best scores are put back aft
 ### build-pages.mjs
 - Everything a link preview (Facebook, LINE, X...) needs, built from `SITE` and `MAPS` in `../index.html`:
   the preview tags in the <head> of `index.html`, a small page `../<map id>/index.html` per map
-  (its own preview, then a jump to `../#<map id>`; share links point there), and the 1200x630
+  (its own preview, then a jump to `../#<map id>`; share links point there), and the 1200x630 JPEG
   images drawn by `og.html` and saved with headless Edge or Chrome (`BROWSER=path` to pick one).
+- The cover background is `cover-bg.jpg` (1200x630, AI-generated, see `../THIRD_PARTY_NOTICES.md`);
+  keep the right third calm, because the logo and titles are drawn there.
 - No extra packages: it serves the repo itself on a free local port while it takes the screenshots.
 
 ## Moving the site to another address
 1. Change `SITE` in `index.html` (it also decides where visitor counts and feedback are sent from).
-2. `npm run pages`, then commit `index.html`, the map folders, `og/` and `og-image.png`.
+2. `npm run pages`, then commit `index.html`, the map folders, `og/` and `og-image.jpg`.
 3. If the GoatCounter site or the feedback form should change too, they are `GC_ON` / `FORM` in `index.html`.
 
 ## Adding a new region

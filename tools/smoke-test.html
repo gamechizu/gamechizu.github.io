@@ -161,11 +161,11 @@ async function leaderboard(){
 async function previewPages(){
   for (const id of ['world', 'japan', 'taiwan', 'hongkong']){
     const html = await fetch(`../${id}/index.html`).then(r => r.ok ? r.text() : '');
-    const img = await fetch(`../og/${id}.png`).then(r => r.ok && r.headers.get('content-type').includes('png'));
-    check(html.includes(`og/${id}.png`) && html.includes(`location.replace('../#${id}')`) && img, `preview page ${id}/: image tag, jump to #${id}, image file`);
+    const img = await fetch(`../og/${id}.jpg`).then(r => r.ok && r.headers.get('content-type').includes('jpeg'));
+    check(html.includes(`og/${id}.jpg`) && html.includes(`location.replace('../#${id}')`) && img, `preview page ${id}/: image tag, jump to #${id}, image file`);
   }
   const home = await fetch('../index.html').then(r => r.text());
-  check(/og:image" content="[^"]+og-image\.png"/.test(home) && /og:image:width" content="1200"/.test(home), 'home page has preview tags');
+  check(/og:image" content="[^"]+og-image\.jpg"/.test(home) && /og:image:width" content="1200"/.test(home), 'home page has preview tags');
 }
 
 async function keyboard(){

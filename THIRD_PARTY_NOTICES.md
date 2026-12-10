@@ -77,6 +77,12 @@ Natural Earth is in the public domain; no permission is needed. Simplified and r
 (Web Mercator, cut at 57°S and 78°N); Antarctica is left out, and Somaliland and Northern Cyprus
 are drawn as part of Somalia and Cyprus. Country names in the game were written for Chizu.
 
+## Link preview background (tools/cover-bg.jpg, og-image.jpg, og/)
+The background illustration was generated with Google Gemini (AI image generation) for Chizu.
+Under the Google Terms of Service, Google does not claim ownership of generated content; the
+Generative AI Prohibited Use Policy applies. It is marked here as AI-generated, not drawn by hand.
+The logo, titles and map outlines on top of it are drawn by tools/og.html.
+
 ## Font (fonts/)
 M PLUS Rounded 1c by The M+ FONTS Project Authors (https://github.com/coz-m/MPLUS_FONTS).
 The woff2 files are the unmodified subsets served by Google Fonts, hosted here so that
