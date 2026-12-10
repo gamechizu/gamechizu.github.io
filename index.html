@@ -208,6 +208,11 @@ select.pick{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(
 .rate p{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .rate .btn{min-height:38px;padding:6px 12px;font-size:13px}
 .rate a{color:var(--accent);font-weight:700}
+.shareBox{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px}.shareBox:not(:empty){margin-top:10px}
+.shareBox .btn{min-height:38px;padding:6px 12px;font-size:13px}.shareBox a{color:var(--accent);font-weight:700}
+.shareRow{display:grid;justify-items:center;margin-top:16px}.shareRow .shareBox{justify-content:center}
+[data-share]{display:inline-flex;align-items:center;gap:6px}
+.btn.shr{background:var(--band);border-color:light-dark(var(--band),#5d86ad);color:#fff}
 .resTop{display:grid;grid-template-columns:150px minmax(0,1fr);gap:48px;align-items:center;margin-bottom:14px}
 .dar{position:relative}
 .dar svg{width:100%;height:auto;display:block;transform-origin:50% 95%;animation:wob 1.3s ease-out}
@@ -272,7 +277,8 @@ const T = {
     hk2:'滿分！一籠蝦餃全到齊。',hk1:'好成績！再多答對幾個就滿籠了。',hk0:'蒸籠還空空的，再試一次吧！',hkfact:'港式飲茶的蝦餃，通常一籠有三到四隻。',
     tw2:'滿分！珍珠滿滿一整杯。',tw1:'好成績！再多答對幾個，珍珠就滿杯了。',tw0:'杯子裡還沒有珍珠，再試一次吧！',twfact:'珍珠奶茶誕生於 1980 年代的台灣，粗吸管就是為了吸到珍珠。',
     range:'範圍',nCountries:'{n} 個',setbasic:'入門（主要國家/城市）',setasia:'亞洲・大洋洲',seteurope:'歐洲',setafrica:'非洲',setamericas:'美洲',setexpert:'達人（全世界）',
-    wd2:'滿分！護照蓋滿了印章。',wd1:'好成績！再多答對幾個，護照就蓋滿了。',wd0:'護照還是空白的，再試一次吧！',wdfact:'全世界大約有 195 個國家，其中 193 個是聯合國會員國。',wst0:'加油',wst1:'做得好',wst2:'滿分'},
+    wd2:'滿分！護照蓋滿了印章。',wd1:'好成績！再多答對幾個，護照就蓋滿了。',wd0:'護照還是空白的，再試一次吧！',wdfact:'全世界大約有 195 個國家，其中 193 個是聯合國會員國。',wst0:'加油',wst1:'做得好',wst2:'滿分',
+    share:'分享',copy:'複製文字和連結',copied:'已複製',shareScore:'我在 Chizu「{game}」答對了 {pts}/{max}，用時 {time}！你也來挑戰吧：'},
   ja:{home:'Chizu 地図パズル',homeLead:'名前を地図に戻そう。登録なしですぐ遊べます。',play:'あそぶ',nModes:'{n} つのモード',allMaps:'すべての地図',
     place:'名前を置く',placeD:'{n}の{noun}の名前を地図の正しい場所にドラッグ。',reading:'読みを合わせる',readingD:'名前が表示された地図に、読みをドラッグ。',type:'入力で答える（達人）',typeD:'都道府県ごとに名前と読みを入力。',
     landmarks:'ランドマークを表示（ビクトリア・ピーク、廟街…）',mtr:'MTRの駅',mtrD:'路線を選んで、駅名を地図上の駅にドラッグ。',line:'路線',allLines:'全路線',stations:'{n} 駅',
@@ -286,7 +292,8 @@ const T = {
     hk2:'満点！せいろにエビ餃子がそろいました。',hk1:'いい調子！あと少しでせいろがいっぱい。',hk0:'せいろはまだ空っぽ。もう一回！',hkfact:'香港の飲茶のエビ餃子は、ふつう一つのせいろに3〜4個です。',
     tw2:'満点！タピオカがカップいっぱい。',tw1:'いい調子！あと少しでタピオカがいっぱいに。',tw0:'カップにはまだタピオカがありません。もう一回！',twfact:'タピオカミルクティーは1980年代の台湾生まれ。太いストローはタピオカを吸うためです。',
     range:'範囲',nCountries:'{n}か所',setbasic:'入門（主な国・都市）',setasia:'アジア・オセアニア',seteurope:'ヨーロッパ',setafrica:'アフリカ',setamericas:'南北アメリカ',setexpert:'達人（全世界）',
-    wd2:'満点！パスポートがスタンプでいっぱい。',wd1:'いい調子！あと少しでパスポートがいっぱいに。',wd0:'パスポートはまだ真っ白。もう一回！',wdfact:'世界には約195の国があり、そのうち193か国が国連に加盟しています。',wst0:'もう<br>すこし',wst1:'よく<br>できました',wst2:'満点'},
+    wd2:'満点！パスポートがスタンプでいっぱい。',wd1:'いい調子！あと少しでパスポートがいっぱいに。',wd0:'パスポートはまだ真っ白。もう一回！',wdfact:'世界には約195の国があり、そのうち193か国が国連に加盟しています。',wst0:'もう<br>すこし',wst1:'よく<br>できました',wst2:'満点',
+    share:'シェア',copy:'文とリンクをコピー',copied:'コピーしました',shareScore:'Chizu「{game}」で {pts}/{max}、タイム {time}！あなたも挑戦してみて：'},
   en:{home:'Chizu map puzzles',homeLead:'Put the names back on the map. No sign-up, just play.',play:'Play',nModes:'{n} ways to play',allMaps:'All maps',
     place:'Place the names',placeD:'Drag all {n} {noun} names onto the right places on the map.',reading:'Match the readings',readingD:'The map shows each name. Drag its reading onto it.',type:'Type the answers (Expert)',typeD:'Type the name and reading of each prefecture.',
     landmarks:'Show landmarks (The Peak, Temple Street…)',mtr:'MTR stations',mtrD:'Pick a line and drag each station name onto its stop.',line:'Line',allLines:'All lines',stations:'{n} stations',
@@ -300,7 +307,8 @@ const T = {
     hk2:'Perfect! A full basket of har gow.',hk1:'Nice! A few more and the basket is full.',hk0:'The steamer is still empty. Try again!',hkfact:'At a Hong Kong dim sum table, har gow usually come three or four to a basket.',
     tw2:'Perfect! A cup full of pearls.',tw1:'Nice! A few more and the cup is full of pearls.',tw0:'No pearls in the cup yet. Try again!',twfact:'Bubble tea was born in Taiwan in the 1980s. The wide straw is there to suck up the pearls.',
     range:'Range',nCountries:'{n} places',setbasic:'Starter (major countries / cities)',setasia:'Asia & Oceania',seteurope:'Europe',setafrica:'Africa',setamericas:'The Americas',setexpert:'Expert (whole world)',
-    wd2:'Perfect! A passport full of stamps.',wd1:'Nice! A few more and the passport is full.',wd0:'The passport is still blank. Try again!',wdfact:'There are about 195 countries in the world; 193 of them are members of the United Nations.',wst0:'Try<br>again',wst1:'Well<br>done',wst2:'Perfect'}
+    wd2:'Perfect! A passport full of stamps.',wd1:'Nice! A few more and the passport is full.',wd0:'The passport is still blank. Try again!',wdfact:'There are about 195 countries in the world; 193 of them are members of the United Nations.',wst0:'Try<br>again',wst1:'Well<br>done',wst2:'Perfect',
+    share:'Share',copy:'Copy text and link',copied:'Copied',shareScore:'I got {pts}/{max} in {time} on Chizu "{game}". Can you beat it?'}
 };
 const ICON = { place: '地', reading: '音', type: '字', mtr: '鐵' };
 const $ = s => document.querySelector(s);
@@ -862,7 +870,8 @@ function showRes(fresh){
     ${S.traps.length ? `<p class="fact" style="margin-top:6px">${S.traps.map(id => { const hit = Object.values(S.placed).includes(id); return `${hit ? '✗' : '✓'} ${esc(t(hit ? 'trapBad' : 'trapOk'))}：<s>${esc(tokenText(id))}</s>`; }).join('<br>')}</p>` : ''}</div></div>
     ${wrong.length ? `<ul class="wrong">${wrong.map(id => `<li><s>${esc(r.items[id].you)}</s><br><b>${esc(r.items[id].ans)}</b></li>`).join('')}</ul>` : ''}
     <div class="acts"><button class="btn pri" type="button" data-a="retry">${esc(t('retry'))}</button>
-    <button class="btn" type="button" data-a="map">${esc(t('seeMap'))}</button><button class="btn" type="button" data-a="menu">${esc(t('menu'))}</button></div>
+    <button class="btn shr" type="button" data-share="1">${SHARE_ICON}${esc(t('share'))}</button>
+    <button class="btn" type="button" data-a="map">${esc(t('seeMap'))}</button><button class="btn" type="button" data-a="menu">${esc(t('menu'))}</button></div><div class="shareBox"></div>
     <div class="rate"><p>${S.rated ? esc(t('rateThx')) : esc(t('rateQ')) + RATES.map((v, i) => ` <button class="btn" type="button" data-rate="${v}">${esc(t('rate' + i))}</button>`).join('')}</p>
     <p>${esc(t('fbQ'))} <a href="${esc(FORM + 'viewform?usp=pp_url&' + formFields(S.rated))}" target="_blank" rel="noopener">${esc(t('fbLink'))} ↗</a></p></div>`;
   $('#resVeil').hidden = false;
@@ -882,6 +891,29 @@ $('#res').addEventListener('click', e => {
   else if (k === 'map') $('#resVeil').hidden = true; else menu();
 });
 $('#resVeil').addEventListener('click', e => { if (e.target.id === 'resVeil') $('#resVeil').hidden = true; });
+// Sharing (home page and results): the device's own share sheet when the browser has one,
+// otherwise a row of links. Nothing is sent anywhere until the player picks a service.
+const SITE = 'https://gamechizu.github.io/';
+const SHARE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+function shareData(){
+  if (R && S.checked) return { text: t('shareScore', { game: `${M.title[lang]} · ${modeTitle()}`, pts: S.res.pts, max: S.res.max, time: fmt(S.res.time) }), url: SITE + '#' + R.id };
+  return { text: t('home') + (lang === 'en' ? ': ' : '：') + t('homeLead'), url: SITE };
+}
+function share(box){
+  const d = shareData();
+  track('share ' + (R && S.checked ? gameName() : 'home'), true);
+  if (navigator.share){ navigator.share({ title: 'Chizu', text: d.text, url: d.url }).catch(() => {}); return; }
+  const u = encodeURIComponent(d.url), x = encodeURIComponent(d.text), both = encodeURIComponent(d.text + ' ' + d.url);
+  const links = [['X', `https://x.com/intent/post?text=${x}&url=${u}`], ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${u}`],
+    ['LINE', `https://line.me/R/share?text=${both}`], ['WhatsApp', `https://wa.me/?text=${both}`],
+    ['Telegram', `https://t.me/share/url?url=${u}&text=${x}`], ['Threads', `https://www.threads.net/intent/post?text=${both}`]];
+  box.innerHTML = `<button class="btn" type="button" data-copy="${esc(d.text + ' ' + d.url)}">${esc(t('copy'))}</button>` + links.map(([n, h]) => `<a href="${esc(h)}" target="_blank" rel="noopener">${n}</a>`).join('');
+}
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-share]'); if (s){ share(s.parentNode.parentNode.querySelector('.shareBox')); return; }
+  const c = e.target.closest('[data-copy]'); if (!c) return;
+  try { navigator.clipboard.writeText(c.dataset.copy).then(() => { c.textContent = t('copied'); }, () => {}); } catch (er) {}
+});
 $('#check').onclick = () => {
   const left = N() - filled();
   if (S.checked || !left){ check(); return; }
@@ -904,6 +936,7 @@ function home(){
   $('#start').innerHTML = `<h1>${esc(t('home'))}</h1><p class="lead">${esc(t('homeLead'))}</p>
     <div class="maps">${MAPS.map(m => `<a class="mapcard" href="#${m.id}"><div class="th">${thumbSvg(m.id)}</div>
       <div class="tx"><h3>${esc(m.title[lang])}</h3><p>${esc(m.modes.map(x => t(x)).join(' · '))}</p><span class="go2">${esc(t('play'))} →</span></div></a>`).join('')}</div>
+    <div class="shareRow"><button class="btn shr" type="button" data-share="1">${SHARE_ICON}${esc(t('share'))}</button><div class="shareBox"></div></div>
     <p class="copy">© 2026 Chizu</p>`;
   $('#startVeil').hidden = false;
 }
