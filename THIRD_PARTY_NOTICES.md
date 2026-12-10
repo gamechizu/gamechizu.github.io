@@ -71,6 +71,12 @@ Licensed under the Open Government Data License, version 1.0 (政府資料開放
 https://data.gov.tw/license). Simplified and reprojected; Kinmen and Matsu are moved into
 boxes at the top left, and Wuqiu, Dongsha, Taiping and other far islands are left out.
 
+## World country boundaries (world.json)
+Source: Natural Earth (https://www.naturalearthdata.com/), 1:50m Admin 0 - Countries, version 5.1.1.
+Natural Earth is in the public domain; no permission is needed. Simplified and reprojected
+(Web Mercator, cut at 57°S and 78°N); Antarctica is left out, and Somaliland and Northern Cyprus
+are drawn as part of Somalia and Cyprus. Country names in the game were written for Chizu.
+
 ## Font (fonts/)
 M PLUS Rounded 1c by The M+ FONTS Project Authors (https://github.com/coz-m/MPLUS_FONTS).
 The woff2 files are the unmodified subsets served by Google Fonts, hosted here so that

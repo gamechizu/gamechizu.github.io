@@ -1,6 +1,6 @@
 # tools/ — rebuild the map data
 
-The game reads `japan.json`, `hongkong.json`, `taiwan.json` and `thumbs.json` from the repo root.
+The game reads `japan.json`, `hongkong.json`, `taiwan.json`, `world.json` and `thumbs.json` from the repo root.
 These scripts regenerate them from the source data. The site itself needs no build.
 
 ## Setup (once)
@@ -15,6 +15,13 @@ Taiwan: download the SHP zip of 直轄市、縣市界線(TWD97經緯度) from ht
 in a browser (the download server may refuse scripts and some regions) and unzip it into `src/taiwan/`,
 so that `src/taiwan/COUNTY_MOI_*.shp` exists.
 
+World: download Natural Earth 1:50m Admin 0 - Countries (public domain) and unzip it into `src/world/`:
+
+```sh
+curl -L -o src/world/ne_50m_admin_0_countries.zip https://naciscdn.org/naturalearth/50m/cultural/ne_50m_admin_0_countries.zip
+unzip src/world/ne_50m_admin_0_countries.zip -d src/world
+```
+
 `node_modules/`, `src/` and `preview/` are git-ignored.
 
 ## Build
@@ -23,8 +30,9 @@ so that `src/taiwan/COUNTY_MOI_*.shp` exists.
 npm run japan      # -> ../japan.json     (+ preview/japan.svg)
 npm run hongkong   # -> ../hongkong.json  (+ preview/hongkong.svg)
 npm run taiwan     # -> ../taiwan.json    (+ preview/taiwan.svg)
-npm run thumbs     # -> ../thumbs.json    (run after the three above)
-npm run build      # all four
+npm run world      # -> ../world.json     (+ preview/world.svg)
+npm run thumbs     # -> ../thumbs.json    (run after the map files above)
+npm run build      # all of them
 ```
 
 Open the `preview/*.svg` files in a browser to check shapes, label points and lines.
@@ -74,6 +82,18 @@ errors in the console. Saved languages, options and best scores are put back aft
   Wuqiu, Dongsha, Taiping and other far islands are left out.
 - Adds region groups (north, central, south, east, outlying islands), label points (polylabel)
   and a larger tap target (`hit`) for Penghu, Kinmen and Matsu.
+
+### build-world.mjs
+- Source: Natural Earth 1:50m Admin 0 - Countries (public domain), read with `shapefile`.
+- Simplifies (`node build-world.mjs 0.06`; bigger = coarser) and reprojects with Web Mercator
+  (as on Google Maps), cut at 57°S and 78°N. Antarctica is left out; Somaliland and Northern Cyprus
+  are merged into Somalia and Cyprus (`MERGE`). Small asked countries (Singapore, Hong Kong) keep
+  their full outline, and very small countries that are never asked are dropped.
+- `C` lists the asked countries with zh / ja / en names (following Google Maps' wording);
+  `SETS` lists which of them each game asks (basic, expert, one per continent) and the
+  lng/lat window the map opens on for a continent. Countries outside a set are shown in grey.
+- Adds continent groups, label points (polylabel) and a larger tap target (`HIT`) for the
+  countries too small to tap at the world view.
 
 ### build-thumbs.mjs
 - Unions and heavily simplifies each map for the home page cards, plus MTR lines.
