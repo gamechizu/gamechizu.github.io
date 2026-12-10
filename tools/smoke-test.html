@@ -119,7 +119,7 @@ async function run(){
   try {
     const jp = await fetch('../japan.json').then(r => r.json());
     await load(1024);
-    check(doc.querySelectorAll('#start .mapcard').length > 0, 'home page lists the maps');
+    check(doc.querySelectorAll('#start .mapcard').length === 3, 'home page lists the 3 maps');
     for (const lang of ['zh', 'ja', 'en']){
       const s = q('#lang'); s.value = lang; s.dispatchEvent(new win.Event('change', { bubbles: true })); await sleep(50);
       const text = q('#start').innerText;
@@ -133,6 +133,7 @@ async function run(){
     const lines = await fetch('../hongkong.json').then(r => r.json()).then(h => h.lines.map(l => l.id));
     await play('hongkong', 'mtr', lines[0]);
     await play('hongkong', 'mtr', 'all');
+    await play('taiwan', 'place');
     await keyboard();
     const ext = win.performance.getEntriesByType('resource').map(e => e.name).filter(u => !u.startsWith(win.location.origin));
     check(!ext.length, 'no requests to other servers' + (ext.length ? ': ' + ext.join(', ') : ''));

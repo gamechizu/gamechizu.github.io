@@ -245,6 +245,11 @@ const MAPS = [
     lead: { zh: '18 區在哪裡？港鐵站又在哪裡？地圖上不會顯示名稱。', ja: '18区はどこ？MTRの駅はどこ？地図には名前が表示されません。', en: 'Where are the 18 districts, and where is each MTR station? The map shows no names.' },
     noun: { zh: '區', ja: '区', en: 'district' },
     credit: { zh: '區界：Paul Chu「HKMap」（MIT）；車站位置：地政總署 iGeoCom（DATA.GOV.HK）', ja: '区界：Paul Chu「HKMap」（MIT）、駅の位置：地政総署 iGeoCom（DATA.GOV.HK）', en: 'Districts: HKMap by Paul Chu (MIT); stations: Lands Department iGeoCom via DATA.GOV.HK' } },
+  { id: 'taiwan', file: 'taiwan.json', modes: ['place'], native: { zh: '中文', ja: '中国語', en: 'Chinese' },
+    title: { zh: '臺灣 22 縣市', ja: '台湾の22県市', en: 'Taiwan · 22 counties and cities' },
+    lead: { zh: '臺灣的 22 個縣市在哪裡？金門和馬祖在左上角的框裡。地圖上不會顯示名稱。', ja: '台湾の22の県・市はどこ？金門と馬祖は左上の枠の中です。地図には名前が表示されません。', en: 'Where are Taiwan\'s 22 counties and cities? Kinmen and Matsu are in the boxes at the top left. The map shows no names.' },
+    noun: { zh: '縣市', ja: '県・市', en: 'county and city' },
+    credit: { zh: '地圖資料：內政部國土測繪中心「直轄市、縣市界線」（政府資料開放授權條款第 1 版）', ja: '地図データ：内政部国土測絵センター「直轄市・県市界線」（政府資料開放授権条款 第1版）', en: 'Map data: Ministry of the Interior (NLSC), county boundaries (Open Government Data License v1.0)' } },
 ];
 const T = {
   zh:{home:'Chizu 地圖拼圖',homeLead:'把名稱放回地圖上。不用註冊，打開就能玩。',play:'開始玩',nModes:'{n} 種玩法',allMaps:'所有地圖',
@@ -257,7 +262,8 @@ const T = {
     rateQ:'這次難度如何？',rate0:'太簡單',rate1:'剛剛好',rate2:'太難',rateThx:'謝謝！',fbQ:'想要其他地圖或有意見？',fbLink:'填寫意見表',
     leftQ1:'還有 {n} 個未放，確定要對答案嗎？',leftQ3:'還有 {n} 個未填，確定要對答案嗎？',leftSub:'未完成的會當作答錯。',keep:'繼續作答',
     tier2:'滿分！達摩兩隻眼都畫好了。',tier1:'好成績！先畫一隻眼，滿分再畫另一隻。',tier0:'達摩還在等你畫眼睛，再試一次吧！',fact:'日本人許願時會先為達摩畫一隻眼，願望達成後再畫另一隻。',
-    hk2:'滿分！一籠蝦餃全到齊。',hk1:'好成績！再多答對幾個就滿籠了。',hk0:'蒸籠還空空的，再試一次吧！',hkfact:'港式飲茶的蝦餃，通常一籠有三到四隻。'},
+    hk2:'滿分！一籠蝦餃全到齊。',hk1:'好成績！再多答對幾個就滿籠了。',hk0:'蒸籠還空空的，再試一次吧！',hkfact:'港式飲茶的蝦餃，通常一籠有三到四隻。',
+    tw2:'滿分！珍珠滿滿一整杯。',tw1:'好成績！再多答對幾個，珍珠就滿杯了。',tw0:'杯子裡還沒有珍珠，再試一次吧！',twfact:'珍珠奶茶誕生於 1980 年代的臺灣，粗吸管就是為了吸到珍珠。'},
   ja:{home:'Chizu 地図パズル',homeLead:'名前を地図に戻そう。登録なしですぐ遊べます。',play:'あそぶ',nModes:'{n} つのモード',allMaps:'すべての地図',
     place:'名前を置く',placeD:'{n}の{noun}の名前を地図の正しい場所にドラッグ。',reading:'読みを合わせる',readingD:'名前が表示された地図に、読みをドラッグ。',type:'入力で答える（達人）',typeD:'都道府県ごとに名前と読みを入力。',
     landmarks:'ランドマークを表示（ビクトリア・ピーク、廟街…）',mtr:'MTRの駅',mtrD:'路線を選んで、駅名を地図上の駅にドラッグ。',line:'路線',allLines:'全路線',stations:'{n} 駅',
@@ -268,7 +274,8 @@ const T = {
     rateQ:'今回の難しさは？',rate0:'かんたん',rate1:'ちょうどいい',rate2:'むずかしい',rateThx:'ありがとうございます！',fbQ:'ほかの地図のリクエストやご意見は？',fbLink:'意見フォームへ',
     leftQ1:'まだ {n} 個置いていません。答え合わせしますか？',leftQ3:'まだ {n} 個が空欄です。答え合わせしますか？',leftSub:'残りは不正解になります。',keep:'続ける',
     tier2:'満点！だるまに両目が入りました。',tier1:'いい調子！片目を入れて、満点でもう片方を。',tier0:'だるまはまだ目を待っています。もう一回！',fact:'願いをかけて片目を入れ、かなったらもう片方の目を入れます。',
-    hk2:'満点！せいろにエビ餃子がそろいました。',hk1:'いい調子！あと少しでせいろがいっぱい。',hk0:'せいろはまだ空っぽ。もう一回！',hkfact:'香港の飲茶のエビ餃子は、ふつう一つのせいろに3〜4個です。'},
+    hk2:'満点！せいろにエビ餃子がそろいました。',hk1:'いい調子！あと少しでせいろがいっぱい。',hk0:'せいろはまだ空っぽ。もう一回！',hkfact:'香港の飲茶のエビ餃子は、ふつう一つのせいろに3〜4個です。',
+    tw2:'満点！タピオカがカップいっぱい。',tw1:'いい調子！あと少しでタピオカがいっぱいに。',tw0:'カップにはまだタピオカがありません。もう一回！',twfact:'タピオカミルクティーは1980年代の台湾生まれ。太いストローはタピオカを吸うためです。'},
   en:{home:'Chizu map puzzles',homeLead:'Put the names back on the map. No sign-up, just play.',play:'Play',nModes:'{n} ways to play',allMaps:'All maps',
     place:'Place the names',placeD:'Drag all {n} {noun} names onto the right places on the map.',reading:'Match the readings',readingD:'The map shows each name. Drag its reading onto it.',type:'Type the answers (Expert)',typeD:'Type the name and reading of each prefecture.',
     landmarks:'Show landmarks (The Peak, Temple Street…)',mtr:'MTR stations',mtrD:'Pick a line and drag each station name onto its stop.',line:'Line',allLines:'All lines',stations:'{n} stations',
@@ -279,7 +286,8 @@ const T = {
     rateQ:'How hard was this?',rate0:'Too easy',rate1:'Just right',rate2:'Too hard',rateThx:'Thanks!',fbQ:'Want another map or have feedback?',fbLink:'Send feedback',
     leftQ1:'{n} names are not placed yet. Check answers anyway?',leftQ3:'{n} places are still empty. Check answers anyway?',leftSub:'Anything unfinished counts as wrong.',keep:'Keep playing',
     tier2:'Perfect! The daruma gets both eyes.',tier1:'Nice! One eye now, the other when you get full marks.',tier0:'The daruma is still waiting for its eyes. Try again!',fact:'In Japan you paint one eye on a daruma when you make a wish, and the other when it comes true.',
-    hk2:'Perfect! A full basket of har gow.',hk1:'Nice! A few more and the basket is full.',hk0:'The steamer is still empty. Try again!',hkfact:'At a Hong Kong dim sum table, har gow usually come three or four to a basket.'}
+    hk2:'Perfect! A full basket of har gow.',hk1:'Nice! A few more and the basket is full.',hk0:'The steamer is still empty. Try again!',hkfact:'At a Hong Kong dim sum table, har gow usually come three or four to a basket.',
+    tw2:'Perfect! A cup full of pearls.',tw1:'Nice! A few more and the cup is full of pearls.',tw0:'No pearls in the cup yet. Try again!',twfact:'Bubble tea was born in Taiwan in the 1980s. The wide straw is there to suck up the pearls.'}
 };
 const ICON = { place: '地', reading: '音', type: '字', mtr: '鐵' };
 const $ = s => document.querySelector(s);
@@ -751,6 +759,23 @@ function daruma(eyes){
     <path d="M58 95q11-9 22-1q11-8 22 1" stroke="#1b1b1b" stroke-width="5" fill="none" stroke-linecap="round"/>
     <path d="M42 86q-4 14 8 22M118 86q4 14-8 22M62 106q18 9 36 0" stroke="#9a948a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
 }
+function tea(level){
+  // bubble tea: more pearls for a better score; the full score adds the straw and cold drops
+  const P = [[58, 147], [69, 148], [80, 148], [91, 148], [102, 147], [63, 138], [74, 139], [85, 139], [96, 138], [57, 129], [68, 130], [79, 130], [90, 130], [101, 129],
+    [62, 121], [73, 121], [84, 121], [95, 121], [104, 113]];
+  const pearls = P.slice(0, level === 2 ? P.length : level === 1 ? 9 : 0);
+  const drop = ([x, y]) => `<path d="M${x} ${y - 6}q5 7 0 10q-5-3 0-10z" fill="#e4f1f8" stroke="#9fbfd2" stroke-width="1.2"/>`;
+  return `<svg viewBox="0 0 160 170" aria-hidden="true">
+    <ellipse cx="80" cy="160" rx="48" ry="6" fill="#0003"/>
+    <path d="M40 40L120 40L110 154Q80 160 50 154Z" fill="#f7f2e8"/>
+    <path d="M42 64L118 64L110 154Q80 160 50 154Z" fill="#d9b48a"/>
+    <path d="M42 64L118 64" stroke="#c49a6c" stroke-width="2"/>
+    ${pearls.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#3b2a22"/><circle cx="${x - 1.6}" cy="${y - 1.8}" r="1.3" fill="#7a5a48"/>`).join('')}
+    <path d="M40 40L120 40L110 154Q80 160 50 154Z" fill="none" stroke="#b9ab95" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="35" y="33" width="90" height="9" rx="3" fill="#ece4d4" stroke="#b9ab95" stroke-width="2"/>
+    ${level === 2 ? `<path d="M92 146L106 6" stroke="#e2462f" stroke-width="9" stroke-linecap="round"/>${[[49, 86], [113, 104], [54, 118]].map(drop).join('')}` : ''}
+    ${level === 1 ? [[113, 104]].map(drop).join('') : ''}</svg>`;
+}
 function steamer(level){
   const spots = [[56, 92], [104, 92], [80, 86], [80, 100]].slice(0, level === 2 ? 4 : level === 1 ? 2 : 0);
   const dump = ([x, y]) => `<g transform="translate(${x} ${y})"><path d="M-17 6Q-18-14 0-15Q18-14 17 6Q0 11-17 6Z" fill="#fbf7ef" stroke="#d9ccb4" stroke-width="1.5"/>
@@ -783,13 +808,13 @@ function formFields(rate){
 }
 function showRes(fresh){
   const r = S.res, wrong = S.targets.filter(id => !r.items[id].ok), pct = r.pts / r.max;
-  const lvl = pct === 1 ? 2 : pct >= .7 ? 1 : 0, hk = R.id === 'hongkong';
-  const stamp = hk ? ['加油', '做得好', '滿分'][lvl] : pct === 1 ? 'たいへん<br>よく<br>できました' : pct >= .7 ? 'よく<br>できました' : pct >= .4 ? 'もう<br>すこし' : 'がんばり<br>ましょう';
-  $('#res').innerHTML = `<div class="resTop"><div class="dar">${hk ? steamer(lvl) : daruma(lvl)}<div class="stamp"${hk ? ' style="font-size:20px"' : ''}>${stamp}</div></div>
+  const lvl = pct === 1 ? 2 : pct >= .7 ? 1 : 0, hk = R.id === 'hongkong', tw = R.id === 'taiwan', pre = hk ? 'hk' : tw ? 'tw' : '';
+  const stamp = pre ? ['加油', '做得好', '滿分'][lvl] : pct === 1 ? 'たいへん<br>よく<br>できました' : pct >= .7 ? 'よく<br>できました' : pct >= .4 ? 'もう<br>すこし' : 'がんばり<br>ましょう';
+  $('#res').innerHTML = `<div class="resTop"><div class="dar">${hk ? steamer(lvl) : tw ? tea(lvl) : daruma(lvl)}<div class="stamp"${pre ? ' style="font-size:20px"' : ''}>${stamp}</div></div>
     <div><div class="big">${r.pts}<small> / ${r.max}</small></div>
-    <p class="msg">${esc(t((hk ? 'hk' : 'tier') + lvl))}</p>
+    <p class="msg">${esc(t((pre || 'tier') + lvl))}</p>
     <p class="sub" style="margin:2px 0 6px">${esc(t('time'))} ${fmt(r.time)}${S.mode === 'type' ? ` · ${esc(t('namePts'))} ${r.nOk}/${N()} · ${esc(t('readPts'))} ${r.rOk}/${N()}` : ''}${r.newBest ? ` · <b>${esc(t('newBest'))}</b>` : ''}</p>
-    <p class="fact">${esc(t(hk ? 'hkfact' : 'fact'))}</p>
+    <p class="fact">${esc(t(pre + 'fact'))}</p>
     ${S.traps.length ? `<p class="fact" style="margin-top:6px">${S.traps.map(id => { const hit = Object.values(S.placed).includes(id); return `${hit ? '✗' : '✓'} ${esc(t(hit ? 'trapBad' : 'trapOk'))}：<s>${esc(tokenText(id))}</s>`; }).join('<br>')}</p>` : ''}</div></div>
     ${wrong.length ? `<ul class="wrong">${wrong.map(id => `<li><s>${esc(r.items[id].you)}</s><br><b>${esc(r.items[id].ans)}</b></li>`).join('')}</ul>` : ''}
     <div class="acts"><button class="btn pri" type="button" data-a="retry">${esc(t('retry'))}</button>

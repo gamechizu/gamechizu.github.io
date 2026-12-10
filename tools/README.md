@@ -1,6 +1,6 @@
 # tools/ — rebuild the map data
 
-The game reads `japan.json`, `hongkong.json` and `thumbs.json` from the repo root.
+The game reads `japan.json`, `hongkong.json`, `taiwan.json` and `thumbs.json` from the repo root.
 These scripts regenerate them from the source data. The site itself needs no build.
 
 ## Setup (once)
@@ -11,6 +11,10 @@ npm install
 git clone https://github.com/Paulkit/HKMap src/HKMap   # Hong Kong district boundaries (MIT)
 ```
 
+Taiwan: download the SHP zip of 直轄市、縣市界線(TWD97經緯度) from https://data.gov.tw/dataset/7442
+in a browser (the download server may refuse scripts and some regions) and unzip it into `src/taiwan/`,
+so that `src/taiwan/COUNTY_MOI_*.shp` exists.
+
 `node_modules/`, `src/` and `preview/` are git-ignored.
 
 ## Build
@@ -18,8 +22,9 @@ git clone https://github.com/Paulkit/HKMap src/HKMap   # Hong Kong district boun
 ```sh
 npm run japan      # -> ../japan.json     (+ preview/japan.svg)
 npm run hongkong   # -> ../hongkong.json  (+ preview/hongkong.svg)
-npm run thumbs     # -> ../thumbs.json    (run after the two above)
-npm run build      # all three
+npm run taiwan     # -> ../taiwan.json    (+ preview/taiwan.svg)
+npm run thumbs     # -> ../thumbs.json    (run after the three above)
+npm run build      # all four
 ```
 
 Open the `preview/*.svg` files in a browser to check shapes, label points and lines.
@@ -59,6 +64,16 @@ errors in the console. Saved languages, options and best scores are put back aft
   segments (e.g. `'TKO LHP'`). The script fails if a station is missing or unused.
 - Landmarks: the `LM` list (name, English, lat, lng, type). Types: `m` mountain, `s` sight,
   `w` water, `x` outside Hong Kong. Do not add a landmark that shares a station's name.
+
+### build-taiwan.mjs
+- Source: Ministry of the Interior (NLSC) county boundaries, data.gov.tw dataset 7442
+  (Open Government Data License v1.0), read from the shapefile with `shapefile`.
+- Simplifies (`node build-taiwan.mjs 5e-6`; bigger = coarser) and reprojects (Mercator).
+  Taiwan, Penghu and the small islands nearby (Green Island, Orchid Island, Liuqiu, Guishan)
+  keep their true places; Kinmen and Matsu go into boxes at the top left (`INSETS`).
+  Wuqiu, Dongsha, Taiping and other far islands are left out.
+- Adds region groups (north, central, south, east, outlying islands), label points (polylabel)
+  and a larger tap target (`hit`) for Penghu, Kinmen and Matsu.
 
 ### build-thumbs.mjs
 - Unions and heavily simplifies each map for the home page cards, plus MTR lines.

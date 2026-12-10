@@ -6,8 +6,9 @@
   "scripts": {
     "japan": "node build-japan.mjs",
     "hongkong": "node build-hongkong.mjs",
+    "taiwan": "node build-taiwan.mjs",
     "thumbs": "node build-thumbs.mjs",
-    "build": "node build-japan.mjs && node build-hongkong.mjs && node build-thumbs.mjs"
+    "build": "node build-japan.mjs && node build-hongkong.mjs && node build-taiwan.mjs && node build-thumbs.mjs"
   },
   "dependencies": {
     "@mapbox/geojson-rewind": "0.6.0",
@@ -15,6 +16,7 @@
     "jpn-atlas": "1.0.2",
     "polygon-clipping": "0.15.7",
     "polylabel": "2.1.0",
+    "shapefile": "0.6.6",
     "topojson-client": "3.1.0",
     "topojson-server": "3.0.1",
     "topojson-simplify": "3.0.3"

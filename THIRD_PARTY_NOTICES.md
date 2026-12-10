@@ -64,6 +64,13 @@ SOFTWARE.
 Coordinates: Lands Department, GeoCommunity Database (iGeoCom), published on DATA.GOV.HK.
 Station names and line order were compiled for this game.
 
+## Taiwan municipality and county boundaries (taiwan.json, thumbs.json)
+Source: Ministry of the Interior, National Land Surveying and Mapping Center (內政部國土測繪中心),
+直轄市、縣市界線(TWD97經緯度), dataset 7442 on data.gov.tw (https://data.gov.tw/dataset/7442), version 1140318.
+Licensed under the Open Government Data License, version 1.0 (政府資料開放授權條款－第1版,
+https://data.gov.tw/license). Simplified and reprojected; Kinmen and Matsu are moved into
+boxes at the top left, and Wuqiu, Dongsha, Taiping and other far islands are left out.
+
 ## Font (fonts/)
 M PLUS Rounded 1c by The M+ FONTS Project Authors (https://github.com/coz-m/MPLUS_FONTS).
 The woff2 files are the unmodified subsets served by Google Fonts, hosted here so that
