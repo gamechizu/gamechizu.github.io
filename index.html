@@ -499,6 +499,8 @@ function drawLabels(){
     if (pt){ cand.push({ id, x: o.x + 8 / s, y: o.y, l1, l2, lines, w: w / s, h: h / s, pt, pri: S.focus === id ? 1e9 : 1 }); continue; }
     const fits = o.w * s >= w * .85 && o.h * s >= h * .8;
     if (fits || S.focus === id) cand.push({ id, x: o.lx, y: o.ly, l1, l2, lines, w: w / s, h: h / s, pri: S.focus === id ? 1e9 : o.w * o.h });
+    // world, zoomed in: countries that never get big enough (Singapore, Hong Kong) have their name beside them
+    else if (R.sets && R.w / vb.w >= maxK() / 2){ tx.classList.add('sl'); cand.push({ id, x: o.lx + o.w / 2 + 4 / s, y: o.ly, l1, l2, lines, w: w / s, h: h / s, pt: true, pri: o.w * o.h }); }
   }
   cand.sort((p, q) => q.pri - p.pri);
   const taken = [];

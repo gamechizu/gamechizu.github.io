@@ -188,6 +188,17 @@ async function quitButton(){
   }
 }
 
+// countries too small for a name inside them show it beside them when zoomed in
+async function tinyNames(){
+  await openMenu('world', 'asia');
+  q('[data-start="place"]').click();
+  await waitFor(() => q('#tray .chip'), 'tray');
+  for (const id of ['SGP', 'HKG']){ q(`#tray .chip[data-tok="${id}"]`).click(); tap(target(id)); }
+  for (let i = 0; i < 20; i++) q('#zin').click();
+  const shown = [...doc.querySelectorAll('#map text')].map(t => t.textContent).filter(Boolean);
+  check(['シンガポール', '香港'].every(n => shown.includes(n)), `world: names of tiny countries show at full zoom (got ${shown.join(', ')})`);
+}
+
 async function keyboard(){
   await openMenu('japan');
   q('[data-start="place"]').click();
@@ -234,6 +245,7 @@ async function run(){
     await previewPages();
     await leaderboard();
     await quitButton();
+    await tinyNames();
     await keyboard();
     const ext = win.performance.getEntriesByType('resource').map(e => e.name).filter(u => !u.startsWith(win.location.origin));
     check(!ext.length, 'no requests to other servers' + (ext.length ? ': ' + ext.join(', ') : ''));
