@@ -179,6 +179,11 @@ aside{background:var(--panel);border-inline-start:1px solid var(--line);display:
 .veil[hidden]{display:none}
 .card{background:var(--panel);border-radius:20px;max-width:760px;width:100%;padding:clamp(18px,3vw,32px);box-shadow:0 20px 60px #0006;max-height:calc(100dvh - 32px);overflow-y:auto}
 .card h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.05;text-wrap:balance}
+/* home banner: cover art with the arcade-style logo in its open sky (sizes follow the banner's width) */
+.hero{--pad:clamp(18px,3vw,32px);margin:calc(-1*var(--pad)) calc(-1*var(--pad)) 16px;aspect-ratio:12/5;background:#f3b98f url(img/hero.webp) 50% 30%/cover;container-type:inline-size;position:relative}
+.card .hero h1{position:absolute;right:3cqw;top:3.4cqw;width:42cqw;text-align:center;font-size:5cqw;font-weight:800;line-height:1.25;color:#16324f;-webkit-text-stroke:.8cqw #fff;paint-order:stroke fill}
+.hero b{display:block;font-size:12.5cqw;line-height:1.1;transform:rotate(-5deg);background:linear-gradient(#fff6a8 10%,#ffc83d 50%,#ff7a1a 92%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.75cqw #16324f;filter:drop-shadow(0 .6cqw 0 #16324f) drop-shadow(0 1cqw 1.4cqw #0005)}
+@media (max-width:640px){.hero{aspect-ratio:16/9}.card .hero h1{font-size:5.6cqw}.hero b{font-size:13.5cqw}}
 .card .lead{margin:8px 0 18px;color:var(--muted)}
 .card .copy{margin:18px 0 0;text-align:center;font-size:12px;color:var(--muted)}
 .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
@@ -1114,7 +1119,7 @@ function home(){
   stopGame(); M = null; R = null; svg.innerHTML = ''; side();
   document.title = 'Chizu · ' + t('home');
   const best = store.get('best', {});
-  $('#start').innerHTML = `<h1>${esc(t('home'))}</h1><p class="lead">${esc(t('homeLead'))}</p>
+  $('#start').innerHTML = `<div class="hero"><h1><b>Chizu</b> ${esc(t('home').replace(/^Chizu\s*/, ''))}</h1></div><p class="lead">${esc(t('homeLead'))}</p>
     <div class="maps">${MAPS.map(m => `<a class="mapcard" href="#${m.id}"><div class="th">${thumbSvg(m.id)}</div>
       <div class="tx"><h3>${esc(m.title[lang])}</h3><p>${esc(m.modes.map(x => t(x)).join(' · '))}</p><span class="go2">${esc(t('play'))} →</span></div></a>`).join('')}</div>
     <div class="shareRow"><button class="btn shr" type="button" data-share="1">${COPY_ICON}<span>${esc(t('copyLink'))}</span></button><div class="shareBox"></div></div>
