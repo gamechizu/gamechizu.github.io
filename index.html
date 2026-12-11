@@ -583,7 +583,11 @@ function sizePoints(){
   if (!R) return;
   const s = scr();
   // world: tap circles of tiny countries keep at least 9 px on screen
-  if (R.sets) svg.querySelectorAll('circle[data-hit]').forEach(c => c.setAttribute('r', Math.max(+c.dataset.hit, 9 / s)));
+  // but stay clear of the middle of the places around them (Rhode Island must not cover Connecticut)
+  if (R.sets) svg.querySelectorAll('circle[data-hit]').forEach(c => {
+    const o = byId[c.dataset.id], near = Math.min(...S.targets.filter(id => id !== o.id).map(id => Math.hypot(byId[id].lx - o.lx, byId[id].ly - o.ly)));
+    c.setAttribute('r', Math.max(+c.dataset.hit, Math.min(9 / s, near * .6)));
+  });
   if (!R.points || S.mode !== 'mtr') return;
   for (const p of R.points){ const c = els[p.id]; if (c) c.setAttribute('r', (c.classList.contains('dim') ? 3 : 5.5) / s); }
   svg.querySelectorAll('circle.hit').forEach(c => c.setAttribute('r', 20 / s));

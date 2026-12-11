@@ -315,6 +315,11 @@ async function run(){
     await load(390);
     await openMenu('japan'); q('[data-start="place"]').click(); await waitFor(() => q('#tray .chip'), 'tray');
     check(doc.documentElement.scrollWidth <= 390, `phone width 390px: no sideways scroll (page is ${doc.documentElement.scrollWidth}px)`);
+    // the tap circles of tiny places must not cover the middle of their neighbours
+    await openMenu('usa', 'basic'); q('[data-start="place"]').click(); await waitFor(() => q('#tray .chip'), 'tray'); await sleep(200);
+    const m = q('#map').getScreenCTM(), usa = await fetch('../usa.json').then(r => r.json()), miss = usa.areas.filter(a => usa.sets.basic.ids.includes(a.id)).filter(a => {
+      const el = doc.elementFromPoint(a.lx * m.a + m.e, a.ly * m.d + m.f); return !el || el.dataset.id !== a.id; }).map(a => a.en);
+    check(!miss.length, 'phone width 390px: the middle of every state takes that state' + (miss.length ? ', but not ' + miss.join(', ') : ''));
   } catch (er) {
     check(false, 'test stopped: ' + er.message);
   } finally {
