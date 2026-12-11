@@ -62,19 +62,28 @@ const ids = new Set(points.map(p => p.id));
 for (const l of lines) for (const s of l.segs) for (const i of s) if (!ids.has(i)) throw new Error('missing ' + i);
 const used = new Set(lines.flatMap(l => l.segs.flat()));
 if (used.size !== points.length) throw new Error('unused stations ' + points.filter(p => !used.has(p.id)).map(p => p.id));
-// Landmarks for orientation in the MTR mode. Names that match a station name are left out on purpose.
+// Landmarks for orientation in the MTR mode. Names that match or contain a station name are left out on purpose.
 // t: m = mountain, s = sight, w = water, x = outside Hong Kong
 const LM = [
   ['太平山頂', 'The Peak', 22.2712, 114.1497, 'm'], ['獅子山', 'Lion Rock', 22.3522, 114.1867, 'm'], ['大帽山', 'Tai Mo Shan', 22.4108, 114.1244, 'm'],
   ['天壇大佛', 'Tian Tan Buddha', 22.2540, 113.9050, 's'], ['維多利亞公園', 'Victoria Park', 22.2817, 114.1885, 's'], ['香港體育館', 'HK Coliseum', 22.3018, 114.1817, 's'],
-  ['星光大道', 'Avenue of Stars', 22.2933, 114.1745, 's'], ['尖沙咀鐘樓', 'Clock Tower', 22.2935, 114.1695, 's'], ['金紫荊廣場', 'Golden Bauhinia Square', 22.2848, 114.1745, 's'],
+  ['星光大道', 'Avenue of Stars', 22.2933, 114.1745, 's'], ['鐘樓', 'Clock Tower', 22.2935, 114.1695, 's'], ['金紫荊廣場', 'Golden Bauhinia Square', 22.2848, 114.1745, 's'],
   ['志蓮淨苑', 'Chi Lin Nunnery', 22.3405, 114.2047, 's'], ['女人街', "Ladies' Market", 22.3190, 114.1712, 's'], ['廟街', 'Temple Street', 22.3065, 114.1700, 's'],
   ['鴨寮街', 'Apliu Street', 22.3297, 114.1622, 's'], ['M+', 'M+', 22.3007, 114.1597, 's'], ['青馬大橋', 'Tsing Ma Bridge', 22.3507, 114.0743, 's'],
-  ['香港濕地公園', 'Wetland Park', 22.4668, 114.0091, 's'], ['跑馬地馬場', 'Happy Valley Racecourse', 22.2720, 114.1830, 's'], ['赤柱', 'Stanley', 22.2185, 114.2125, 's'],
+  ['香港濕地公園', 'Wetland Park', 22.4668, 114.0091, 's'], ['跑馬地', 'Happy Valley', 22.2720, 114.1830, 's'], ['赤柱', 'Stanley', 22.2185, 114.2125, 's'],
   ['淺水灣', 'Repulse Bay', 22.2363, 114.1967, 's'], ['香港仔', 'Aberdeen', 22.2475, 114.1545, 's'], ['鯉魚門', 'Lei Yue Mun', 22.2826, 114.2387, 's'],
   ['九龍寨城公園', 'Walled City Park', 22.3321, 114.1903, 's'], ['黃金海岸', 'Gold Coast', 22.3705, 113.9870, 's'], ['蘭桂坊', 'Lan Kwai Fong', 22.2810, 114.1556, 's'],
   ['時代廣場', 'Times Square', 22.2781, 114.1822, 's'], ['葵青貨櫃碼頭', 'Container Terminals', 22.3420, 114.1170, 's'], ['香港科學園', 'Science Park', 22.4253, 114.2104, 's'],
   ['新城市廣場', 'New Town Plaza', 22.3818, 114.1883, 's'],
+  // positions checked with the Lands Department location search (www.map.gov.hk)
+  ['石湖墟', 'Shek Wu Hui', 22.5041, 114.1283, 's'], ['蓬瀛仙館', 'Fung Ying Seen Koon', 22.4903, 114.1382, 's'], ['米埔', 'Mai Po', 22.4990, 114.0532, 's'],
+  ['香港鐵路博物館', 'HK Railway Museum', 22.4482, 114.1639, 's'], ['林村許願樹', 'Lam Tsuen Wishing Tree', 22.4567, 114.1426, 's'], ['嘉道理農場', 'Kadoorie Farm', 22.4334, 114.1176, 's'],
+  ['吉慶圍', 'Kat Hing Wai', 22.4394, 114.0642, 's'], ['南生圍', 'Nam Sang Wai', 22.4586, 114.0338, 's'], ['屏山文物徑', 'Ping Shan Heritage Trail', 22.4458, 114.0103, 's'],
+  ['青松觀', 'Ching Chung Koon', 22.4061, 113.9732, 's'], ['青山禪院', 'Tsing Shan Monastery', 22.3920, 113.9593, 's'],
+  ['三棟屋博物館', 'Sam Tung Uk Museum', 22.3720, 114.1203, 's'], ['萬佛寺', 'Ten Thousand Buddhas', 22.3877, 114.1848, 's'],
+  ['科大', 'HKUST', 22.3368, 114.2641, 's'], ['清水灣', 'Clear Water Bay', 22.2844, 114.2956, 's'], ['apm', 'apm', 22.3124, 114.2252, 's'], ['MegaBox', 'MegaBox', 22.3197, 114.2085, 's'],
+  ['港珠澳大橋', 'HK-Zhuhai-Macao Bridge', 22.3175, 113.9517, 's'], ['東薈城', 'Citygate', 22.2898, 113.9408, 's'], ['愉景灣', 'Discovery Bay', 22.2977, 114.0127, 's'], ['長洲', 'Cheung Chau', 22.2092, 114.0293, 's'],
+  ['怪獸大廈', 'Monster Building', 22.2842, 114.2120, 's'], ['石澳', 'Shek O', 22.2289, 114.2494, 's'],
   ['維多利亞港', 'Victoria Harbour', 22.2915, 114.1640, 'w'], ['吐露港', 'Tolo Harbour', 22.4450, 114.2450, 'w'], ['深圳', 'Shenzhen', 22.5430, 114.0950, 'x'],
 ];
 const landmarks = LM.map(([name, en, lat, lng, t]) => { const [x, y] = proj([lng, lat]); return { name, en, x: r1(x), y: r1(y), t }; });

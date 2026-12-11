@@ -519,10 +519,13 @@ function drawLabels(){
     let h = '';
     if (opt.landmarks && R.landmarks) for (const l of R.landmarks){
       const txt = nameOf(l), tw = width(txt) * 11.5 / 13 + 4, icon = l.t === 'm' || l.t === 's';
-      const bx = icon ? [l.x - 6 / s, l.y - 8 / s, l.x + (10 + tw) / s, l.y + 8 / s] : [l.x - tw / 2 / s, l.y - 9 / s, l.x + tw / 2 / s, l.y + 9 / s];
-      if (taken.some(b => bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1])) continue;
+      const clash = b0 => taken.some(b => b0[0] < b[2] && b0[2] > b[0] && b0[1] < b[3] && b0[3] > b[1]);
+      let left = false, bx = icon ? [l.x - 6 / s, l.y - 8 / s, l.x + (10 + tw) / s, l.y + 8 / s] : [l.x - tw / 2 / s, l.y - 9 / s, l.x + tw / 2 / s, l.y + 9 / s];
+      // no room on the right of the icon: try the left
+      if (icon && clash(bx)){ left = true; bx = [l.x - (10 + tw) / s, bx[1], l.x + 6 / s, bx[3]]; }
+      if (clash(bx)) continue;
       taken.push(bx);
-      h += `<g class="lm-${l.t}" transform="translate(${l.x} ${l.y}) scale(${1 / s})">${l.t === 'm' ? '<path d="M-5.5 4.5L0-5L5.5 4.5Z"/>' : l.t === 's' ? '<circle r="3.2"/>' : ''}<text x="${icon ? 8 : 0}" font-size="11.5">${esc(txt)}</text></g>`;
+      h += `<g class="lm-${l.t}" transform="translate(${l.x} ${l.y}) scale(${1 / s})">${l.t === 'm' ? '<path d="M-5.5 4.5L0-5L5.5 4.5Z"/>' : l.t === 's' ? '<circle r="3.2"/>' : ''}<text x="${icon ? (left ? -8 : 8) : 0}"${left ? ' style="text-anchor:end"' : ''} font-size="11.5">${esc(txt)}</text></g>`;
     }
     lmG.innerHTML = h;
   }
