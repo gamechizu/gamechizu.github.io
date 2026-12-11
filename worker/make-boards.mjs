@@ -7,6 +7,8 @@ import fs from 'fs';
 
 const src = fs.readFileSync('../index.html', 'utf8');
 const MAPS = new Function('return ' + src.match(/const MAPS = (\[[\s\S]*?\r?\n\]);/)[1])();
+// starter mode asks a fixed number of places, whatever the map
+const EASY_N = +src.match(/const EASY_N = (\d+);/)[1];
 const boards = {};
 for (const m of MAPS) {
   const R = JSON.parse(fs.readFileSync('../' + m.file, 'utf8'));
@@ -14,6 +16,8 @@ for (const m of MAPS) {
     if (mode === 'mtr') {
       for (const l of R.lines) boards[`${m.id}/mtr/${l.id}`] = new Set(l.segs.flat()).size;
       boards[`${m.id}/mtr/all`] = new Set(R.lines.flatMap(l => l.segs.flat())).size;
+    } else if (mode === 'easy') {
+      boards[`${m.id}/easy`] = EASY_N;
     } else if (R.sets) {
       for (const [k, s] of Object.entries(R.sets)) boards[`${m.id}/${mode}/${k}`] = s.ids.length;
     } else {

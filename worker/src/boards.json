@@ -5,6 +5,7 @@
  "world/place/africa": 15,
  "world/place/americas": 15,
  "world/place/expert": 61,
+ "japan/easy": 30,
  "japan/place": 47,
  "japan/reading": 47,
  "japan/type": 94,
@@ -21,6 +22,7 @@
  "hongkong/mtr/DRL": 2,
  "hongkong/mtr/SIL": 5,
  "hongkong/mtr/all": 98,
+ "usa/easy": 30,
  "usa/place/basic": 50,
  "usa/place/expert": 56
 }
