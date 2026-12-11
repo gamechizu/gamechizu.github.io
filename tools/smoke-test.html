@@ -230,6 +230,19 @@ async function chineseNames(){
   check(got['zh-TW'] === '義大利 法國' && got['zh-HK'] === '意大利 法國', `world: Taiwan and Hong Kong country names (got ${got['zh-TW']} / ${got['zh-HK']})`);
 }
 
+// starter mode: some places are given (grey, named, cannot be answered), always 30 to place
+async function easyMode(){
+  for (const [map, given, grey] of [['japan', 17, 17], ['usa', 20, 26]]){ // usa: D.C. and the territories are grey too
+    await openMenu(map);
+    q('[data-start="easy"]').click();
+    await waitFor(() => q('#tray .chip'), 'tray');
+    const off = doc.querySelectorAll('#map path.off'), named = doc.querySelectorAll('#map text.giv').length;
+    q('#tray .chip').click(); off.forEach(tap);
+    check(q('#prog').textContent === '0/30' && off.length === grey && named === given, `${map} / easy: 30 to place, ${named} given, ${off.length} grey, given places take no answers`);
+    await play(map, 'easy');
+  }
+}
+
 async function keyboard(){
   await openMenu('japan');
   q('[data-start="place"]').click();
@@ -263,6 +276,7 @@ async function run(){
     }
     q('#lang').value = 'ja'; q('#lang').dispatchEvent(new win.Event('change', { bubbles: true }));
     await play('japan', 'place');
+    await easyMode();
     await play('japan', 'reading');
     await play('japan', 'type', null, jp);
     await play('hongkong', 'place');
