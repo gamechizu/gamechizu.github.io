@@ -51,6 +51,13 @@ check(rows.filter(r => r.tag === a1.best.tag).length === 1, 'board: one row per 
 check(rows.every(r => !('player' in r)), 'board: player IDs are never sent out');
 check((await call('/board?b=nowhere')).error === 'board', 'board: unknown board is refused');
 
+for (const p of ['day', 'month']){
+  const pr = (await call('/board?b=' + encodeURIComponent(B) + '&limit=100&period=' + p)).rows, jA = pr.findIndex(r => r.tag === a1.best.tag && r.name === 'Mika2'), jC = pr.findIndex(r => r.tag === c1.best.tag);
+  check(jC >= 0 && jA > jC && pr.filter(r => r.tag === a1.best.tag).length === 1 && pr.every(r => !('player' in r)), `board (${p}): one row per player, higher score first, newest name`);
+  check(a3[p] && a3[p].rank === jA + 1 && a3[p].total === pr.length, `finish: rank on the ${p} board (${a3[p] && a3[p].rank} of ${a3[p] && a3[p].total})`);
+}
+check((await call('/board?b=' + encodeURIComponent(B) + '&period=year')).error === 'period', 'board: unknown period is refused');
+
 const other = await fetch(API + '/board?b=' + encodeURIComponent(B), { headers: { Origin: 'https://example.com' } });
 check(!other.headers.get('Access-Control-Allow-Origin'), 'no CORS for other sites');
 check((await call('/admin/delete', { tag: a1.best.tag }, { Authorization: 'Bearer wrong' })).status === 401, 'admin: wrong key is refused');
@@ -58,6 +65,8 @@ if (KEY) {
   const d = await call('/admin/delete', { tag: a1.best.tag, name: 'Mika2' }, { Authorization: 'Bearer ' + KEY });
   check(d.deleted >= 1, `admin: delete by tag and name (${d.deleted} rows)`);
   await call('/admin/delete', { tag: c1.best.tag }, { Authorization: 'Bearer ' + KEY });
+  const left = (await call('/board?b=' + encodeURIComponent(B) + '&limit=100&period=month')).rows;
+  check(!left.some(r => r.tag === a1.best.tag || r.tag === c1.best.tag), 'admin: deleted players leave the month board too');
 } else console.log('SKIP admin delete: no ADMIN_KEY in .dev.vars');
 
 console.log(`${pass} passed, ${fail} failed`);

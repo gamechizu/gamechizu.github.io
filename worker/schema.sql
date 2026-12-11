@@ -27,3 +27,20 @@ CREATE TABLE IF NOT EXISTS scores (
 );
 CREATE INDEX IF NOT EXISTS scores_rank ON scores (board, pts DESC, ms ASC);
 CREATE INDEX IF NOT EXISTS scores_player ON scores (player);
+
+-- The best result of each player on each board, per day (days change at midnight in Hong Kong and
+-- Taiwan, UTC+8). Today's and this month's boards are worked out from these rows; scores above
+-- stays the all-time board.
+CREATE TABLE IF NOT EXISTS day_scores (
+  board      TEXT NOT NULL,
+  day        TEXT NOT NULL,             -- e.g. 2026-12-11
+  player     TEXT NOT NULL,
+  name       TEXT NOT NULL,
+  tag        TEXT NOT NULL,
+  pts        INTEGER NOT NULL,
+  max        INTEGER NOT NULL,
+  ms         INTEGER NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (board, day, player)
+);
+CREATE INDEX IF NOT EXISTS day_scores_player ON day_scores (player);

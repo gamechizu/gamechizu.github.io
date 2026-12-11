@@ -1,7 +1,7 @@
 // Chizu leaderboard API: a Cloudflare Worker with a D1 database. See ../README.md.
 //   POST /start         {board, player}             -> {token}        (when a game starts)
-//   POST /finish        {token, player, name, pts}  -> {best, rank, total, ms, improved}
-//   GET  /board?b=<board>[&limit=50]                -> {board, max, rows: [{name, tag, pts, max, ms}]}
+//   POST /finish        {token, player, name, pts}  -> {best, rank, total, ms, improved, day: {rank, total}, month: {rank, total}}
+//   GET  /board?b=<board>[&limit=50][&period=day|month] -> {board, max, rows: [{name, tag, pts, max, ms}]}  (no period: all time)
 //   POST /admin/delete  {tag, name?, board?}        (header "Authorization: Bearer <ADMIN_KEY>")
 // Errors come back as {error: "<code>"} with status 400 (401 for admin, 404 for unknown paths).
 import BOARDS from './boards.json';
@@ -61,6 +61,16 @@ function cleanName(s) {
   return { name };
 }
 
+// the boards of today and this month; the day changes at midnight in Hong Kong and Taiwan (UTC+8)
+const dayOf = ms => new Date(ms + 8 * 3600e3).toISOString().slice(0, 10);
+const SINCE = { day: dayOf, month: ms => dayOf(ms).slice(0, 8) + '01' };
+// each player's best row on board ?1 since day ?2
+const PERIOD = `WITH p AS (SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY player ORDER BY pts DESC, ms ASC, created_at ASC) AS n
+  FROM day_scores WHERE board = ?1 AND day >= ?2) WHERE n = 1) `;
+const periodRank = (env, period, board, player, now) => env.DB.prepare(PERIOD + `SELECT COUNT(*) AS total,
+  1 + SUM(p.pts > me.pts OR (p.pts = me.pts AND p.ms < me.ms)) AS rank FROM p, (SELECT pts, ms FROM p WHERE player = ?3) AS me`)
+  .bind(board, SINCE[period](now), player).first();
+
 async function start({ board, player }, env) {
   if (!isBoard(board)) return { error: 'board' };
   if (!PLAYER.test(player || '')) return { error: 'player' };
@@ -88,22 +98,32 @@ async function finish({ token, player, name, pts }, env) {
       ON CONFLICT (board, player) DO UPDATE SET pts = excluded.pts, ms = excluded.ms, max = excluded.max, created_at = excluded.created_at
       WHERE excluded.pts > scores.pts OR (excluded.pts = scores.pts AND excluded.ms < scores.ms)`)
       .bind(run.board, player, nm.name, tag, pts, max, ms, now),
+    // the same for today
+    env.DB.prepare(`INSERT INTO day_scores (board, day, player, name, tag, pts, max, ms, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+      ON CONFLICT (board, day, player) DO UPDATE SET pts = excluded.pts, ms = excluded.ms, max = excluded.max, created_at = excluded.created_at
+      WHERE excluded.pts > day_scores.pts OR (excluded.pts = day_scores.pts AND excluded.ms < day_scores.ms)`)
+      .bind(run.board, dayOf(now), player, nm.name, tag, pts, max, ms, now),
     // the name always follows the latest one the player used, on every board
     env.DB.prepare('UPDATE scores SET name = ?1 WHERE player = ?2 AND name <> ?1').bind(nm.name, player),
+    env.DB.prepare('UPDATE day_scores SET name = ?1 WHERE player = ?2 AND name <> ?1').bind(nm.name, player),
   ]);
   const best = await env.DB.prepare('SELECT name, tag, pts, max, ms FROM scores WHERE board = ?1 AND player = ?2').bind(run.board, player).first();
   const { rank } = await env.DB.prepare('SELECT COUNT(*) + 1 AS rank FROM scores WHERE board = ?1 AND (pts > ?2 OR (pts = ?2 AND ms < ?3))')
     .bind(run.board, best.pts, best.ms).first();
   const { total } = await env.DB.prepare('SELECT COUNT(*) AS total FROM scores WHERE board = ?1').bind(run.board).first();
-  return { board: run.board, ms, improved: best.pts === pts && best.ms === ms, best, rank, total };
+  const [day, month] = await Promise.all(['day', 'month'].map(p => periodRank(env, p, run.board, player, now)));
+  return { board: run.board, ms, improved: best.pts === pts && best.ms === ms, best, rank, total, day, month };
 }
 
 async function board(url, env) {
   const b = url.searchParams.get('b');
   if (!isBoard(b)) return { error: 'board' };
   const limit = Math.min(Math.max(parseInt(url.searchParams.get('limit'), 10) || 50, 1), 100);
-  const { results } = await env.DB.prepare('SELECT name, tag, pts, max, ms FROM scores WHERE board = ?1 ORDER BY pts DESC, ms ASC, created_at ASC LIMIT ?2')
-    .bind(b, limit).all();
+  const period = url.searchParams.get('period');
+  if (period && !Object.hasOwn(SINCE, period)) return { error: 'period' };
+  const { results } = await (period
+    ? env.DB.prepare(PERIOD + 'SELECT name, tag, pts, max, ms FROM p ORDER BY pts DESC, ms ASC, created_at ASC LIMIT ?3').bind(b, SINCE[period](Date.now()), limit)
+    : env.DB.prepare('SELECT name, tag, pts, max, ms FROM scores WHERE board = ?1 ORDER BY pts DESC, ms ASC, created_at ASC LIMIT ?2').bind(b, limit)).all();
   return { board: b, max: BOARDS[b], rows: results };
 }
 
@@ -111,10 +131,11 @@ async function board(url, env) {
 async function adminDelete(req, { tag, name, board }, env) {
   if (!env.ADMIN_KEY || req.headers.get('Authorization') !== 'Bearer ' + env.ADMIN_KEY) return { error: 'auth', status: 401 };
   if (typeof tag !== 'string' || !/^[0-9A-Fa-f]{4}$/.test(tag)) return { error: 'tag' };
-  let sql = 'DELETE FROM scores WHERE tag = ?1';
+  let sql = ' WHERE tag = ?1';
   const args = [tag.toUpperCase()];
   if (name) { args.push(String(name)); sql += ` AND name = ?${args.length}`; }
   if (board) { args.push(String(board)); sql += ` AND board = ?${args.length}`; }
-  const r = await env.DB.prepare(sql).bind(...args).run();
+  // today's and this month's rows go too; the answer counts the all-time rows
+  const [r] = await env.DB.batch(['scores', 'day_scores'].map(t => env.DB.prepare('DELETE FROM ' + t + sql).bind(...args)));
   return { deleted: r.meta.changes };
 }
