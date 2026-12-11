@@ -84,11 +84,11 @@ A work of the U.S. government, in the public domain. Simplified and reprojected;
 territories are moved into boxes, and far, mostly uninhabited islands are left out. Place names in the
 game were written for Chizu. Chizu is not endorsed or certified by the Census Bureau.
 
-## Cover art (tools/cover-bg.jpg, og-image.jpg, og/, img/hero.webp)
-The background illustration was generated with Google Gemini (AI image generation) for Chizu.
+## Cover art and map illustrations (tools/cover-bg.jpg, tools/art/, og-image.jpg, og/, img/)
+The background and the illustrations were generated with Google Gemini (AI image generation) for Chizu.
 Under the Google Terms of Service, Google does not claim ownership of generated content; the
-Generative AI Prohibited Use Policy applies. It is marked here as AI-generated, not drawn by hand.
-The logo, titles and map outlines on top of it are drawn by tools/og.html.
+Generative AI Prohibited Use Policy applies. They are marked here as AI-generated, not drawn by hand.
+The logo, titles and map outlines on top of the link previews are drawn by tools/og.html.
 
 ## Font (fonts/)
 M PLUS Rounded 1c by The M+ FONTS Project Authors (https://github.com/coz-m/MPLUS_FONTS).

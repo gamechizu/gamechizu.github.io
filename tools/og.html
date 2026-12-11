@@ -5,7 +5,7 @@
 <title>Chizu link preview image</title>
 <!-- Drawn at 1200x630 and saved as JPEG by build-pages.mjs (headless Edge / Chrome), once body has data-ready.
      Parameters: ?ids=world (one map: that map's cover; several joined with commas: the home cover)
-     or ?bare=1: the background alone, for the banner on the home page
+     or ?bare=cover-bg.jpg (or art/japan.jpg ...): that picture alone, filling the window, for img/*.webp
      &t1=big title (Chinese) &t2=Japanese &t3=English &host=site address
      Background: cover-bg.jpg (made with Google Gemini, see THIRD_PARTY_NOTICES.md); the right third is
      open sky, so all text sits there. -->
@@ -49,8 +49,12 @@ const card = ids.length !== 1 ? null : fetch('../thumbs.json').then(r => r.json(
   c.innerHTML = `<svg viewBox="0 0 ${t.w} ${t.h}"><path d="${t.d}"/>${(t.lines || []).map(l => l.s.map(s => `<polyline points="${s}" stroke="${l.c}"/>`).join('')).join('')}</svg>`;
   c.hidden = false;
 });
-if (p.get('bare')) document.getElementById('side').style.display = 'none';
-const bg = new Image(); bg.src = 'cover-bg.jpg';
+const bare = p.get('bare'), bg = new Image(); bg.src = bare || 'cover-bg.jpg';
+if (bare){
+  document.getElementById('side').style.display = 'none';
+  for (const el of [document.documentElement, document.body]) Object.assign(el.style, { width: '100vw', height: '100vh' });
+  document.body.style.backgroundImage = `url("${bare}")`;
+}
 // shrink any line that is too wide for the open sky; then tell build-pages.mjs the picture is complete
 Promise.all([card, bg.decode(), document.fonts.ready]).then(() => {
   for (const id of ['t1', 't2', 't3']){

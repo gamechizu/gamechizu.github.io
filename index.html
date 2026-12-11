@@ -184,6 +184,11 @@ aside{background:var(--panel);border-inline-start:1px solid var(--line);display:
 .card .hero h1{position:absolute;right:3cqw;top:3.4cqw;width:42cqw;text-align:center;font-size:5cqw;font-weight:800;line-height:1.25;color:#16324f;-webkit-text-stroke:.8cqw #fff;paint-order:stroke fill}
 .hero b{display:block;font-size:12.5cqw;line-height:1.1;transform:rotate(-5deg);background:linear-gradient(#fff6a8 10%,#ffc83d 50%,#ff7a1a 92%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.75cqw #16324f;filter:drop-shadow(0 .6cqw 0 #16324f) drop-shadow(0 1cqw 1.4cqw #0005)}
 @media (max-width:640px){.hero{aspect-ratio:16/9}.card .hero h1{font-size:5.6cqw}.hero b{font-size:13.5cqw}}
+/* a map's menu: its illustration as a strip on top, with the back button and the title on it */
+.art{--pad:clamp(18px,3vw,32px);margin:calc(-1*var(--pad)) calc(-1*var(--pad)) 14px;padding:14px var(--pad);aspect-ratio:7/2;box-sizing:border-box;background:var(--sea) 50% var(--y)/cover;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:12px}
+.art h1{color:#16324f;-webkit-text-stroke:7px #fff;paint-order:stroke fill;font-weight:800;line-height:1.15}
+.art .back{margin:0;padding:4px 14px;border-radius:99px;background:#fffdf6;color:#16324f;font-weight:700}
+@media (max-width:640px){.art{aspect-ratio:16/8}}
 .card .lead{margin:8px 0 18px;color:var(--muted)}
 .card .copy{margin:18px 0 0;text-align:center;font-size:12px;color:var(--muted)}
 .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
@@ -194,9 +199,8 @@ select.pick{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(
 .mapcard{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--chip);text-decoration:none;color:inherit;transition:transform .15s,border-color .15s}
 .mapcard:hover{transform:translateY(-3px);border-color:var(--accent)}
 .mapcard .th{background:var(--sea);aspect-ratio:4/3;position:relative;overflow:hidden}
-.mapcard .th svg{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);display:block}
-.mapcard .th path{fill:#fbf8f1;stroke:#8ea0ae;stroke-width:1}
-.mapcard .th polyline{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.mapcard .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% var(--y);transition:transform .3s}
+.mapcard:hover .th img{transform:scale(1.04)}
 .mapcard .tx{padding:12px 16px 16px}
 @media (min-width:640px){.mapcard:last-child:nth-child(odd){grid-column:1/-1}.mapcard:last-child:nth-child(odd) .th{aspect-ratio:8/3}}
 .mapcard h3{margin:0;font-size:19px}
@@ -271,30 +275,31 @@ select.pick{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(
 <script>
 {
 /* ---------- maps on offer: each region is one data file plus the modes it supports ---------- */
+// artY: which height (%) of img/<id>.webp stays in view when it is cropped to a wide strip
 const MAPS = [
   // world: the countries asked depend on the chosen set (opt.wset); names follow the page language
-  { id: 'world', file: 'world.json', modes: ['place'], native: { zh: '中文', ja: '日本語', en: 'English' }, maxZoom: 20,
+  { id: 'world', file: 'world.json', artY: 24, modes: ['place'], native: { zh: '中文', ja: '日本語', en: 'English' }, maxZoom: 20,
     title: { zh: '世界各國與地區', ja: '世界の国と地域', en: 'World · countries and regions' },
     lead: { zh: '世界各國與地區在哪裡？先選範圍：入門、各大洲或達人。地圖上不會顯示名稱。', ja: '世界の国と地域はどこ？入門・大陸別・達人から範囲を選べます。地図には名前が表示されません。', en: 'Where is each country and region? Pick a range: starter, one continent or expert. The map shows no names.' },
     noun: { zh: '國家/地區', ja: '国・地域', en: 'country and region' },
     credit: { zh: '地圖資料：Natural Earth（公有領域）', ja: '地図データ：Natural Earth（パブリックドメイン）', en: 'Map data: Natural Earth (public domain)' } },
-  { id: 'japan', file: 'japan.json', modes: ['easy', 'place', 'reading', 'type'], native: { zh: '漢字', ja: '漢字', en: 'Kanji' },
+  { id: 'japan', file: 'japan.json', artY: 62, modes: ['easy', 'place', 'reading', 'type'], native: { zh: '漢字', ja: '漢字', en: 'Kanji' },
     title: { zh: '日本 47 都道府縣', ja: '日本の都道府県', en: 'Japan · 47 prefectures' },
     lead: { zh: '把日本 47 個都道府縣放回地圖上。地圖上不會顯示名稱。', ja: '日本の47都道府県を地図に戻そう。地図には名前が表示されません。', en: 'Put Japan\'s 47 prefectures back on the map. The map shows no names.' },
     noun: { zh: '都道府縣', ja: '都道府県', en: 'prefecture' },
     credit: { zh: '地圖資料：國土地理院「地球地圖日本」', ja: '地図データ：国土地理院「地球地図日本」', en: 'Map data: GSI Japan, Global Map Japan' } },
-  { id: 'taiwan', file: 'taiwan.json', modes: ['place'], native: { zh: '中文', ja: '中国語', en: 'Chinese' },
+  { id: 'taiwan', file: 'taiwan.json', artY: 56, modes: ['place'], native: { zh: '中文', ja: '中国語', en: 'Chinese' },
     title: { zh: '台灣 22 縣市', ja: '台湾の22県市', en: 'Taiwan · 22 counties and cities' },
     lead: { zh: '台灣的 22 個縣市在哪裡？金門和馬祖在左上角的框裡。地圖上不會顯示名稱。', ja: '台湾の22の県・市はどこ？金門と馬祖は左上の枠の中です。地図には名前が表示されません。', en: 'Where are Taiwan\'s 22 counties and cities? Kinmen and Matsu are in the boxes at the top left. The map shows no names.' },
     noun: { zh: '縣市', ja: '県・市', en: 'county and city' },
     credit: { zh: '地圖資料：內政部國土測繪中心「直轄市、縣市界線」（政府資料開放授權條款第 1 版）', ja: '地図データ：内政部国土測絵センター「直轄市・県市界線」（政府資料開放授権条款 第1版）', en: 'Map data: Ministry of the Interior (NLSC), county boundaries (Open Government Data License v1.0)' } },
-  { id: 'hongkong', file: 'hongkong.json', modes: ['place', 'mtr'], native: { zh: '中文', ja: '中国語', en: 'Chinese' }, maxZoom: 16,
+  { id: 'hongkong', file: 'hongkong.json', artY: 42, modes: ['place', 'mtr'], native: { zh: '中文', ja: '中国語', en: 'Chinese' }, maxZoom: 16,
     title: { zh: '香港 18 區與港鐵', ja: '香港 18区とMTR', en: 'Hong Kong · 18 districts & MTR' },
     lead: { zh: '18 區在哪裡？港鐵站又在哪裡？地圖上不會顯示名稱。', ja: '18区はどこ？MTRの駅はどこ？地図には名前が表示されません。', en: 'Where are the 18 districts, and where is each MTR station? The map shows no names.' },
     noun: { zh: '區', ja: '区', en: 'district' },
     credit: { zh: '區界：Paul Chu「HKMap」（MIT）；車站位置：地政總署 iGeoCom（DATA.GOV.HK）', ja: '区界：Paul Chu「HKMap」（MIT）、駅の位置：地政総署 iGeoCom（DATA.GOV.HK）', en: 'Districts: HKMap by Paul Chu (MIT); stations: Lands Department iGeoCom via DATA.GOV.HK' } },
   // usa: like the world map, a choice of sets (50 states, or all 56) and names in the page language
-  { id: 'usa', file: 'usa.json', modes: ['easy', 'place'], native: { zh: '中文', ja: '日本語', en: 'English' }, maxZoom: 14,
+  { id: 'usa', file: 'usa.json', artY: 28, modes: ['easy', 'place'], native: { zh: '中文', ja: '日本語', en: 'English' }, maxZoom: 14,
     title: { zh: '美國 50 州與領地', ja: 'アメリカ 50州と領土', en: 'USA · 50 states & territories' },
     lead: { zh: '美國各州在哪裡？阿拉斯加、夏威夷和領地在下方的框裡。地圖上不會顯示名稱。', ja: 'アメリカの州はどこ？アラスカ、ハワイ、海外領土は下の枠の中です。地図には名前が表示されません。', en: 'Where is each state? Alaska, Hawaii and the territories are in the boxes at the bottom. The map shows no names.' },
     noun: { zh: '州/領地', ja: '州・領土', en: 'state and territory' },
@@ -389,7 +394,7 @@ const t = (k, v = {}) => (T[lang][k] || k).replace(/\{(\w+)\}/g, (_, n) => v[n])
 const opt = Object.assign({ nameStyle: lang === 'en' ? 'en' : 'native', readStyle: 'kana', lenient: false, line: 'ISL', landmarks: true, wset: 'basic' }, store.get('opt', {}));
 
 const svg = $('#map'), NS = 'http://www.w3.org/2000/svg';
-let M = null, R = null, vb = null, els = {}, labels = {}, byId = {}, thumbs = null, lmG = null;
+let M = null, R = null, vb = null, els = {}, labels = {}, byId = {}, lmG = null;
 const cache = {};
 const S = { mode: '', placed: {}, typed: {}, sel: null, focus: null, checked: false, res: null, t0: 0, tEnd: 0, order: [], tray: [], traps: [], targets: [], given: [] };
 const N = () => S.targets.length;
@@ -1111,16 +1116,12 @@ $('#check').onclick = () => {
 
 /* ---------- screens: home (all maps) and a map's menu ---------- */
 function stopGame(){ document.querySelectorAll('.conf').forEach(c => c.remove()); S.mode = ''; S.checked = false; S.targets = []; S.given = []; clearInterval(tick); hud(); $('#tray').innerHTML = ''; $('#status').textContent = ''; $('#resVeil').hidden = true; }
-function thumbSvg(id){
-  const th = thumbs && thumbs[id]; if (!th) return '';
-  return `<svg viewBox="0 0 ${th.w} ${th.h}" aria-hidden="true"><path d="${th.d}"/>${(th.lines || []).map(l => l.s.map(p => `<polyline points="${p}" stroke="${l.c}"/>`).join('')).join('')}</svg>`;
-}
 function home(){
   stopGame(); M = null; R = null; svg.innerHTML = ''; side();
   document.title = 'Chizu · ' + t('home');
   const best = store.get('best', {});
   $('#start').innerHTML = `<div class="hero"><h1><b>Chizu</b> ${esc(t('home').replace(/^Chizu\s*/, ''))}</h1></div><p class="lead">${esc(t('homeLead'))}</p>
-    <div class="maps">${MAPS.map(m => `<a class="mapcard" href="#${m.id}"><div class="th">${thumbSvg(m.id)}</div>
+    <div class="maps">${MAPS.map(m => `<a class="mapcard" href="#${m.id}"><div class="th"><img src="img/${m.id}.webp" alt="" width="800" height="600" style="--y:${m.artY}%"></div>
       <div class="tx"><h3>${esc(m.title[lang])}</h3><p>${esc(m.modes.map(x => t(x)).join(' · '))}</p><span class="go2">${esc(t('play'))} →</span></div></a>`).join('')}</div>
     <div class="shareRow"><button class="btn shr" type="button" data-share="1">${COPY_ICON}<span>${esc(t('copyLink'))}</span></button><div class="shareBox"></div></div>
     <p class="news">${esc(t('news'))} ${NEWS.date} · ${esc(NEWS[lang])}</p>
@@ -1141,8 +1142,8 @@ function menu(){
     type: `<label class="tick"><input type="checkbox" data-o="lenient" ${opt.lenient ? 'checked' : ''}>${esc(t('lenient'))}</label>`,
     mtr: lines ? `<select class="pick" data-o="line" aria-label="${esc(t('line'))}">${lines.map(l => `<option value="${l.id}" ${opt.line === l.id ? 'selected' : ''}>${esc(lineName(l))}${par(t('stations', { n: new Set(l.segs.flat()).size }))}</option>`).join('')}<option value="all" ${opt.line === 'all' ? 'selected' : ''}>${esc(t('allLines'))}${par(t('stations', { n: R.points.length }))}</option></select>` + nameSeg + `<label class="tick"><input type="checkbox" data-o="landmarks" ${opt.landmarks ? 'checked' : ''}>${esc(t('landmarks'))}</label>` : '' };
   const n = sets ? sets[wset()].ids.length : R ? R.areas.length : '';
-  $('#start').innerHTML = `<button class="back" type="button" data-home="1">← ${esc(t('allMaps'))}</button>
-    <h1>${esc(M.title[lang])}</h1><p class="lead">${esc(M.lead[lang])}</p>
+  $('#start').innerHTML = `<div class="art" style="--y:${M.artY}%;background-image:url(img/${M.id}.webp)"><button class="back" type="button" data-home="1">← ${esc(t('allMaps'))}</button>
+    <h1>${esc(M.title[lang])}</h1></div><p class="lead">${esc(M.lead[lang])}</p>
     <div class="levels${M.modes.length === 4 ? ' four' : ''}">${M.modes.map(m => { const key = R && bestKey(m), b = key && best[key];
       return `<div class="lv"><h3><span class="n">${ICON[m]}</span>${esc(t(m))}</h3><p>${esc(t(m + 'D', { n: m === 'easy' ? EASY_N : n, noun: M.noun[lang], given: R ? easyPool().length - EASY_N : '' }))}</p>${opts[m]}
       <span class="best">${b ? `${esc(t('best'))}: ${b.pts}/${b.max} · ${fmt(b.time)}` : '&nbsp;'}${API && R ? ` <button type="button" class="linkbtn" data-lb="${m}">${esc(t('lbAll'))} →</button>` : ''}</span>
@@ -1212,7 +1213,6 @@ new ResizeObserver(() => document.documentElement.style.setProperty('--hh', $('h
 document.documentElement.lang = { zh: 'zh-Hant', ja: 'ja', en: 'en' }[lang];
 const cr = document.createElement('div'); cr.className = 'credit'; cr.id = 'credit'; $('aside').appendChild(cr);
 route();
-fetch('thumbs.json').then(r => r.json()).then(j => { thumbs = j; if (!M) home(); }).catch(() => {});
 }
 </script>
 </body>

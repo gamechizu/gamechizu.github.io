@@ -41,7 +41,7 @@ npm run taiwan     # -> ../taiwan.json    (+ preview/taiwan.svg)
 npm run world      # -> ../world.json     (+ preview/world.svg)
 npm run usa        # -> ../usa.json       (+ preview/usa.svg)
 npm run thumbs     # -> ../thumbs.json    (run after the map files above)
-npm run pages      # -> link previews: ../<map>/index.html, ../og/*.jpg, ../og-image.jpg, ../img/hero.webp
+npm run pages      # -> link previews: ../<map>/index.html, ../og/*.jpg, ../og-image.jpg, ../img/*.webp
 npm run build      # all of them
 ```
 
@@ -123,7 +123,8 @@ errors in the console. Saved languages, options and best scores are put back aft
   images drawn by `og.html` and saved with headless Edge or Chrome (`BROWSER=path` to pick one).
 - The cover background is `cover-bg.jpg` (1200x630, AI-generated, see `../THIRD_PARTY_NOTICES.md`);
   keep the right third calm, because the logo and titles are drawn there.
-- It also saves the cover background as `../img/hero.webp`, the banner on the home page.
+- It also saves the pictures of the game itself: `../img/hero.webp` (home banner, from `cover-bg.jpg`) and
+  `../img/<map id>.webp` (cards and menus, from `art/<map id>.jpg`, 4:3). A new map needs its own picture in `art/`.
 - No extra packages: it serves the repo itself on a free local port while it takes the screenshots.
 
 ## Moving the site to another address

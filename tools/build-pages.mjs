@@ -3,6 +3,7 @@
 //   - the preview tags in the <head> of ../index.html (between the "preview tags" comments)
 //   - ../<map id>/index.html for each map: that map's preview, then a jump to ../#<map id>
 //   - the preview images ../og-image.jpg and ../og/<map id>.jpg (1200x630 JPEG, small enough for WhatsApp),
+//   - the game's own pictures ../img/hero.webp and ../img/<map id>.webp (from cover-bg.jpg and art/),
 //     drawn by og.html and saved with a headless Edge or Chrome (set BROWSER=path to use another one)
 // Run again after changing SITE, a map's title or lead, or thumbs.json.
 import fs from 'fs';
@@ -75,8 +76,9 @@ const port = server.address().port, host = new URL(SITE).host + new URL(SITE).pa
 for (const d of ['og', 'img']) fs.mkdirSync(path.join(ROOT, d), { recursive: true });
 const shots = [[path.join(ROOT, 'og-image.jpg'), { ids: MAPS.map(m => m.id).join(','), t1: home.zh.name.replace(/^Chizu\s*/, ''), t2: home.ja.name.replace(/^Chizu\s*/, ''), t3: home.en.name.replace(/^Chizu\s*(.)/, (_, c) => c.toUpperCase()) }],
   ...MAPS.map(m => [path.join(ROOT, 'og', m.id + '.jpg'), { ids: m.id, t1: m.title.zh, t2: m.title.ja, t3: m.title.en }]),
-  // the banner on the home page: the background alone, as a small WebP
-  [path.join(ROOT, 'img', 'hero.webp'), { bare: 1 }]];
+  // pictures for the game itself, as small WebP: the home banner and each map's illustration
+  [path.join(ROOT, 'img', 'hero.webp'), { bare: 'cover-bg.jpg' }],
+  ...MAPS.map(m => [path.join(ROOT, 'img', m.id + '.webp'), { bare: `art/${m.id}.jpg` }, 800, 600])];
 // One browser for all shots, driven through its DevTools protocol (Node's own WebSocket, no packages),
 // because only that way can it save JPEG; the command-line --screenshot always writes PNG.
 const profile = path.join(path.resolve('preview'), 'browser-profile');
@@ -94,14 +96,14 @@ try {
   let id = 0; const waiting = {};
   ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && waiting[m.id]) { waiting[m.id](m); delete waiting[m.id]; } };
   const send = (method, params = {}) => new Promise((ok, fail) => { waiting[++id] = m => m.error ? fail(new Error(method + ': ' + m.error.message)) : ok(m.result); ws.send(JSON.stringify({ id, method, params })); });
-  await send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
-  for (const [file, q] of shots) {
+  for (const [file, q, width = 1200, height = 630] of shots) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
     await send('Page.navigate', { url: `http://127.0.0.1:${port}/tools/og.html?` + new URLSearchParams(q.bare ? q : { ...q, host }) });
     // og.html sets data-ready once the background, fonts and map card are in place
     let ready = false;
     for (let i = 0; i < 100 && !ready; i++) { await sleep(100); ready = (await send('Runtime.evaluate', { expression: 'document.body && document.body.dataset.ready === "1"', returnByValue: true })).result.value; }
     if (!ready) throw new Error('og.html did not finish drawing: ' + file);
-    const shot = await send('Page.captureScreenshot', { ...(file.endsWith('.webp') ? { format: 'webp', quality: 78 } : { format: 'jpeg', quality: 86 }), clip: { x: 0, y: 0, width: 1200, height: 630, scale: 1 } });
+    const shot = await send('Page.captureScreenshot', { ...(file.endsWith('.webp') ? { format: 'webp', quality: 78 } : { format: 'jpeg', quality: 86 }), clip: { x: 0, y: 0, width, height, scale: 1 } });
     fs.writeFileSync(file, Buffer.from(shot.data, 'base64'));
     console.log(path.relative(ROOT, file), fs.statSync(file).size, 'bytes');
   }
