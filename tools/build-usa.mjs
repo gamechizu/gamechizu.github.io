@@ -54,18 +54,18 @@ const NAMES = Object.fromEntries(C.map(([id, group, zh, ja, en, hk]) => [id, { g
 const STATES = C.slice(0, 50).map(c => c[0]), ALL = C.map(c => c[0]);
 if (STATES.includes('DC') || !STATES.includes('WA') || ALL.length !== 56 || new Set(ALL).size !== 56) throw new Error('the name list must be 50 states, then D.C. and 5 territories');
 
-// Far-away places go into boxes, each at its own scale. x, y, w, h: the box on the map;
+// Far-away places go into boxes, each at its own scale; the bottom right corner stays free for the zoom buttons. x, y, w, h: the box on the map;
 // keep: the lng/lat window to draw (far, mostly uninhabited islands are left out); proj: the projection
 const conic = (rot, lat, par) => geoConicEqualArea().rotate([rot, 0]).center([0, lat]).parallels(par);
 const W = 860, H = 650;
 const INSETS = {
   AK: { x: 8, y: 452, w: 214, h: 190, proj: conic(154, 60, [55, 65]) },
-  HI: { x: 230, y: 532, w: 150, h: 110, keep: [-161, 18.5, -154, 23], proj: conic(157, 20, [8, 18]) },
-  PR: { x: 388, y: 566, w: 110, h: 76, keep: [-67.5, 17.8, -65, 18.6] },
-  VI: { x: 506, y: 566, w: 80, h: 76 },
-  GU: { x: 594, y: 566, w: 64, h: 76 },
-  MP: { x: 666, y: 552, w: 64, h: 90, keep: [145, 14, 146, 15.4] },
-  AS: { x: 738, y: 582, w: 114, h: 60, keep: [-171, -14.5, -169.3, -14.1] },
+  HI: { x: 230, y: 532, w: 132, h: 110, keep: [-161, 18.5, -154, 23], proj: conic(157, 20, [8, 18]) },
+  PR: { x: 370, y: 566, w: 104, h: 76, keep: [-67.5, 17.8, -65, 18.6] },
+  VI: { x: 482, y: 566, w: 76, h: 76 },
+  GU: { x: 566, y: 566, w: 58, h: 76 },
+  MP: { x: 632, y: 552, w: 58, h: 90, keep: [145, 14, 146, 15.4] },
+  AS: { x: 698, y: 582, w: 98, h: 60, keep: [-171, -14.5, -169.3, -14.1] },
 };
 
 const polysOf = g => g.type === 'Polygon' ? [g.coordinates] : g.coordinates;

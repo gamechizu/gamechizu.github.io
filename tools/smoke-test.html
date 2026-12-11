@@ -161,7 +161,7 @@ async function leaderboard(){
 
 // link preview pages and images made by build-pages.mjs
 async function previewPages(){
-  for (const id of ['world', 'japan', 'taiwan', 'hongkong']){
+  for (const id of ['world', 'japan', 'taiwan', 'hongkong', 'usa']){
     const html = await fetch(`../${id}/index.html`).then(r => r.ok ? r.text() : '');
     const img = await fetch(`../og/${id}.jpg`).then(r => r.ok && r.headers.get('content-type').includes('jpeg'));
     check(html.includes(`og/${id}.jpg`) && html.includes(`location.replace('../#${id}')`) && img, `preview page ${id}/: image tag, jump to #${id}, image file`);
@@ -255,7 +255,7 @@ async function run(){
   try {
     const jp = await fetch('../japan.json').then(r => r.json());
     await load(1024);
-    check(doc.querySelectorAll('#start .mapcard').length === 4, 'home page lists the 4 maps');
+    check(doc.querySelectorAll('#start .mapcard').length === 5, 'home page lists the 5 maps');
     for (const lang of ['zh', 'ja', 'en']){
       const s = q('#lang'); s.value = lang; s.dispatchEvent(new win.Event('change', { bubbles: true })); await sleep(50);
       const text = q('#start').innerText;
@@ -270,6 +270,8 @@ async function run(){
     await play('hongkong', 'mtr', lines[0]);
     await play('hongkong', 'mtr', 'all');
     await play('taiwan', 'place');
+    await play('usa', 'place', 'basic');
+    await play('usa', 'place', 'expert');
     await play('world', 'place', 'basic');
     await play('world', 'place', 'europe');
     await shareLinks();

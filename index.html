@@ -6,11 +6,11 @@
 <title>Chizu · Map Puzzles</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <!-- preview tags: written by tools/build-pages.mjs, do not edit by hand -->
-<meta name="description" content="把名稱放回地圖上。不用註冊，打開就能玩。（世界各國與地區、日本 47 都道府縣、台灣 22 縣市、香港 18 區與港鐵） Put the names back on the map. No sign-up, just play.">
+<meta name="description" content="把名稱放回地圖上。不用註冊，打開就能玩。（世界各國與地區、日本 47 都道府縣、台灣 22 縣市、香港 18 區與港鐵、美國 50 州與領地） Put the names back on the map. No sign-up, just play.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chizu">
 <meta property="og:title" content="Chizu 地圖拼圖 / Chizu map puzzles">
-<meta property="og:description" content="把名稱放回地圖上。不用註冊，打開就能玩。（世界各國與地區、日本 47 都道府縣、台灣 22 縣市、香港 18 區與港鐵） Put the names back on the map. No sign-up, just play.">
+<meta property="og:description" content="把名稱放回地圖上。不用註冊，打開就能玩。（世界各國與地區、日本 47 都道府縣、台灣 22 縣市、香港 18 區與港鐵、美國 50 州與領地） Put the names back on the map. No sign-up, just play.">
 <meta property="og:url" content="https://gamechizu.github.io/">
 <meta property="og:image" content="https://gamechizu.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
@@ -192,6 +192,7 @@ select.pick{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(
 .mapcard .th path{fill:#fbf8f1;stroke:#8ea0ae;stroke-width:1}
 .mapcard .th polyline{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .mapcard .tx{padding:12px 16px 16px}
+@media (min-width:640px){.mapcard:last-child:nth-child(odd){grid-column:1/-1}.mapcard:last-child:nth-child(odd) .th{aspect-ratio:8/3}}
 .mapcard h3{margin:0;font-size:19px}
 .mapcard p{margin:4px 0 0;font-size:13px;color:var(--muted)}
 .mapcard .go2{display:inline-block;margin-top:10px;color:var(--accent);font-weight:700;font-size:14px}
@@ -285,9 +286,15 @@ const MAPS = [
     lead: { zh: '18 區在哪裡？港鐵站又在哪裡？地圖上不會顯示名稱。', ja: '18区はどこ？MTRの駅はどこ？地図には名前が表示されません。', en: 'Where are the 18 districts, and where is each MTR station? The map shows no names.' },
     noun: { zh: '區', ja: '区', en: 'district' },
     credit: { zh: '區界：Paul Chu「HKMap」（MIT）；車站位置：地政總署 iGeoCom（DATA.GOV.HK）', ja: '区界：Paul Chu「HKMap」（MIT）、駅の位置：地政総署 iGeoCom（DATA.GOV.HK）', en: 'Districts: HKMap by Paul Chu (MIT); stations: Lands Department iGeoCom via DATA.GOV.HK' } },
+  // usa: like the world map, a choice of sets (50 states, or all 56) and names in the page language
+  { id: 'usa', file: 'usa.json', modes: ['place'], native: { zh: '中文', ja: '日本語', en: 'English' }, maxZoom: 14,
+    title: { zh: '美國 50 州與領地', ja: 'アメリカ 50州と領土', en: 'USA · 50 states & territories' },
+    lead: { zh: '美國各州在哪裡？阿拉斯加、夏威夷和領地在下方的框裡。地圖上不會顯示名稱。', ja: 'アメリカの州はどこ？アラスカ、ハワイ、海外領土は下の枠の中です。地図には名前が表示されません。', en: 'Where is each state? Alaska, Hawaii and the territories are in the boxes at the bottom. The map shows no names.' },
+    noun: { zh: '州/領地', ja: '州・領土', en: 'state and territory' },
+    credit: { zh: '地圖資料：美國人口普查局（公有領域）', ja: '地図データ：アメリカ合衆国国勢調査局（パブリックドメイン）', en: 'Map data: U.S. Census Bureau (public domain)' } },
 ];
 const T = {
-  zh:{home:'Chizu 地圖拼圖',news:'最近更新',homeLead:'把名稱放回地圖上。不用註冊，打開就能玩。',play:'開始玩',nModes:'{n} 種玩法',allMaps:'所有地圖',
+  zh:{home:'Chizu 地圖拼圖',homeLead:'把名稱放回地圖上。不用註冊，打開就能玩。',news:'最近更新',play:'開始玩',nModes:'{n} 種玩法',allMaps:'所有地圖',
     place:'放名稱',placeD:'把 {n} 個{noun}的名稱拖到地圖上正確的位置。',reading:'配讀音',readingD:'地圖會顯示名稱，把讀音拖到每個都道府縣上。',type:'打字作答（達人）',typeD:'逐個都道府縣輸入名稱和讀音。',
     landmarks:'顯示地標（太平山頂、廟街…）',mtr:'港鐵站',mtrD:'選一條綫，把站名拖到地圖上的車站。',line:'綫路',allLines:'全部綫',stations:'{n} 站',
     en:'英文',kana:'平假名',romaji:'羅馬拼音',start:'開始',best:'最佳',check:'對答案',hint:'拖曳到地圖，或先點名稱再點地圖。地圖上的答案可以拖到別處修改（手機請長按），點一下則取回。',
@@ -299,16 +306,18 @@ const T = {
     tier2:'滿分！達摩兩隻眼都畫好了。',tier1:'好成績！先畫一隻眼，滿分再畫另一隻。',tier0:'達摩還在等你畫眼睛，再試一次吧！',fact:'日本人許願時會先為達摩畫一隻眼，願望達成後再畫另一隻。',
     hk2:'滿分！一籠蝦餃全到齊。',hk1:'好成績！再多答對幾個就滿籠了。',hk0:'蒸籠還空空的，再試一次吧！',hkfact:'港式飲茶的蝦餃，通常一籠有三到四隻。',
     tw2:'滿分！珍珠滿滿一整杯。',tw1:'好成績！再多答對幾個，珍珠就滿杯了。',tw0:'杯子裡還沒有珍珠，再試一次吧！',twfact:'珍珠奶茶誕生於 1980 年代的台灣，粗吸管就是為了吸到珍珠。',
-    range:'範圍',nCountries:'{n} 個',setbasic:'入門（主要國家/城市）',setasia:'亞洲・大洋洲',seteurope:'歐洲',setafrica:'非洲',setamericas:'美洲',setexpert:'達人（全世界）',
+    range:'範圍',nCountries:'{n} 個',setbasic:'入門（主要國家/城市）',setasia:'亞洲・大洋洲',seteurope:'歐洲',setafrica:'非洲',setamericas:'美洲',setexpert:'達人（全世界）',setbasic_usa:'入門（只有州）',setexpert_usa:'達人（加上特區與領地）',
+    us2:'滿分！車牌完成，出發公路旅行！',us1:'好成績！再多答對幾個，車牌就完成了。',us0:'車牌還是空白的，再試一次吧！',usfact:'美國最大的州阿拉斯加，面積是最小的羅德島州的 400 倍以上。',
     wd2:'滿分！護照蓋滿了印章。',wd1:'好成績！再多答對幾個，護照就蓋滿了。',wd0:'護照還是空白的，再試一次吧！',wdfact:'全世界大約有 195 個國家，其中 193 個是聯合國會員國。',wst0:'加油',wst1:'做得好',wst2:'滿分',
     lbTitle:'排行榜',lbAll:'排行榜',lbJoin:'登上排行榜',lbName:'暱稱',lbNote:'暱稱、分數和作答時間會公開顯示。',lbRank:'你的最佳成績排第 {rank} 名（共 {total} 人）',lbNew:'新紀錄！',lbOff:'暫時無法連線到排行榜。',lbSending:'傳送中…',lbLoading:'載入中…',lbBad:'這個暱稱不能使用，請換一個。',lbLen:'暱稱請用 1 至 12 個字，不能有「#」。',lbRename:'更改暱稱',lbSave:'儲存',lbRenamed:'新暱稱會從下一局開始使用。',lbEmpty:'還沒有人上榜，快來搶第一！',lbClose:'關閉',
     copyScore:'複製成績',copyLink:'複製連結',copied:'已複製！',copiedHint:'貼到 Facebook、Instagram、LINE 等，跟朋友分享吧。',
     jpS2:'達磨兩隻眼都畫上了！你也能拿滿分嗎？',jpS1:'達磨畫上了一隻眼，還差 {left} 分就能畫上另一隻！',jpS0:'達磨還在等眼睛……你能幫它畫上嗎？',
     hkS2:'一籠蝦餃全部蒸好了！你也來試試？',hkS1:'蝦餃蒸好了一半，還差 {left} 個！',hkS0:'蒸籠還是空的……你能比我厲害嗎？',
     twS2:'珍珠加滿，吸管也插上了！你也來一杯？',twS1:'珍珠奶茶加了一半珍珠，還差 {left} 顆！',twS0:'珍珠奶茶還沒有珍珠……你能加滿嗎？',
+    usS2:'車牌到手，公路旅行出發！你也來挑戰？',usS1:'車牌做了一半，還差 {left} 個地方！',usS0:'車牌還是空白的……你能完成嗎？',
     wdS2:'護照蓋滿了印章！你也能環遊世界嗎？',wdS1:'護照蓋了 {n} 個印章，還差 {left} 個就蓋滿！',wdS0:'護照還是空白的……你能蓋更多印章嗎？',
     genS2:'全部答對！你也能拿滿分嗎？',genS1:'答對 {n} 個，還差 {left} 個！',genS0:'還有好多要學……你能比我厲害嗎？'},
-  ja:{home:'Chizu 地図パズル',news:'最新情報',homeLead:'名前を地図に戻そう。登録なしですぐ遊べます。',play:'あそぶ',nModes:'{n} つのモード',allMaps:'すべての地図',
+  ja:{home:'Chizu 地図パズル',homeLead:'名前を地図に戻そう。登録なしですぐ遊べます。',news:'最新情報',play:'あそぶ',nModes:'{n} つのモード',allMaps:'すべての地図',
     place:'名前を置く',placeD:'{n}の{noun}の名前を地図の正しい場所にドラッグ。',reading:'読みを合わせる',readingD:'名前が表示された地図に、読みをドラッグ。',type:'入力で答える（達人）',typeD:'都道府県ごとに名前と読みを入力。',
     landmarks:'ランドマークを表示（ビクトリア・ピーク、廟街…）',mtr:'MTRの駅',mtrD:'路線を選んで、駅名を地図上の駅にドラッグ。',line:'路線',allLines:'全路線',stations:'{n} 駅',
     en:'英語',kana:'ひらがな',romaji:'ローマ字',start:'スタート',best:'ベスト',check:'答え合わせ',hint:'地図にドラッグ、または名前→地図の順にタップ。置いた答えは地図上でドラッグして移動（スマホは長押し）、タップで戻せます。',
@@ -320,16 +329,18 @@ const T = {
     tier2:'満点！だるまに両目が入りました。',tier1:'いい調子！片目を入れて、満点でもう片方を。',tier0:'だるまはまだ目を待っています。もう一回！',fact:'願いをかけて片目を入れ、かなったらもう片方の目を入れます。',
     hk2:'満点！せいろにエビ餃子がそろいました。',hk1:'いい調子！あと少しでせいろがいっぱい。',hk0:'せいろはまだ空っぽ。もう一回！',hkfact:'香港の飲茶のエビ餃子は、ふつう一つのせいろに3〜4個です。',
     tw2:'満点！タピオカがカップいっぱい。',tw1:'いい調子！あと少しでタピオカがいっぱいに。',tw0:'カップにはまだタピオカがありません。もう一回！',twfact:'タピオカミルクティーは1980年代の台湾生まれ。太いストローはタピオカを吸うためです。',
-    range:'範囲',nCountries:'{n}か所',setbasic:'入門（主な国・都市）',setasia:'アジア・オセアニア',seteurope:'ヨーロッパ',setafrica:'アフリカ',setamericas:'南北アメリカ',setexpert:'達人（全世界）',
+    range:'範囲',nCountries:'{n}か所',setbasic:'入門（主な国・都市）',setasia:'アジア・オセアニア',seteurope:'ヨーロッパ',setafrica:'アフリカ',setamericas:'南北アメリカ',setexpert:'達人（全世界）',setbasic_usa:'入門（州のみ）',setexpert_usa:'達人（特別区と領土も）',
+    us2:'満点！ナンバープレート完成、ドライブに出発！',us1:'いい調子！あと少しでナンバープレートが完成。',us0:'ナンバープレートはまだ真っ白。もう一回！',usfact:'アメリカで一番大きいアラスカ州は、一番小さいロードアイランド州の400倍以上の広さです。',
     wd2:'満点！パスポートがスタンプでいっぱい。',wd1:'いい調子！あと少しでパスポートがいっぱいに。',wd0:'パスポートはまだ真っ白。もう一回！',wdfact:'世界には約195の国があり、そのうち193か国が国連に加盟しています。',wst0:'もう<br>すこし',wst1:'よく<br>できました',wst2:'満点',
     lbTitle:'ランキング',lbAll:'ランキング',lbJoin:'ランキングに登録',lbName:'ニックネーム',lbNote:'ニックネーム・点数・解答時間が公開されます。',lbRank:'あなたのベストは {total} 人中 {rank} 位',lbNew:'自己ベスト更新！',lbOff:'ランキングに接続できません。',lbSending:'送信中…',lbLoading:'読み込み中…',lbBad:'このニックネームは使えません。別の名前にしてください。',lbLen:'ニックネームは1〜12文字で、「#」は使えません。',lbRename:'ニックネームを変更',lbSave:'保存',lbRenamed:'新しいニックネームは次のゲームから使われます。',lbEmpty:'まだ誰もいません。1位をねらおう！',lbClose:'閉じる',
     copyScore:'結果をコピー',copyLink:'リンクをコピー',copied:'コピーしました！',copiedHint:'Facebook・Instagram・LINE などに貼り付けて、友だちにシェアしよう。',
     jpS2:'だるまに両目が入りました！あなたも満点をねらえる？',jpS1:'だるまに片目が入りました。あと {left} 点でもう片方も！',jpS0:'だるまはまだ目を待っています…入れてあげられる？',
     hkS2:'蒸籠のエビ餃子、全部蒸し上がり！あなたもどう？',hkS1:'エビ餃子が半分蒸し上がり。あと {left} 個！',hkS0:'蒸籠はまだ空っぽ…私に勝てる？',
     twS2:'タピオカたっぷり、ストローも挿しました！あなたも一杯どう？',twS1:'タピオカが半分入りました。あと {left} 粒！',twS0:'ミルクティーにまだタピオカがない…満タンにできる？',
+    usS2:'ナンバープレート完成、ドライブに出発！あなたも挑戦する？',usS1:'ナンバープレートは作りかけ。あと {left} か所！',usS0:'ナンバープレートはまだ真っ白…完成できる？',
     wdS2:'パスポートがスタンプでいっぱい！あなたも世界一周できる？',wdS1:'パスポートにスタンプ {n} 個。あと {left} 個でいっぱい！',wdS0:'パスポートはまだ真っ白…もっとスタンプを集められる？',
     genS2:'全問正解！あなたも満点をねらえる？',genS1:'{n} 問正解、あと {left} 問！',genS0:'まだまだ…私に勝てる？'},
-  en:{home:'Chizu map puzzles',news:'Latest update',homeLead:'Put the names back on the map. No sign-up, just play.',play:'Play',nModes:'{n} ways to play',allMaps:'All maps',
+  en:{home:'Chizu map puzzles',homeLead:'Put the names back on the map. No sign-up, just play.',news:'Latest update',play:'Play',nModes:'{n} ways to play',allMaps:'All maps',
     place:'Place the names',placeD:'Drag all {n} {noun} names onto the right places on the map.',reading:'Match the readings',readingD:'The map shows each name. Drag its reading onto it.',type:'Type the answers (Expert)',typeD:'Type the name and reading of each prefecture.',
     landmarks:'Show landmarks (The Peak, Temple Street…)',mtr:'MTR stations',mtrD:'Pick a line and drag each station name onto its stop.',line:'Line',allLines:'All lines',stations:'{n} stations',
     en:'English',kana:'Hiragana',romaji:'Romaji',start:'Start',best:'Best',check:'Check answers',hint:'Drag onto the map, or tap a name then tap the map. Drag a placed answer to move it (long-press on phones), or tap it to take it back.',
@@ -341,18 +352,20 @@ const T = {
     tier2:'Perfect! The daruma gets both eyes.',tier1:'Nice! One eye now, the other when you get full marks.',tier0:'The daruma is still waiting for its eyes. Try again!',fact:'In Japan you paint one eye on a daruma when you make a wish, and the other when it comes true.',
     hk2:'Perfect! A full basket of har gow.',hk1:'Nice! A few more and the basket is full.',hk0:'The steamer is still empty. Try again!',hkfact:'At a Hong Kong dim sum table, har gow usually come three or four to a basket.',
     tw2:'Perfect! A cup full of pearls.',tw1:'Nice! A few more and the cup is full of pearls.',tw0:'No pearls in the cup yet. Try again!',twfact:'Bubble tea was born in Taiwan in the 1980s. The wide straw is there to suck up the pearls.',
-    range:'Range',nCountries:'{n} places',setbasic:'Starter (major countries / cities)',setasia:'Asia & Oceania',seteurope:'Europe',setafrica:'Africa',setamericas:'The Americas',setexpert:'Expert (whole world)',
+    range:'Range',nCountries:'{n} places',setbasic:'Starter (major countries / cities)',setasia:'Asia & Oceania',seteurope:'Europe',setafrica:'Africa',setamericas:'The Americas',setexpert:'Expert (whole world)',setbasic_usa:'Starter (states only)',setexpert_usa:'Expert (plus D.C. and territories)',
+    us2:'Perfect! Your plate is ready for a road trip.',us1:'Nice! A few more and the license plate is done.',us0:'The license plate is still blank. Try again!',usfact:'Alaska, the largest state, is more than 400 times the size of Rhode Island, the smallest.',
     wd2:'Perfect! A passport full of stamps.',wd1:'Nice! A few more and the passport is full.',wd0:'The passport is still blank. Try again!',wdfact:'There are about 195 countries in the world; 193 of them are members of the United Nations.',wst0:'Try<br>again',wst1:'Well<br>done',wst2:'Perfect',
     lbTitle:'Leaderboard',lbAll:'Leaderboard',lbJoin:'Join the leaderboard',lbName:'Nickname',lbNote:'Your nickname, score and answer time are shown in public.',lbRank:'Your best is #{rank} of {total}',lbNew:'New best!',lbOff:'Could not reach the leaderboard.',lbSending:'Sending…',lbLoading:'Loading…',lbBad:'That nickname cannot be used. Please pick another.',lbLen:'Use 1 to 12 characters for your nickname, without "#".',lbRename:'Change nickname',lbSave:'Save',lbRenamed:'The new nickname is used from your next game.',lbEmpty:'No one here yet. Be the first!',lbClose:'Close',
     copyScore:'Copy result',copyLink:'Copy link',copied:'Copied!',copiedHint:'Paste it into Facebook, Instagram, LINE and so on to share it with friends.',
     jpS2:'Both eyes painted on the daruma! Can you get full marks too?',jpS1:'One eye on the daruma. {left} more points to paint the other!',jpS0:'The daruma is still waiting for its eyes... can you paint them?',
     hkS2:'A whole steamer of har gow, all done! Your turn?',hkS1:'Half the har gow are steamed. {left} more to go!',hkS0:'The steamer is still empty... can you beat me?',
     twS2:'Pearls to the top and the straw is in! Fancy a cup?',twS1:'Half the pearls are in. {left} more to go!',twS0:'No pearls in the bubble tea yet... can you fill it?',
+    usS2:'License plate done, road trip time! Can you do it too?',usS1:'My license plate is half done. {left} more to go!',usS0:'My license plate is still blank... can you finish yours?',
     wdS2:'A passport full of stamps! Can you go round the world too?',wdS1:'{n} stamps in the passport, {left} more to fill it!',wdS0:'The passport is still blank... can you collect more stamps?',
     genS2:'All right! Can you get full marks too?',genS1:'{n} right, {left} to go!',genS0:'Lots to learn... can you beat me?'}
 };
 // The "latest update" line on the home page. Change it for updates that players will notice, in all three languages.
-const NEWS = { date: '2026/12/11', zh: '港鐵地圖新增 45 個地標', ja: '香港MTRの地図にランドマークを45か所追加', en: '45 new landmarks on the Hong Kong MTR map' };
+const NEWS = { date: '2026/12/11', zh: '新地圖：美國 50 州與領地', ja: '新しい地図：アメリカ 50州と領土', en: 'New map: USA, 50 states & territories' };
 const ICON = { place: '地', reading: '音', type: '字', mtr: '鐵' };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -785,7 +798,8 @@ function start(mode){
   track('start ' + gameName(), true); lbStart();
 }
 const fmt = ms => { const s = Math.round(ms / 1000); return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
-function modeTitle(mode = S.mode){ return mode === 'mtr' ? `${t('mtr')} · ${opt.line === 'all' ? t('allLines') : lineName(lineOf(opt.line))}` : R && R.sets ? `${t(mode)} · ${t('set' + wset())}` : t(mode); }
+const setName = k => t((k = 'set' + k) + '_' + R.id in T[lang] ? k + '_' + R.id : k); // e.g. setbasic_usa, else setbasic
+function modeTitle(mode = S.mode){ return mode === 'mtr' ? `${t('mtr')} · ${opt.line === 'all' ? t('allLines') : lineName(lineOf(opt.line))}` : R && R.sets ? `${t(mode)} · ${setName(wset())}` : t(mode); }
 const par = s => esc(lang === 'en' ? ` (${s})` : `（${s}）`);
 const lineName = l => lang === 'en' ? l.en : l.name;
 function hud(){
@@ -878,6 +892,20 @@ function passport(level){
     <path d="M28 44h40M28 50h32M92 42h40M92 48h30" stroke="#e3dac6" stroke-width="2"/>
     ${st}</svg>`;
 }
+function plate(level){
+  // license plate: a better score stamps more of its letters
+  const n = level * 3, ch = [...'CHIZU★'].map((c, i) => i < n
+    ? `<text x="${29 + i * 20.4}" y="107" font-size="28" fill="${c === '★' ? '#d93d26' : '#1f3f63'}">${c}</text>`
+    : `<rect x="${20 + i * 20.4}" y="83" width="18" height="27" rx="4" fill="#fff8" stroke="#b9c6d2" stroke-width="1.5" stroke-dasharray="4 3"/>`).join('');
+  return `<svg viewBox="0 0 160 170" aria-hidden="true">
+    <ellipse cx="80" cy="122" rx="62" ry="5" fill="#0003"/>
+    <g transform="translate(-6 -34) rotate(-5 80 92)"><rect x="6" y="44" width="148" height="92" rx="11" fill="#fdf6e3" stroke="${level === 2 ? '#e0a21b' : '#1f3f63'}" stroke-width="4"/>
+    <path d="M9 72L9 55Q9 47 17 47L143 47Q151 47 151 55L151 72Z" fill="#cfe2ee"/>
+    <circle cx="80" cy="72" r="13" fill="#ffc93c"/><path d="M9 73L34 56L52 68L70 60L96 74L116 58L151 73L151 77L9 77Z" fill="#5f8fb5"/>
+    <path d="M9 118L151 118L151 125Q151 133 143 133L17 133Q9 133 9 125Z" fill="#1f3f63"/>
+    <g font-weight="800" text-anchor="middle">${ch}<text x="80" y="130" font-size="10" fill="#fff" letter-spacing="2">USA</text></g>
+    <g fill="#fff" stroke="#7d8a96" stroke-width="1.5"><circle cx="20" cy="54" r="3"/><circle cx="140" cy="54" r="3"/><circle cx="20" cy="126" r="3"/><circle cx="140" cy="126" r="3"/></g></g></svg>`;
+}
 function steamer(level){
   const spots = [[56, 92], [104, 92], [80, 86], [80, 100]].slice(0, level === 2 ? 4 : level === 1 ? 2 : 0);
   const dump = ([x, y]) => `<g transform="translate(${x} ${y})"><path d="M-17 6Q-18-14 0-15Q18-14 17 6Q0 11-17 6Z" fill="#fbf7ef" stroke="#d9ccb4" stroke-width="1.5"/>
@@ -916,10 +944,10 @@ function formFields(rate){
 }
 function showRes(fresh){
   const r = S.res, wrong = S.targets.filter(id => !r.items[id].ok), pct = r.pts / r.max;
-  const lvl = pct === 1 ? 2 : pct >= .7 ? 1 : 0, hk = R.id === 'hongkong', tw = R.id === 'taiwan', wd = R.id === 'world', pre = hk ? 'hk' : tw ? 'tw' : wd ? 'wd' : '';
-  // the world stamp follows the page language (wst0-2 hold only fixed <br> markup)
-  const stamp = wd ? t('wst' + lvl) : pre ? ['加油', '做得好', '滿分'][lvl] : pct === 1 ? 'たいへん<br>よく<br>できました' : pct >= .7 ? 'よく<br>できました' : pct >= .4 ? 'もう<br>すこし' : 'がんばり<br>ましょう';
-  $('#res').innerHTML = `<div class="resTop"><div class="dar">${hk ? steamer(lvl) : tw ? tea(lvl) : wd ? passport(lvl) : daruma(lvl)}<div class="stamp"${hk || tw || (wd && lang === 'zh') ? ' style="font-size:20px"' : ''}>${stamp}</div></div>
+  const lvl = pct === 1 ? 2 : pct >= .7 ? 1 : 0, hk = R.id === 'hongkong', tw = R.id === 'taiwan', wd = R.id === 'world', us = R.id === 'usa', pre = hk ? 'hk' : tw ? 'tw' : wd ? 'wd' : us ? 'us' : '';
+  // the world and USA stamps follow the page language (wst0-2 hold only fixed <br> markup)
+  const stamp = wd || us ? t('wst' + lvl) : pre ? ['加油', '做得好', '滿分'][lvl] : pct === 1 ? 'たいへん<br>よく<br>できました' : pct >= .7 ? 'よく<br>できました' : pct >= .4 ? 'もう<br>すこし' : 'がんばり<br>ましょう';
+  $('#res').innerHTML = `<div class="resTop"><div class="dar">${hk ? steamer(lvl) : tw ? tea(lvl) : wd ? passport(lvl) : us ? plate(lvl) : daruma(lvl)}<div class="stamp"${hk || tw || ((wd || us) && lang === 'zh') ? ' style="font-size:20px"' : ''}>${stamp}</div></div>
     <div><div class="big">${r.pts}<small> / ${r.max}</small></div>
     <p class="msg">${esc(t((pre || 'tier') + lvl))}</p>
     <p class="sub" style="margin:2px 0 6px">${esc(t('time'))} ${fmt(r.time)}${S.mode === 'type' ? ` · ${esc(t('namePts'))} ${r.nOk}/${N()} · ${esc(t('readPts'))} ${r.rOk}/${N()}` : ''}${r.newBest ? ` · <b>${esc(t('newBest'))}</b>` : ''}</p>
@@ -954,7 +982,7 @@ $('#resVeil').addEventListener('click', e => { if (e.target.id === 'resVeil') $(
 // A map's text links to SITE/<id>/, a small page with that map's link preview that opens the game.
 const COPY_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>';
 // the joke line in the result text follows the results picture of each map (gen* for maps without one)
-const SHARE_PRE = { japan: 'jp', hongkong: 'hk', taiwan: 'tw', world: 'wd' };
+const SHARE_PRE = { japan: 'jp', hongkong: 'hk', taiwan: 'tw', world: 'wd', usa: 'us' };
 function shareText(){
   if (!(R && S.checked)) return `${t('home')}\n${t('homeLead')}\n${SITE}`;
   const { pts, max, time } = S.res, pct = pts / max, lvl = pct === 1 ? 2 : pct >= .7 ? 1 : 0;
@@ -1088,7 +1116,7 @@ function menu(){
   const nameSeg = seg('nameStyle', [['native', M.native[lang]], ['en', t('en')]]);
   const lines = R ? R.lines : null;
   const sets = R && R.sets;
-  const opts = { place: sets ? `<select class="pick" data-o="wset" aria-label="${esc(t('range'))}">${Object.keys(sets).map(k => `<option value="${k}" ${wset() === k ? 'selected' : ''}>${esc(t('set' + k))}${par(t('nCountries', { n: sets[k].ids.length }))}</option>`).join('')}</select>` : nameSeg,
+  const opts = { place: sets ? `<select class="pick" data-o="wset" aria-label="${esc(t('range'))}">${Object.keys(sets).map(k => `<option value="${k}" ${wset() === k ? 'selected' : ''}>${esc(setName(k))}${par(t('nCountries', { n: sets[k].ids.length }))}</option>`).join('')}</select>` : nameSeg,
     reading: seg('readStyle', [['kana', t('kana')], ['romaji', t('romaji')]]) + `<span class="tick">${esc(t('traps'))}</span>`,
     type: `<label class="tick"><input type="checkbox" data-o="lenient" ${opt.lenient ? 'checked' : ''}>${esc(t('lenient'))}</label>`,
     mtr: lines ? `<select class="pick" data-o="line" aria-label="${esc(t('line'))}">${lines.map(l => `<option value="${l.id}" ${opt.line === l.id ? 'selected' : ''}>${esc(lineName(l))}${par(t('stations', { n: new Set(l.segs.flat()).size }))}</option>`).join('')}<option value="all" ${opt.line === 'all' ? 'selected' : ''}>${esc(t('allLines'))}${par(t('stations', { n: R.points.length }))}</option></select>` + nameSeg + `<label class="tick"><input type="checkbox" data-o="landmarks" ${opt.landmarks ? 'checked' : ''}>${esc(t('landmarks'))}</label>` : '' };
