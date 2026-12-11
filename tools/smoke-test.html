@@ -243,7 +243,7 @@ async function run(){
     for (const lang of ['zh', 'ja', 'en']){
       const s = q('#lang'); s.value = lang; s.dispatchEvent(new win.Event('change', { bubbles: true })); await sleep(50);
       const text = q('#start').innerText;
-      check(text.length > 20 && !/undefined|NaN/.test(text), `language ${lang}: home page text`);
+      check(text.length > 20 && !/undefined|NaN/.test(text) && q('#start .news'), `language ${lang}: home page text and latest update line`);
     }
     q('#lang').value = 'ja'; q('#lang').dispatchEvent(new win.Event('change', { bubbles: true }));
     await play('japan', 'place');

@@ -220,6 +220,7 @@ select.pick{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(
 .shareBox{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px}.shareBox:not(:empty){margin-top:10px}
 .shareBox .btn{min-height:38px;padding:6px 12px;font-size:13px}
 .shareRow{display:grid;justify-items:center;margin-top:16px}.shareRow .shareBox{justify-content:center}
+.news{margin:14px 0 0;text-align:center;font-size:13px;color:var(--muted)}
 .shareHint{margin:0;width:100%;color:var(--muted)}.shareRow .shareHint{text-align:center}
 .lb{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}.lb h3{margin:0 0 6px;font-size:16px}.lb p{margin:4px 0}
 .lbNote{font-size:13px;color:var(--muted);margin:4px 0}.lbErr{font-size:13px;color:var(--accent);margin:4px 0}
@@ -286,7 +287,7 @@ const MAPS = [
     credit: { zh: '區界：Paul Chu「HKMap」（MIT）；車站位置：地政總署 iGeoCom（DATA.GOV.HK）', ja: '区界：Paul Chu「HKMap」（MIT）、駅の位置：地政総署 iGeoCom（DATA.GOV.HK）', en: 'Districts: HKMap by Paul Chu (MIT); stations: Lands Department iGeoCom via DATA.GOV.HK' } },
 ];
 const T = {
-  zh:{home:'Chizu 地圖拼圖',homeLead:'把名稱放回地圖上。不用註冊，打開就能玩。',play:'開始玩',nModes:'{n} 種玩法',allMaps:'所有地圖',
+  zh:{home:'Chizu 地圖拼圖',news:'最近更新',homeLead:'把名稱放回地圖上。不用註冊，打開就能玩。',play:'開始玩',nModes:'{n} 種玩法',allMaps:'所有地圖',
     place:'放名稱',placeD:'把 {n} 個{noun}的名稱拖到地圖上正確的位置。',reading:'配讀音',readingD:'地圖會顯示名稱，把讀音拖到每個都道府縣上。',type:'打字作答（達人）',typeD:'逐個都道府縣輸入名稱和讀音。',
     landmarks:'顯示地標（太平山頂、廟街…）',mtr:'港鐵站',mtrD:'選一條綫，把站名拖到地圖上的車站。',line:'綫路',allLines:'全部綫',stations:'{n} 站',
     en:'英文',kana:'平假名',romaji:'羅馬拼音',start:'開始',best:'最佳',check:'對答案',hint:'拖曳到地圖，或先點名稱再點地圖。地圖上的答案可以拖到別處修改（手機請長按），點一下則取回。',
@@ -307,7 +308,7 @@ const T = {
     twS2:'珍珠加滿，吸管也插上了！你也來一杯？',twS1:'珍珠奶茶加了一半珍珠，還差 {left} 顆！',twS0:'珍珠奶茶還沒有珍珠……你能加滿嗎？',
     wdS2:'護照蓋滿了印章！你也能環遊世界嗎？',wdS1:'護照蓋了 {n} 個印章，還差 {left} 個就蓋滿！',wdS0:'護照還是空白的……你能蓋更多印章嗎？',
     genS2:'全部答對！你也能拿滿分嗎？',genS1:'答對 {n} 個，還差 {left} 個！',genS0:'還有好多要學……你能比我厲害嗎？'},
-  ja:{home:'Chizu 地図パズル',homeLead:'名前を地図に戻そう。登録なしですぐ遊べます。',play:'あそぶ',nModes:'{n} つのモード',allMaps:'すべての地図',
+  ja:{home:'Chizu 地図パズル',news:'最新情報',homeLead:'名前を地図に戻そう。登録なしですぐ遊べます。',play:'あそぶ',nModes:'{n} つのモード',allMaps:'すべての地図',
     place:'名前を置く',placeD:'{n}の{noun}の名前を地図の正しい場所にドラッグ。',reading:'読みを合わせる',readingD:'名前が表示された地図に、読みをドラッグ。',type:'入力で答える（達人）',typeD:'都道府県ごとに名前と読みを入力。',
     landmarks:'ランドマークを表示（ビクトリア・ピーク、廟街…）',mtr:'MTRの駅',mtrD:'路線を選んで、駅名を地図上の駅にドラッグ。',line:'路線',allLines:'全路線',stations:'{n} 駅',
     en:'英語',kana:'ひらがな',romaji:'ローマ字',start:'スタート',best:'ベスト',check:'答え合わせ',hint:'地図にドラッグ、または名前→地図の順にタップ。置いた答えは地図上でドラッグして移動（スマホは長押し）、タップで戻せます。',
@@ -328,7 +329,7 @@ const T = {
     twS2:'タピオカたっぷり、ストローも挿しました！あなたも一杯どう？',twS1:'タピオカが半分入りました。あと {left} 粒！',twS0:'ミルクティーにまだタピオカがない…満タンにできる？',
     wdS2:'パスポートがスタンプでいっぱい！あなたも世界一周できる？',wdS1:'パスポートにスタンプ {n} 個。あと {left} 個でいっぱい！',wdS0:'パスポートはまだ真っ白…もっとスタンプを集められる？',
     genS2:'全問正解！あなたも満点をねらえる？',genS1:'{n} 問正解、あと {left} 問！',genS0:'まだまだ…私に勝てる？'},
-  en:{home:'Chizu map puzzles',homeLead:'Put the names back on the map. No sign-up, just play.',play:'Play',nModes:'{n} ways to play',allMaps:'All maps',
+  en:{home:'Chizu map puzzles',news:'Latest update',homeLead:'Put the names back on the map. No sign-up, just play.',play:'Play',nModes:'{n} ways to play',allMaps:'All maps',
     place:'Place the names',placeD:'Drag all {n} {noun} names onto the right places on the map.',reading:'Match the readings',readingD:'The map shows each name. Drag its reading onto it.',type:'Type the answers (Expert)',typeD:'Type the name and reading of each prefecture.',
     landmarks:'Show landmarks (The Peak, Temple Street…)',mtr:'MTR stations',mtrD:'Pick a line and drag each station name onto its stop.',line:'Line',allLines:'All lines',stations:'{n} stations',
     en:'English',kana:'Hiragana',romaji:'Romaji',start:'Start',best:'Best',check:'Check answers',hint:'Drag onto the map, or tap a name then tap the map. Drag a placed answer to move it (long-press on phones), or tap it to take it back.',
@@ -350,6 +351,8 @@ const T = {
     wdS2:'A passport full of stamps! Can you go round the world too?',wdS1:'{n} stamps in the passport, {left} more to fill it!',wdS0:'The passport is still blank... can you collect more stamps?',
     genS2:'All right! Can you get full marks too?',genS1:'{n} right, {left} to go!',genS0:'Lots to learn... can you beat me?'}
 };
+// The "latest update" line on the home page. Change it for updates that players will notice, in all three languages.
+const NEWS = { date: '2026/12/11', zh: '港鐵地圖新增 45 個地標', ja: '香港MTRの地図にランドマークを45か所追加', en: '45 new landmarks on the Hong Kong MTR map' };
 const ICON = { place: '地', reading: '音', type: '字', mtr: '鐵' };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1070,6 +1073,7 @@ function home(){
     <div class="maps">${MAPS.map(m => `<a class="mapcard" href="#${m.id}"><div class="th">${thumbSvg(m.id)}</div>
       <div class="tx"><h3>${esc(m.title[lang])}</h3><p>${esc(m.modes.map(x => t(x)).join(' · '))}</p><span class="go2">${esc(t('play'))} →</span></div></a>`).join('')}</div>
     <div class="shareRow"><button class="btn shr" type="button" data-share="1">${COPY_ICON}<span>${esc(t('copyLink'))}</span></button><div class="shareBox"></div></div>
+    <p class="news">${esc(t('news'))} ${NEWS.date} · ${esc(NEWS[lang])}</p>
     <p class="copy">© 2026 Chizu</p>`;
   $('#startVeil').hidden = false;
 }
