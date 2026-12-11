@@ -203,7 +203,13 @@ select.pick{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(
 .mapcard .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% var(--y);transition:transform .3s}
 .mapcard:hover .th img{transform:scale(1.04)}
 .mapcard .tx{padding:12px 16px 16px}
-@media (min-width:640px){.mapcard:last-child:nth-child(odd){grid-column:1/-1}.mapcard:last-child:nth-child(odd) .th{aspect-ratio:8/3}}
+/* the last card: more maps are coming, with a link to the feedback form */
+.more{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:28px 16px;text-align:center;border:2px dashed var(--line);border-radius:16px;color:var(--muted);text-decoration:none;transition:border-color .15s}
+.more:hover{border-color:var(--accent)}
+.more i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;border:2px dashed currentColor;font:400 32px/1 sans-serif}
+.more b{font-size:19px;color:var(--ink)}
+.more span{color:var(--accent);font-weight:700;font-size:14px}
+@media (min-width:640px){.more:nth-child(odd){grid-column:1/-1}}
 .mapcard h3{margin:0;font-size:19px}
 .mapcard p{margin:4px 0 0;font-size:13px;color:var(--muted)}
 .mapcard .go2{display:inline-block;margin-top:10px;color:var(--accent);font-weight:700;font-size:14px}
@@ -310,7 +316,7 @@ const MAPS = [
     credit: { zh: '地圖資料：美國人口普查局（公有領域）', ja: '地図データ：アメリカ合衆国国勢調査局（パブリックドメイン）', en: 'Map data: U.S. Census Bureau (public domain)' } },
 ];
 const T = {
-  zh:{home:'Chizu 地圖拼圖',homeLead:'把名稱放回地圖上。不用註冊，打開就能玩。',news:'最近更新',play:'開始玩',nModes:'{n} 種玩法',allMaps:'所有地圖',
+  zh:{home:'Chizu 地圖拼圖',homeLead:'把名稱放回地圖上。不用註冊，打開就能玩。',more:'更多地圖製作中',moreAsk:'想玩哪裡？告訴我們',news:'最近更新',play:'開始玩',nModes:'{n} 種玩法',allMaps:'所有地圖',
     easy:'放名稱（入門）',easyD:'已經幫你放好 {given} 個，把剩下的 {n} 個名稱拖到正確的位置。',
     place:'放名稱',placeD:'把 {n} 個{noun}的名稱拖到地圖上正確的位置。',reading:'配讀音',readingD:'地圖會顯示名稱，把讀音拖到每個都道府縣上。',type:'打字作答（達人）',typeD:'逐個都道府縣輸入名稱和讀音。',
     landmarks:'顯示地標（太平山頂、廟街…）',mtr:'港鐵站',mtrD:'選一條綫，把站名拖到地圖上的車站。',line:'綫路',allLines:'全部綫',stations:'{n} 站',
@@ -334,7 +340,7 @@ const T = {
     usS2:'車牌到手，公路旅行出發！你也來挑戰？',usS1:'車牌做了一半，還差 {left} 個地方！',usS0:'車牌還是空白的……你能完成嗎？',
     wdS2:'護照蓋滿了印章！你也能環遊世界嗎？',wdS1:'護照蓋了 {n} 個印章，還差 {left} 個就蓋滿！',wdS0:'護照還是空白的……你能蓋更多印章嗎？',
     genS2:'全部答對！你也能拿滿分嗎？',genS1:'答對 {n} 個，還差 {left} 個！',genS0:'還有好多要學……你能比我厲害嗎？'},
-  ja:{home:'Chizu 地図パズル',homeLead:'名前を地図に戻そう。登録なしですぐ遊べます。',news:'最新情報',play:'あそぶ',nModes:'{n} つのモード',allMaps:'すべての地図',
+  ja:{home:'Chizu 地図パズル',homeLead:'名前を地図に戻そう。登録なしですぐ遊べます。',more:'新しい地図を準備中',moreAsk:'遊びたい地域を教えてください',news:'最新情報',play:'あそぶ',nModes:'{n} つのモード',allMaps:'すべての地図',
     easy:'名前を置く（入門）',easyD:'{given}か所はもう置いてあります。残り{n}の名前を正しい場所にドラッグ。',
     place:'名前を置く',placeD:'{n}の{noun}の名前を地図の正しい場所にドラッグ。',reading:'読みを合わせる',readingD:'名前が表示された地図に、読みをドラッグ。',type:'入力で答える（達人）',typeD:'都道府県ごとに名前と読みを入力。',
     landmarks:'ランドマークを表示（ビクトリア・ピーク、廟街…）',mtr:'MTRの駅',mtrD:'路線を選んで、駅名を地図上の駅にドラッグ。',line:'路線',allLines:'全路線',stations:'{n} 駅',
@@ -358,7 +364,7 @@ const T = {
     usS2:'ナンバープレート完成、ドライブに出発！あなたも挑戦する？',usS1:'ナンバープレートは作りかけ。あと {left} か所！',usS0:'ナンバープレートはまだ真っ白…完成できる？',
     wdS2:'パスポートがスタンプでいっぱい！あなたも世界一周できる？',wdS1:'パスポートにスタンプ {n} 個。あと {left} 個でいっぱい！',wdS0:'パスポートはまだ真っ白…もっとスタンプを集められる？',
     genS2:'全問正解！あなたも満点をねらえる？',genS1:'{n} 問正解、あと {left} 問！',genS0:'まだまだ…私に勝てる？'},
-  en:{home:'Chizu map puzzles',homeLead:'Put the names back on the map. No sign-up, just play.',news:'Latest update',play:'Play',nModes:'{n} ways to play',allMaps:'All maps',
+  en:{home:'Chizu map puzzles',homeLead:'Put the names back on the map. No sign-up, just play.',more:'More maps on the way',moreAsk:'Tell us where you’d like to play',news:'Latest update',play:'Play',nModes:'{n} ways to play',allMaps:'All maps',
     easy:'Place the names (starter)',easyD:'{given} names are already placed. Drag the other {n} onto the right places.',
     place:'Place the names',placeD:'Drag all {n} {noun} names onto the right places on the map.',reading:'Match the readings',readingD:'The map shows each name. Drag its reading onto it.',type:'Type the answers (Expert)',typeD:'Type the name and reading of each prefecture.',
     landmarks:'Show landmarks (The Peak, Temple Street…)',mtr:'MTR stations',mtrD:'Pick a line and drag each station name onto its stop.',line:'Line',allLines:'All lines',stations:'{n} stations',
@@ -992,8 +998,8 @@ const LIVE = location.origin + '/' === SITE;
 const API = LIVE ? 'https://chizu-api.gamechizu.workers.dev' : 'http://localhost:8787';
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfWzzJp6QamRsfRZBF6PD2GVghL5R22GA33T9HnXCTC4qKwjw/';
 const RATES = ['easy', 'ok', 'hard'];
-function formFields(rate){
-  const p = new URLSearchParams({ 'entry.1871834123': gameName(), 'entry.1730314147': `${S.res.pts}/${S.res.max}`, 'entry.2138500801': lang });
+function formFields(rate, game = gameName(), score = `${S.res.pts}/${S.res.max}`){
+  const p = new URLSearchParams({ 'entry.1871834123': game, 'entry.1730314147': score, 'entry.2138500801': lang });
   if (rate) p.set('entry.564606470', rate);
   return p;
 }
@@ -1175,7 +1181,8 @@ function home(){
   const best = store.get('best', {});
   $('#start').innerHTML = `<div class="hero"><h1><b>Chizu</b> ${esc(t('home').replace(/^Chizu\s*/, ''))}</h1></div><p class="lead">${esc(t('homeLead'))}</p>
     <div class="maps">${MAPS.map(m => `<a class="mapcard" href="#${m.id}"><div class="th"><img src="img/${m.id}.webp" alt="" width="800" height="600" style="--y:${m.artY}%"></div>
-      <div class="tx"><h3>${esc(m.title[lang])}</h3><p>${esc(m.modes.map(x => t(x)).join(' · '))}</p><span class="go2">${esc(t('play'))} →</span></div></a>`).join('')}</div>
+      <div class="tx"><h3>${esc(m.title[lang])}</h3><p>${esc(m.modes.map(x => t(x)).join(' · '))}</p><span class="go2">${esc(t('play'))} →</span></div></a>`).join('')}
+      <a class="more" href="${esc(FORM + 'viewform?usp=pp_url&' + formFields('', 'home', '-'))}" target="_blank" rel="noopener"><i aria-hidden="true">+</i><b>${esc(t('more'))}</b><span>${esc(t('moreAsk'))} ↗</span></a></div>
     <div class="shareRow"><button class="btn shr" type="button" data-share="1">${COPY_ICON}<span>${esc(t('copyLink'))}</span></button><div class="shareBox"></div></div>
     <p class="news">${esc(t('news'))} ${NEWS.date} · ${esc(NEWS[lang])}</p>
     <p class="copy">© 2026 Chizu</p>`;

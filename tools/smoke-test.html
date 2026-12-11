@@ -280,6 +280,7 @@ async function run(){
     const pics = [...doc.querySelectorAll('#start .mapcard img')];
     await waitFor(() => pics.every(i => i.complete), 'home pictures');
     check(pics.length === 5 && pics.every(i => i.naturalWidth > 0), 'every map card has its picture');
+    check(q('#start .maps > :last-child').matches('a.more[target=_blank][href*="/viewform?"]'), 'the last card links to the feedback form');
     for (const lang of ['zh', 'ja', 'en']){
       const s = q('#lang'); s.value = lang; s.dispatchEvent(new win.Event('change', { bubbles: true })); await sleep(50);
       const text = q('#start').innerText;
