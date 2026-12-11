@@ -20,5 +20,7 @@
  "hongkong/mtr/AEL": 5,
  "hongkong/mtr/DRL": 2,
  "hongkong/mtr/SIL": 5,
- "hongkong/mtr/all": 98
+ "hongkong/mtr/all": 98,
+ "usa/place/basic": 50,
+ "usa/place/expert": 56
 }
