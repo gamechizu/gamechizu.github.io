@@ -66,7 +66,7 @@ function fakeApi(url, o){
     else if (/bad/i.test(body.name)) r = { error: 'name_bad' };
     else { const best = { name: body.name, tag: 'AB12', pts: body.pts, max: body.pts, ms: 61200 }; api.scores[run.board] = best; api.finished.push(run.board);
       r = { board: run.board, ms: 61200, improved: true, best, rank: 1, total: 1 }; }
-  } else if (u.pathname === '/board'){ const b = api.scores[u.searchParams.get('b')]; r = { board: u.searchParams.get('b'), rows: b ? [b] : [] }; }
+  } else if (u.pathname === '/board'){ const b = api.scores[u.searchParams.get('b')]; r = { board: u.searchParams.get('b'), rows: b ? [b, ...[2, 3, 4].map(n => ({ ...b, name: 'Player ' + n, tag: 'CC0' + n, ms: b.ms + n * 1000 }))] : [] }; }
   return win.Promise.resolve(new win.Response(JSON.stringify(r), { headers: { 'Content-Type': 'application/json' } }));
 }
 const q = s => doc.querySelector(s);
@@ -143,6 +143,8 @@ async function leaderboard(){
   send('Tester');
   const me = await waitFor(() => q('#res .lbList li.me'), 'own row');
   check(/Tester/.test(me.textContent) && /#AB12/.test(me.textContent) && /1:01\.2/.test(me.textContent), 'leaderboard: own row shows name, tag and time');
+  const crowns = [...doc.querySelectorAll('#res .lbList li')].map(li => { const c = li.querySelector('.nm > .crown'); return c ? c.classList[1] : '-'; }).join(' ');
+  check(crowns === 'c1 c2 c3 -', `leaderboard: crowns for the top three only (got ${crowns})`);
   q('#res [data-a="retry"]').click();
   await waitFor(() => q('#tray .chip'), 'retry');
   const n = api.finished.length;

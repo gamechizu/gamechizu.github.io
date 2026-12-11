@@ -227,6 +227,9 @@ select.pick{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(
 .lbList{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px;font-size:14px}
 .lbList li{display:grid;grid-template-columns:2em minmax(0,1fr) auto 4.4em;gap:8px;padding:4px 8px;border-radius:8px}.lbList li.me{background:#ffd36b66;font-weight:700}
 .lbList .rk{color:var(--muted);text-align:right}.lbList .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbList small{color:var(--muted);font-weight:400}.lbList .tm{text-align:right;font-variant-numeric:tabular-nums}
+/* tilted gold, silver and bronze crowns for the top three */
+.crown{width:19px;height:16px;margin:0 6px 0 2px;vertical-align:-2px;transform:rotate(-15deg);fill:#ffc93c;stroke:#8a5a00;stroke-width:1.4;stroke-linejoin:round}
+.crown.c2{fill:#d5dde5;stroke:#5f6b77}.crown.c3{fill:#d98b4a;stroke:#7a4116}
 .lbBox{max-height:min(420px,55dvh);overflow-y:auto}
 .linkbtn{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
 .shareText{width:100%;box-sizing:border-box;font-family:inherit;font-size:13px;line-height:1.5;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}
@@ -1015,10 +1018,12 @@ function lbHtml(){
   if (L.rows) h += lbTable(L.rows);
   return h + `<p class="lbNote">${L.renamed ? esc(t('lbRenamed')) + ' ' : ''}<button type="button" class="linkbtn" data-lb-rename="1">${esc(t('lbRename'))}</button></p>`;
 }
+// the number after "c" is the rank (1 gold, 2 silver, 3 bronze); the rank itself is already in the row as text
+const crown = n => `<svg class="crown c${n}" viewBox="0 0 20 17" aria-hidden="true"><path d="M3 15.5L1.2 5.2L6.2 8.8L10 1.5L13.8 8.8L18.8 5.2L17 15.5Z"/></svg>`;
 function lbTable(rows){
   if (!rows.length) return `<p class="lbNote">${esc(t('lbEmpty'))}</p>`;
   const tag = store.get('tag', '');
-  return `<ol class="lbList">${rows.map((r, i) => `<li${r.tag === tag ? ' class="me"' : ''}><span class="rk">${i + 1}</span><span class="nm">${esc(r.name)} <small>#${esc(r.tag)}</small></span><span>${r.pts}/${r.max}</span><span class="tm">${lbTime(r.ms)}</span></li>`).join('')}</ol>`;
+  return `<ol class="lbList">${rows.map((r, i) => `<li${r.tag === tag ? ' class="me"' : ''}><span class="rk">${i + 1}</span><span class="nm">${i < 3 ? crown(i + 1) : ''}${esc(r.name)} <small>#${esc(r.tag)}</small></span><span>${r.pts}/${r.max}</span><span class="tm">${lbTime(r.ms)}</span></li>`).join('')}</ol>`;
 }
 function lbShow(){ const el = $('#res .lb'); if (el) el.innerHTML = lbHtml(); }
 $('#res').addEventListener('submit', e => {
