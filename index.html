@@ -59,6 +59,7 @@ select.hbtn option{color:#13263a}
 .langbox select option{color:#13263a}
 </style>
 <header>
+  <button class="hbtn" id="quit" type="button" hidden>← <span></span></button>
   <button class="logo" id="home" type="button"><i>地</i><span>Chizu</span></button>
   <div class="hud">
     <span class="pill" id="lvl" hidden></span>
@@ -156,10 +157,15 @@ aside{background:var(--panel);border-inline-start:1px solid var(--line);display:
   .type .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   #lvl{display:none}
   .logo span,.langbox>span{display:none}
+  #quit:not([hidden])+.logo{display:none}
+  /* keep the header on one line: tighter buttons, and only the arrow where the word does not fit */
+  #quit,.hud .hbtn{padding-inline:10px}.hud{gap:4px}
   .zoom{right:8px;bottom:8px}.zoom button{width:40px;height:40px}
   .status{left:8px;top:8px}
   header{padding:6px 10px;gap:6px}.logo{font-size:17px}.logo i{width:26px;height:26px;font-size:13px}.pill{padding:3px 9px;font-size:13px}
 }
+@media (max-width:384px){#quit span{display:none}}
+@media (max-width:449px){:lang(ja) #quit span{display:none}}
 </style>
   <aside>
     <div class="sidehead"><h2 id="sideTitle"></h2><p id="sideHint"></p></div>
@@ -285,7 +291,7 @@ const T = {
     which:'這是哪裡？',placed:'這裡放的是：{x}',empty:'未放',score:'分數',time:'時間',retry:'再玩一次',seeMap:'看地圖',menu:'其他玩法',traps:'加入 1–2 個陷阱讀音',trapNote:'（常見錯讀）',trapOk:'成功避開陷阱',trapBad:'中了陷阱',
     you:'你答',right:'正確',namePts:'名稱',readPts:'讀音',lenient:'接受中文字形（縣、廣、兒…）',blank:'（空白）',newBest:'新紀錄！',
     rateQ:'這次難度如何？',rate0:'太簡單',rate1:'剛剛好',rate2:'太難',rateThx:'謝謝！',fbQ:'想要其他地圖或有意見？',fbLink:'填寫意見表',
-    leftQ1:'還有 {n} 個未放，確定要對答案嗎？',leftQ3:'還有 {n} 個未填，確定要對答案嗎？',leftSub:'未完成的會當作答錯。',keep:'繼續作答',
+    leftQ1:'還有 {n} 個未放，確定要對答案嗎？',leftQ3:'還有 {n} 個未填，確定要對答案嗎？',leftSub:'未完成的會當作答錯。',keep:'繼續作答',quit:'退出',quitQ:'要退出這一局嗎？',quitSub:'目前的進度不會保留。',quitStay:'繼續玩',
     tier2:'滿分！達摩兩隻眼都畫好了。',tier1:'好成績！先畫一隻眼，滿分再畫另一隻。',tier0:'達摩還在等你畫眼睛，再試一次吧！',fact:'日本人許願時會先為達摩畫一隻眼，願望達成後再畫另一隻。',
     hk2:'滿分！一籠蝦餃全到齊。',hk1:'好成績！再多答對幾個就滿籠了。',hk0:'蒸籠還空空的，再試一次吧！',hkfact:'港式飲茶的蝦餃，通常一籠有三到四隻。',
     tw2:'滿分！珍珠滿滿一整杯。',tw1:'好成績！再多答對幾個，珍珠就滿杯了。',tw0:'杯子裡還沒有珍珠，再試一次吧！',twfact:'珍珠奶茶誕生於 1980 年代的台灣，粗吸管就是為了吸到珍珠。',
@@ -306,7 +312,7 @@ const T = {
     which:'ここはどこ？',placed:'ここ：{x}',empty:'未配置',score:'スコア',time:'時間',retry:'もう一回',seeMap:'地図を見る',menu:'ほかのモード',traps:'ひっかけの読みを1〜2個まぜる',trapNote:'（よくある読み間違い）',trapOk:'ひっかけを回避',trapBad:'ひっかけに注意',
     you:'あなた',right:'正解',namePts:'名前',readPts:'読み',lenient:'中国語の字体も可（縣・廣・兒…）',blank:'（空欄）',newBest:'新記録！',
     rateQ:'今回の難しさは？',rate0:'かんたん',rate1:'ちょうどいい',rate2:'むずかしい',rateThx:'ありがとうございます！',fbQ:'ほかの地図のリクエストやご意見は？',fbLink:'意見フォームへ',
-    leftQ1:'まだ {n} 個置いていません。答え合わせしますか？',leftQ3:'まだ {n} 個が空欄です。答え合わせしますか？',leftSub:'残りは不正解になります。',keep:'続ける',
+    leftQ1:'まだ {n} 個置いていません。答え合わせしますか？',leftQ3:'まだ {n} 個が空欄です。答え合わせしますか？',leftSub:'残りは不正解になります。',keep:'続ける',quit:'やめる',quitQ:'このゲームをやめますか？',quitSub:'ここまでの答えは保存されません。',quitStay:'続ける',
     tier2:'満点！だるまに両目が入りました。',tier1:'いい調子！片目を入れて、満点でもう片方を。',tier0:'だるまはまだ目を待っています。もう一回！',fact:'願いをかけて片目を入れ、かなったらもう片方の目を入れます。',
     hk2:'満点！せいろにエビ餃子がそろいました。',hk1:'いい調子！あと少しでせいろがいっぱい。',hk0:'せいろはまだ空っぽ。もう一回！',hkfact:'香港の飲茶のエビ餃子は、ふつう一つのせいろに3〜4個です。',
     tw2:'満点！タピオカがカップいっぱい。',tw1:'いい調子！あと少しでタピオカがいっぱいに。',tw0:'カップにはまだタピオカがありません。もう一回！',twfact:'タピオカミルクティーは1980年代の台湾生まれ。太いストローはタピオカを吸うためです。',
@@ -327,7 +333,7 @@ const T = {
     which:'Which prefecture is this?',placed:'Placed here: {x}',empty:'Empty',score:'Score',time:'Time',retry:'Play again',seeMap:'See map',menu:'Other modes',traps:'Mix in 1–2 trick readings',trapNote:' (common misreading)',trapOk:'Dodged the trick',trapBad:'Fell for the trick',
     you:'You',right:'Answer',namePts:'Names',readPts:'Readings',lenient:'Accept Chinese forms (縣, 廣, 兒…)',blank:'(blank)',newBest:'New best!',
     rateQ:'How hard was this?',rate0:'Too easy',rate1:'Just right',rate2:'Too hard',rateThx:'Thanks!',fbQ:'Want another map or have feedback?',fbLink:'Send feedback',
-    leftQ1:'{n} names are not placed yet. Check answers anyway?',leftQ3:'{n} places are still empty. Check answers anyway?',leftSub:'Anything unfinished counts as wrong.',keep:'Keep playing',
+    leftQ1:'{n} names are not placed yet. Check answers anyway?',leftQ3:'{n} places are still empty. Check answers anyway?',leftSub:'Anything unfinished counts as wrong.',keep:'Keep playing',quit:'Quit',quitQ:'Quit this game?',quitSub:'Your answers so far will not be saved.',quitStay:'Keep playing',
     tier2:'Perfect! The daruma gets both eyes.',tier1:'Nice! One eye now, the other when you get full marks.',tier0:'The daruma is still waiting for its eyes. Try again!',fact:'In Japan you paint one eye on a daruma when you make a wish, and the other when it comes true.',
     hk2:'Perfect! A full basket of har gow.',hk1:'Nice! A few more and the basket is full.',hk0:'The steamer is still empty. Try again!',hkfact:'At a Hong Kong dim sum table, har gow usually come three or four to a basket.',
     tw2:'Perfect! A cup full of pearls.',tw1:'Nice! A few more and the cup is full of pearls.',tw0:'No pearls in the cup yet. Try again!',twfact:'Bubble tea was born in Taiwan in the 1980s. The wide straw is there to suck up the pearls.',
@@ -771,9 +777,10 @@ const par = s => esc(lang === 'en' ? ` (${s})` : `（${s}）`);
 const lineName = l => lang === 'en' ? l.en : l.name;
 function hud(){
   const on = !!S.mode;
-  ['#lvl', '#prog', '#clock', '#check'].forEach(s => $(s).hidden = !on);
+  ['#lvl', '#prog', '#clock', '#check', '#quit'].forEach(s => $(s).hidden = !on);
   if (!on) return;
   $('#lvl').textContent = modeTitle();
+  $('#quit span').textContent = t('quit'); $('#quit').setAttribute('aria-label', t('quit'));
   $('#prog').textContent = `${filled()}/${N()}`;
   $('#clock').textContent = fmt((S.tEnd || Date.now()) - S.t0);
   const c = $('#check'); c.textContent = S.checked ? t('score') : t('check'); c.disabled = false;
@@ -1088,7 +1095,16 @@ $('#start').addEventListener('click', e => {
 $('#start').addEventListener('change', e => { const k = e.target.dataset.o;
   if (k === 'lenient' || k === 'traps' || k === 'landmarks'){ opt[k] = e.target.checked; store.set('opt', opt); }
   if (k === 'line' || k === 'wset'){ opt[k] = e.target.value; store.set('opt', opt); menu(); } });
-$('#home').onclick = () => { if (location.hash.length > 1 && S.mode) menu(); else location.hash = ''; };
+// leaving a game (quit button or logo): ask first when there are unchecked answers that would be lost
+function quit(){
+  if (S.checked || !filled()){ menu(); return; }
+  $('#res').innerHTML = `<h2 style="margin:0 0 6px;font-size:22px;line-height:1.3">${esc(t('quitQ'))}</h2>
+    <p class="sub">${esc(t('quitSub'))}</p>
+    <div class="acts"><button class="btn" type="button" data-a="map">${esc(t('quitStay'))}</button><button class="btn pri" type="button" data-a="menu">${esc(t('quit'))}</button></div>`;
+  $('#resVeil').hidden = false; $('#res [data-a="map"]').focus();
+}
+$('#quit').onclick = quit;
+$('#home').onclick = () => { if (location.hash.length > 1 && S.mode) quit(); else location.hash = ''; };
 async function openMap(id){
   M = MAPS.find(m => m.id === id);
   stopGame(); R = null; svg.innerHTML = ''; menu(); side();

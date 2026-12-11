@@ -168,6 +168,26 @@ async function previewPages(){
   check(/og:image" content="[^"]+og-image\.jpg"/.test(home) && /og:image:width" content="1200"/.test(home), 'home page has preview tags');
 }
 
+// the quit button: leaves at once when nothing is placed, asks first when something is
+async function quitButton(){
+  await openMenu('taiwan');
+  check(q('#quit').hidden, 'quit: no button outside a game');
+  const begin = async () => { q('[data-start="place"]').click(); await waitFor(() => q('#tray .chip'), 'tray'); };
+  await begin();
+  q('#quit').click();
+  check(!q('#startVeil').hidden && q('#resVeil').hidden, 'quit: nothing placed, back to the menu at once');
+  for (const id of ['#quit', '#home']){
+    await begin();
+    const chip = q('#tray .chip'); chip.click(); tap(target(chip.dataset.tok));
+    q(id).click();
+    const asked = !q('#resVeil').hidden && q('#startVeil').hidden;
+    q('#res [data-a="map"]').click();
+    const kept = q('#resVeil').hidden && q('#prog').textContent.startsWith('1/');
+    q(id).click(); q('#res [data-a="menu"]').click();
+    check(asked && kept && !q('#startVeil').hidden, `quit: ${id === '#quit' ? 'button' : 'logo'} asks first, can be cancelled without losing answers`);
+  }
+}
+
 async function keyboard(){
   await openMenu('japan');
   q('[data-start="place"]').click();
@@ -213,6 +233,7 @@ async function run(){
     await shareLinks();
     await previewPages();
     await leaderboard();
+    await quitButton();
     await keyboard();
     const ext = win.performance.getEntriesByType('resource').map(e => e.name).filter(u => !u.startsWith(win.location.origin));
     check(!ext.length, 'no requests to other servers' + (ext.length ? ': ' + ext.join(', ') : ''));
