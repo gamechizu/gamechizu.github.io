@@ -65,8 +65,8 @@ function fakeApi(url, o){
     if (!run) r = { error: 'token' };
     else if (/bad/i.test(body.name)) r = { error: 'name_bad' };
     else { const best = { name: body.name, tag: 'AB12', pts: body.pts, max: body.pts, ms: 61200 }; api.scores[run.board] = best; api.finished.push(run.board);
-      r = { board: run.board, ms: 61200, improved: true, best, rank: 1, total: 1 }; }
-  } else if (u.pathname === '/board'){ const b = api.scores[u.searchParams.get('b')]; r = { board: u.searchParams.get('b'), rows: b ? [b, ...[2, 3, 4].map(n => ({ ...b, name: 'Player ' + n, tag: 'CC0' + n, ms: b.ms + n * 1000 }))] : [] }; }
+      r = { board: run.board, ms: 61200, improved: true, best, rank: 3, total: 9, day: { rank: 1, total: 1 }, month: { rank: 2, total: 4 } }; }
+  } else if (u.pathname === '/board'){ const b = api.scores[u.searchParams.get('b')]; api.asked.push(u.searchParams.get('period') || 'all'); r = { board: u.searchParams.get('b'), rows: b && u.searchParams.get('period') !== 'day' ? [b, ...[2, 3, 4].map(n => ({ ...b, name: 'Player ' + n, tag: 'CC0' + n, ms: b.ms + n * 1000 }))] : [] }; }
   return win.Promise.resolve(new win.Response(JSON.stringify(r), { headers: { 'Content-Type': 'application/json' } }));
 }
 const q = s => doc.querySelector(s);
@@ -143,6 +143,7 @@ async function leaderboard(){
   send('Tester');
   const me = await waitFor(() => q('#res .lbList li.me'), 'own row');
   check(/Tester/.test(me.textContent) && /#AB12/.test(me.textContent) && /1:01\.2/.test(me.textContent), 'leaderboard: own row shows name, tag and time');
+  check(/1.*2.*3/.test(q('#res .lb > p').textContent), 'leaderboard: ranks of today, this month and all time');
   const crowns = [...doc.querySelectorAll('#res .lbList li')].map(li => { const c = li.querySelector('.nm > .crown'); return c ? c.classList[1] : '-'; }).join(' ');
   check(crowns === 'c1 c2 c3 -', `leaderboard: crowns for the top three only (got ${crowns})`);
   q('#res [data-a="retry"]').click();
@@ -155,7 +156,14 @@ async function leaderboard(){
   await openMenu('taiwan');
   q('[data-lb="place"]').click();
   await waitFor(() => q('#res .lbList li'), 'menu leaderboard');
-  check(!q('#resVeil').hidden, 'leaderboard: the menu link opens the board');
+  check(!q('#resVeil').hidden && api.asked.at(-1) === 'month' && q('[data-lbp="month"]').getAttribute('aria-pressed') === 'true', 'leaderboard: the menu link opens the board of this month');
+  q('[data-lbp="day"]').click();
+  await waitFor(() => q('#res .lbNote') && !q('#res .lbList') && api.asked.at(-1) === 'day', 'today tab');
+  await waitFor(() => /第一|1位|first/.test(q('#res .lbNote').textContent), 'empty board message');
+  q('[data-lbp="all"]').click();
+  await waitFor(() => q('#res .lbList li'), 'all-time tab');
+  check(api.asked.at(-1) === 'all', 'leaderboard: tabs for today (empty), this month and all time');
+  q('[data-lbp="month"]').click();
   q('#res [data-a="close"]').click();
 }
 
@@ -261,7 +269,7 @@ async function keyboard(){
 
 async function run(){
   $('#run').disabled = true; log.innerHTML = ''; $('#sum').textContent = 'running...'; $('#sum').className = '';
-  errors = []; pass = 0; fail = 0; api = { runs: {}, scores: {}, finished: [] };
+  errors = []; pass = 0; fail = 0; api = { runs: {}, scores: {}, finished: [], asked: [] };
   // keep the player's own settings and best scores
   const saved = {};
   try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.startsWith('chizu-')) saved[k] = localStorage.getItem(k); } } catch (er) {}
