@@ -201,6 +201,19 @@ async function tinyNames(){
   check(['シンガポール', '香港'].every(n => shown.includes(n)), `world: names of tiny countries show at full zoom (got ${shown.join(', ')})`);
 }
 
+// trick readings are part of every reading game (fair leaderboard), even if an older version saved them as off
+async function trickReadings(){
+  const saved = JSON.parse(win.localStorage.getItem('chizu-opt') || '{}');
+  win.localStorage.setItem('chizu-opt', JSON.stringify({ ...saved, traps: false }));
+  await load(1024);
+  await openMenu('japan');
+  const note = q('#start').innerText.includes('※') && !q('[data-o="traps"]');
+  q('[data-start="reading"]').click();
+  await waitFor(() => q('#tray .chip'), 'tray');
+  const n = doc.querySelectorAll('#tray .chip[data-tok^="~"]').length;
+  check(note && (n === 1 || n === 2), `japan / reading: trick readings always on, no checkbox (got ${n})`);
+}
+
 async function keyboard(){
   await openMenu('japan');
   q('[data-start="place"]').click();
@@ -251,6 +264,8 @@ async function run(){
     await keyboard();
     const ext = win.performance.getEntriesByType('resource').map(e => e.name).filter(u => !u.startsWith(win.location.origin));
     check(!ext.length, 'no requests to other servers' + (ext.length ? ': ' + ext.join(', ') : ''));
+
+    await trickReadings();
 
     await load(390);
     await openMenu('japan'); q('[data-start="place"]').click(); await waitFor(() => q('#tray .chip'), 'tray');
