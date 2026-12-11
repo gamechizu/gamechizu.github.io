@@ -6,7 +6,7 @@ import * as simp from 'topojson-simplify';
 import { geoPath, geoTransform } from 'd3-geo';
 const out = {};
 // thumbnails are rebuilt from the game data: union of all areas, simplified hard
-for (const [id, file, wgt] of [['japan', '../japan.json', 0.6], ['hongkong', '../hongkong.json', 1.2], ['taiwan', '../taiwan.json', 0.8], ['world', '../world.json', 8]]) {
+for (const [id, file, wgt] of [['japan', '../japan.json', 0.6], ['hongkong', '../hongkong.json', 1.2], ['taiwan', '../taiwan.json', 0.8], ['world', '../world.json', 8], ['usa', '../usa.json', 3]]) {
   const R = JSON.parse(fs.readFileSync(file));
   // parse path strings back to polygons
   const polys = [];

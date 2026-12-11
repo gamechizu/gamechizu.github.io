@@ -77,6 +77,13 @@ Natural Earth is in the public domain; no permission is needed. Simplified and r
 (Web Mercator, cut at 57°S and 78°N); Antarctica is left out, and Somaliland and Northern Cyprus
 are drawn as part of Somalia and Cyprus. Country names in the game were written for Chizu.
 
+## USA state and territory boundaries (usa.json, thumbs.json)
+Source: U.S. Census Bureau, 2024 Cartographic Boundary Files, states, 1:5,000,000
+(https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html).
+A work of the U.S. government, in the public domain. Simplified and reprojected; Alaska, Hawaii and the
+territories are moved into boxes, and far, mostly uninhabited islands are left out. Place names in the
+game were written for Chizu. Chizu is not endorsed or certified by the Census Bureau.
+
 ## Link preview background (tools/cover-bg.jpg, og-image.jpg, og/)
 The background illustration was generated with Google Gemini (AI image generation) for Chizu.
 Under the Google Terms of Service, Google does not claim ownership of generated content; the

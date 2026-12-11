@@ -1,6 +1,6 @@
 # tools/ — rebuild the map data
 
-The game reads `japan.json`, `hongkong.json`, `taiwan.json`, `world.json` and `thumbs.json` from the repo root.
+The game reads `japan.json`, `hongkong.json`, `taiwan.json`, `world.json`, `usa.json` and `thumbs.json` from the repo root.
 These scripts regenerate them from the source data. The site itself needs no build.
 
 ## Setup (once)
@@ -22,6 +22,14 @@ curl -L -o src/world/ne_50m_admin_0_countries.zip https://naciscdn.org/naturalea
 unzip src/world/ne_50m_admin_0_countries.zip -d src/world
 ```
 
+USA: download the US Census Bureau state boundaries, 1:5,000,000 (public domain), and unzip them into `src/usa/`:
+
+```sh
+mkdir -p src/usa
+curl -L -o src/usa/cb_2024_us_state_5m.zip https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_5m.zip
+unzip src/usa/cb_2024_us_state_5m.zip -d src/usa
+```
+
 `node_modules/`, `src/` and `preview/` are git-ignored.
 
 ## Build
@@ -31,6 +39,7 @@ npm run japan      # -> ../japan.json     (+ preview/japan.svg)
 npm run hongkong   # -> ../hongkong.json  (+ preview/hongkong.svg)
 npm run taiwan     # -> ../taiwan.json    (+ preview/taiwan.svg)
 npm run world      # -> ../world.json     (+ preview/world.svg)
+npm run usa        # -> ../usa.json       (+ preview/usa.svg)
 npm run thumbs     # -> ../thumbs.json    (run after the map files above)
 npm run pages      # -> link previews: ../<map>/index.html, ../og/*.jpg, ../og-image.jpg
 npm run build      # all of them
@@ -95,6 +104,14 @@ errors in the console. Saved languages, options and best scores are put back aft
   lng/lat window the map opens on for a continent. Countries outside a set are shown in grey.
 - Adds continent groups, label points (polylabel) and a larger tap target (`HIT`) for the
   countries too small to tap at the world view.
+
+### build-usa.mjs
+- Source: US Census Bureau cartographic boundary file, states, 1:5,000,000 (public domain).
+- Simplifies (`node build-usa.mjs 0.003`; bigger = coarser). The 48 states and D.C. use the Albers
+  projection; Alaska, Hawaii and the 5 inhabited territories go into boxes along the bottom,
+  each at its own scale (`INSETS`). Far, mostly uninhabited islands are left out (`keep`).
+- `C` lists the 50 states, then D.C. and the territories, with zh / ja / en names and the Hong Kong
+  Chinese name where it differs. Sets: `basic` (50 states) and `expert` (all 56).
 
 ### build-thumbs.mjs
 - Unions and heavily simplifies each map for the home page cards, plus MTR lines.
