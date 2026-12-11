@@ -214,6 +214,22 @@ async function trickReadings(){
   check(note && (n === 1 || n === 2), `japan / reading: trick readings always on, no checkbox (got ${n})`);
 }
 
+// Chinese country names: Taiwan names by default, Hong Kong names for Hong Kong browsers
+async function chineseNames(){
+  const s = q('#lang'); s.value = 'zh'; s.dispatchEvent(new win.Event('change', { bubbles: true }));
+  const got = {};
+  for (const nav of ['zh-TW', 'zh-HK']){
+    Object.defineProperty(win.navigator, 'language', { value: nav, configurable: true });
+    await openMenu('world', 'basic');
+    q('[data-start="place"]').click();
+    await waitFor(() => q('#tray .chip'), 'tray');
+    got[nav] = q('#tray .chip[data-tok="ITA"]').textContent.trim() + ' ' + q('#tray .chip[data-tok="FRA"]').textContent.trim();
+  }
+  delete win.navigator.language;
+  s.value = 'ja'; s.dispatchEvent(new win.Event('change', { bubbles: true }));
+  check(got['zh-TW'] === '義大利 法國' && got['zh-HK'] === '意大利 法國', `world: Taiwan and Hong Kong country names (got ${got['zh-TW']} / ${got['zh-HK']})`);
+}
+
 async function keyboard(){
   await openMenu('japan');
   q('[data-start="place"]').click();
@@ -261,6 +277,7 @@ async function run(){
     await leaderboard();
     await quitButton();
     await tinyNames();
+    await chineseNames();
     await keyboard();
     const ext = win.performance.getEntriesByType('resource').map(e => e.name).filter(u => !u.startsWith(win.location.origin));
     check(!ext.length, 'no requests to other servers' + (ext.length ? ': ' + ext.join(', ') : ''));

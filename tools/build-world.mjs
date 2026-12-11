@@ -55,6 +55,10 @@ const SETS = {
   americas: [ids('USA CAN MEX CUB PAN COL VEN ECU PER BRA BOL PRY CHL ARG URY'), [-170, -56, -30, 75]],
   expert: [[...BASIC, ...ids('PRK VNM MYS SGP MMR NPL PAK KAZ IRQ ARE PRT NLD CHE SWE NOR FIN POL UKR GRC MAR DZA ETH KEN COD MDG CUB COL VEN BOL PNG')], null],
 };
+// Hong Kong names that differ from the Taiwan ones above
+const HK = { ITA: '意大利', SAU: '沙特阿拉伯', NGA: '尼日利亞', NZL: '新西蘭', ARE: '阿聯酋', KAZ: '哈薩克斯坦', PNG: '巴布亞新畿內亞',
+  ETH: '埃塞俄比亞', KEN: '肯尼亞', TZA: '坦桑尼亞', GHA: '加納', SOM: '索馬里', ECU: '厄瓜多爾' };
+for (const id in HK) if (!C.some(c => c[0] === id)) throw new Error('Hong Kong name for an unknown country: ' + id);
 const NAMES = Object.fromEntries(C.map(([id, zh, ja, en]) => [id, { zh, ja, en }]));
 for (const [k, [list]] of Object.entries(SETS)) for (const id of list) if (!NAMES[id]) throw new Error(`set ${k}: no name for ${id}`);
 // colour group by continent: 0 Asia, 1 Europe, 2 Africa, 3 North America, 4 South America, 5 Oceania
@@ -130,7 +134,7 @@ for (const f of merged) {
   if (named) {
     const [lx, ly] = polylabel(big, 0.5);
     const xs = big[0].map(c => c[0]), ys = big[0].map(c => c[1]);
-    Object.assign(a, { name: named.zh, ja: named.ja, en: named.en, lx: r1(lx), ly: r1(ly),
+    Object.assign(a, { name: named.zh, hk: HK[a.id], ja: named.ja, en: named.en, lx: r1(lx), ly: r1(ly),
       w: r1(Math.max(...xs) - Math.min(...xs)), h: r1(Math.max(...ys) - Math.min(...ys)) });
     if (HIT[f.id]) a.hit = HIT[f.id];
   }

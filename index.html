@@ -359,6 +359,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const store = { get(k, d){ try{ const v = localStorage.getItem('chizu-' + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('chizu-' + k, JSON.stringify(v)); }catch(e){} } };
 const nav = (navigator.language || 'en').toLowerCase();
+// Chinese names on the world map: Hong Kong / Macau browsers get the Hong Kong ones where they differ, others the Taiwan ones
+const hkNames = () => /^(zh-(hant-)?(hk|mo)|yue)/i.test(navigator.language);
 let lang = store.get('lang', nav.startsWith('zh') ? 'zh' : nav.startsWith('ja') ? 'ja' : 'en');
 const t = (k, v = {}) => (T[lang][k] || k).replace(/\{(\w+)\}/g, (_, n) => v[n]);
 const opt = Object.assign({ nameStyle: lang === 'en' ? 'en' : 'native', readStyle: 'kana', lenient: false, line: 'ISL', landmarks: true, wset: 'basic' }, store.get('opt', {}));
@@ -478,7 +480,7 @@ const TRAPS = [['08', 'いばらぎけん', 'Ibaragi'], ['44', 'おおわけけ�
   ['25', 'じがけん', 'Jiga'], ['24', 'みしげけん', 'Mishige'], ['09', 'とちきけん', 'Tochiki'], ['04', 'みやしろけん', 'Miyashiro'], ['39', 'たかちけん', 'Takachi'], ['12', 'せんばけん', 'Senba'], ['28', 'へいこけん', 'Heiko']];
 const isTrap = id => id[0] === '~';
 // world country names follow the page language; other maps use the native / English option
-const nameOf = o => R && R.sets ? (lang === 'ja' ? o.ja : lang === 'en' ? o.en : o.name) : opt.nameStyle === 'en' ? o.en : o.name;
+const nameOf = o => R && R.sets ? (lang === 'ja' ? o.ja : lang === 'en' ? o.en : hkNames() && o.hk || o.name) : opt.nameStyle === 'en' ? o.en : o.name;
 const readOf = a => opt.readStyle === 'romaji' ? a.en : a.kana;
 const tokenText = id => { if (isTrap(id)){ const tr = TRAPS[+id.slice(1)]; return opt.readStyle === 'romaji' ? tr[2] : tr[1]; } const o = byId[id]; return S.mode === 'reading' ? readOf(o) : nameOf(o); };
 
