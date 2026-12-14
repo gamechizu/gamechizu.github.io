@@ -65,8 +65,8 @@ function fakeApi(url, o){
     if (!run) r = { error: 'token' };
     else if (/bad/i.test(body.name)) r = { error: 'name_bad' };
     else { const best = { name: body.name, tag: 'AB12', pts: body.pts, max: body.pts, ms: 61200 }; api.scores[run.board] = best; api.finished.push(run.board);
-      r = { board: run.board, ms: 61200, improved: true, best, rank: 3, total: 9, day: { rank: 1, total: 1 }, month: { rank: 2, total: 4 } }; }
-  } else if (u.pathname === '/board'){ const b = api.scores[u.searchParams.get('b')]; api.asked.push(u.searchParams.get('period') || 'all'); r = { board: u.searchParams.get('b'), rows: b && u.searchParams.get('period') !== 'day' ? [b, ...[2, 3, 4].map(n => ({ ...b, name: 'Player ' + n, tag: 'CC0' + n, ms: b.ms + n * 1000 }))] : [] }; }
+      r = { board: run.board, ms: 61200, improved: true, best, rank: 3, total: 9, week: { rank: 1, total: 1 }, month: { rank: 2, total: 4 }, day: { rank: 3, total: 9 } }; }
+  } else if (u.pathname === '/board'){ const b = api.scores[u.searchParams.get('b')]; api.asked.push(u.searchParams.get('period') || 'all'); r = { board: u.searchParams.get('b'), rows: b && !['week', 'day'].includes(u.searchParams.get('period')) ? [b, ...[2, 3, 4].map(n => ({ ...b, name: 'Player ' + n, tag: 'CC0' + n, ms: b.ms + n * 1000 }))] : [] }; }
   return win.Promise.resolve(new win.Response(JSON.stringify(r), { headers: { 'Content-Type': 'application/json' } }));
 }
 const q = s => doc.querySelector(s);
@@ -143,7 +143,7 @@ async function leaderboard(){
   send('Tester');
   const me = await waitFor(() => q('#res .lbList li.me'), 'own row');
   check(/Tester/.test(me.textContent) && /#AB12/.test(me.textContent) && /1:01\.2/.test(me.textContent), 'leaderboard: own row shows name, tag and time');
-  check(/1.*2.*3/.test(q('#res .lb > p').textContent), 'leaderboard: ranks of today, this month and all time');
+  check(/1.*2.*3/.test(q('#res .lb > p').textContent), 'leaderboard: ranks of this week, this month and all time');
   const crowns = [...doc.querySelectorAll('#res .lbList li')].map(li => { const c = li.querySelector('.nm > .crown'); return c ? c.classList[1] : '-'; }).join(' ');
   check(crowns === 'c1 c2 c3 -', `leaderboard: crowns for the top three only (got ${crowns})`);
   q('#res [data-a="retry"]').click();
@@ -157,14 +157,52 @@ async function leaderboard(){
   q('[data-lb="place"]').click();
   await waitFor(() => q('#res .lbList li'), 'menu leaderboard');
   check(!q('#resVeil').hidden && api.asked.at(-1) === 'month' && q('[data-lbp="month"]').getAttribute('aria-pressed') === 'true', 'leaderboard: the menu link opens the board of this month');
-  q('[data-lbp="day"]').click();
-  await waitFor(() => q('#res .lbNote') && !q('#res .lbList') && api.asked.at(-1) === 'day', 'today tab');
+  q('[data-lbp="week"]').click();
+  await waitFor(() => q('#res .lbNote') && !q('#res .lbList') && api.asked.at(-1) === 'week', 'this week tab');
   await waitFor(() => /第一|1位|first/.test(q('#res .lbNote').textContent), 'empty board message');
   q('[data-lbp="all"]').click();
   await waitFor(() => q('#res .lbList li'), 'all-time tab');
-  check(api.asked.at(-1) === 'all', 'leaderboard: tabs for today (empty), this month and all time');
+  check(api.asked.at(-1) === 'all', 'leaderboard: tabs for this week (empty), this month and all time');
   q('[data-lbp="month"]').click();
   q('#res [data-a="close"]').click();
+}
+
+// daily challenge: the same 10 places for everyone, once a day, then "my record"; earlier days as practice
+async function dailyMode(){
+  win.localStorage.removeItem('chizu-daily');
+  const answerAll = () => { for (let guard = 0; guard < 100; guard++){ const chip = q('#tray .chip'); if (!chip) break; chip.click(); tap(target(chip.dataset.tok)); } };
+  win.location.hash = '';
+  const go = await waitFor(() => q('#start .daily a[href="#daily"]'), 'daily card');
+  check(/#\d+/.test(q('#start .daily small').textContent), "daily: the home page shows today's challenge");
+  go.click();
+  await waitFor(() => q('#tray .chip'), 'daily tray');
+  const asked = [...doc.querySelectorAll('#tray .chip')].map(c => c.dataset.tok).sort().join();
+  check(doc.querySelectorAll('#tray .chip').length === 10 && q('#prog').textContent === '0/10' && doc.querySelectorAll('#map path.off').length > 0, 'daily: 10 places to answer, the rest grey');
+  const sent = api.finished.length;
+  answerAll(); q('#check').click();
+  await waitFor(() => !q('#resVeil').hidden && q('#res .big'), 'daily results');
+  check(/10\s*\/\s*10/.test(q('#res .big').textContent) && !q('#res [data-a="retry"]') && q('#res .cd'), 'daily: full score, no second try today, countdown to the next puzzle');
+  await waitFor(() => api.finished.length === sent + 1, 'daily result sent');
+  check(api.finished.at(-1) === 'daily' && !q('#res .lbPanel .seg'), "daily: the result goes to today's board, which has no tabs");
+  win.location.hash = '';
+  await waitFor(() => q('#start .daily .sq'), 'daily card, done');
+  check(!q('#start .daily a[href="#daily"]') && q('#start .daily .cd'), 'daily: after playing, the card shows the result and the countdown');
+  win.location.hash = 'daily';
+  await waitFor(() => q('#res .dlog'), 'my record');
+  check(q('#res .cal .now.hi') && /1/.test(q('#res .dlog .stats').textContent), 'daily: opening today again shows my record, with today in the calendar');
+  // yesterday, as practice: the same puzzle every time, not sent to the leaderboard
+  const y = q('#res .cal .now').previousElementSibling;
+  y.click(); const p = await waitFor(() => q('#res .dday a[href^="#daily/"]'), 'practice button'); p.click();
+  await waitFor(() => q('#tray .chip'), 'practice tray');
+  const first = [...doc.querySelectorAll('#tray .chip')].map(c => c.dataset.tok).sort().join();
+  answerAll(); q('#check').click();
+  await waitFor(() => !q('#resVeil').hidden && q('#res .big'), 'practice results');
+  check(first !== asked && api.finished.length === sent + 1 && q('#res [data-a="retry"]') && !q('#res .lb'), 'daily: an earlier day can be practised, without the leaderboard');
+  q('#res [data-a="retry"]').click();
+  await waitFor(() => q('#tray .chip'), 'practice again');
+  check([...doc.querySelectorAll('#tray .chip')].map(c => c.dataset.tok).sort().join() === first, 'daily: the same day always has the same places');
+  q('#quit').click();
+  win.localStorage.removeItem('chizu-daily');
 }
 
 // link preview pages and images made by build-pages.mjs
@@ -303,6 +341,7 @@ async function run(){
     await shareLinks();
     await previewPages();
     await leaderboard();
+    await dailyMode();
     await quitButton();
     await tinyNames();
     await chineseNames();
