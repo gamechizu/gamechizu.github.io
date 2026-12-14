@@ -192,8 +192,8 @@ aside{background:var(--panel);border-inline-start:1px solid var(--line);display:
 @media (max-width:640px){.art{aspect-ratio:16/8}}
 /* daily challenge: the card on the home page, and "my record" (numbers, score spread, calendar) */
 .daily{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:0 0 16px;padding:16px;border-radius:16px;background:linear-gradient(135deg,#ffe4b5,#ffcfc0);color:#16324f}
-.daily .dtx{flex:1 1 260px}.daily small{font-weight:800;color:#b83321;letter-spacing:.04em}
-.daily h3{margin:2px 0 4px;font-size:20px}.daily p{margin:0;font-size:14px}.daily .btn:not(.pri){background:#fff;border-color:#fff;color:#16324f}
+.daily .shareBox{flex-basis:100%}.daily .dtx{flex:1 1 260px}.daily small{font-weight:800;color:#b83321;letter-spacing:.04em}
+.daily h3{margin:2px 0 4px;font-size:20px}.daily p{margin:0;font-size:14px}.daily .btn:not(.pri):not(.shr){background:#fff;border-color:#fff;color:#16324f}
 a.btn{display:inline-block;text-decoration:none;color:inherit;line-height:22px;text-align:center}
 .sq{display:inline-flex;gap:3px;vertical-align:-1px}.sq i{width:11px;height:11px;border-radius:3px;background:#178a55}.sq i.x{background:#d93d26}
 .cd{font-variant-numeric:tabular-nums}
@@ -884,6 +884,12 @@ function dailyTargets(d){
 }
 // results kept in this browser only: { 'YYYY-MM-DD': { map, pts, max, ms, sq: '1101…', prac } }; prac = played on a later day
 const dailyLog = () => store.get('daily', {});
+// what "Copy result" copies for a day: the same from the results screen, the home card and "my record"
+function dailyShare(d, r = dailyLog()[d]){
+  return [`Chizu ${dailyTitle(d)} · ${MAPS.find(m => m.id === r.map).title[lang]}${r.prac ? ' · ' + t('practice') : ''}`,
+    `${[...r.sq].map(c => c === '1' ? '🟩' : '🟥').join('')} ${r.pts}/${r.max} ⏱ ${fmt(r.ms)}`, SITE + '#daily'].join('\n');
+}
+const shareBtn = d => `<button class="btn shr" type="button" data-share="${d}">${COPY_ICON}<span>${esc(t('copyScore'))}</span></button>`;
 function dailySave(){
   const log = dailyLog(), d = S.day;
   if (log[d]) return; // the first result of each day stays
@@ -915,7 +921,7 @@ function dailyCard(){
   const d = dayOf(), r = dailyLog()[d], st = streaks();
   return `<div class="daily"><div class="dtx"><small>${esc(dailyTitle(d))}</small><h3>${esc(t('dailyToday', { map: dailyMap(d).title[lang] }))}</h3>
     <p>${r ? `${esc(t('doneToday', { pts: r.pts, max: r.max }))} ${sqHtml(r.sq)} · ${esc(t('next'))} <span class="cd">${untilTomorrow()}</span>` : esc(t('dailyD', { n: DAILY_N }))}${st.now ? ' · ' + esc(t('streak', { n: st.now })) : ''}</p></div>
-    <div class="acts">${r ? `<button class="btn pri" type="button" data-lb="daily">${esc(t('lbTitle'))}</button>` : `<a class="btn pri" href="#daily">${esc(t('dailyGo'))}</a>`}<button class="btn" type="button" data-dlog="">${esc(t('myLog'))}</button></div></div>`;
+    <div class="acts">${r ? `<button class="btn pri" type="button" data-lb="daily">${esc(t('lbTitle'))}</button>${shareBtn(d)}` : `<a class="btn pri" href="#daily">${esc(t('dailyGo'))}</a>`}<button class="btn" type="button" data-dlog="">${esc(t('myLog'))}</button></div><div class="shareBox"></div></div>`;
 }
 // "my record": numbers, how the scores spread, and a calendar (Monday first) to look back or practise
 let dlSel = '';
@@ -935,13 +941,13 @@ function dailyLogOpen(sel = dlSel || dayOf(), month = sel.slice(0, 7)){
   const prevM = dayAdd(first, -1).slice(0, 7), nextM = dayAdd(first, 32).slice(0, 7), r = log[sel];
   const mName = new Date(first).toLocaleDateString({ zh: 'zh-TW', ja: 'ja-JP', en: 'en-US' }[lang], { year: 'numeric', month: 'long', timeZone: 'UTC' });
   const detail = !isDaily(sel) ? '' : `<div class="dday"><span><b>${esc(dailyTitle(sel))}</b> · ${sel.replaceAll('-', '/')} · ${esc(dailyMap(sel).title[lang])}<br>${r ? `${r.pts}/${r.max} · ${fmt(r.ms)} ${sqHtml(r.sq)}${r.prac ? ' · ' + esc(t('practice')) : ''}` : esc(t('notPlayed'))}</span>
-    ${sel === today ? (r ? '' : `<a class="btn pri" href="#daily">${esc(t('dailyGo'))}</a>`) : `<a class="btn" href="#daily/${sel}">${esc(t('pracGo'))}</a>`}</div>`;
+    ${r ? shareBtn(sel) : ''}${sel === today ? (r ? '' : `<a class="btn pri" href="#daily">${esc(t('dailyGo'))}</a>`) : `<a class="btn" href="#daily/${sel}">${esc(t('pracGo'))}</a>`}</div>`;
   $('#res').innerHTML = `<div class="dlog"><h2 style="margin:0 0 4px;font-size:22px">${esc(t('myLog'))}</h2>
     <p class="stats"><span>${esc(t('logPlayed', { n: real.length }))}</span><span>${esc(t('logAvg', { n: avg }))}</span><span>${esc(t('streak', { n: st.now }))}</span><span>${esc(t('logBest', { n: st.best }))}</span></p>
     <div class="dist">${bands.map(([k], i) => `<span>${k}</span><span>${cnt[i] ? `<b style="width:${Math.max(8, cnt[i] / top * 100)}%">${cnt[i]}</b>` : ''}</span>`).join('')}</div>
     <div class="calHead"><button class="btn" type="button" data-dlm="${prevM}" aria-label="‹"${prevM < DAILY_FROM.slice(0, 7) ? ' disabled' : ''}>‹</button><b>${esc(mName)}</b><button class="btn" type="button" data-dlm="${nextM}" aria-label="›"${nextM > today.slice(0, 7) ? ' disabled' : ''}>›</button></div>
     <div class="cal">${t('weekdays').split(',').map(w => `<span class="wd">${esc(w)}</span>`).join('')}${cells}</div>
-    ${detail}<p class="lbNote">${esc(t('pracNote'))}</p>
+    ${detail}<div class="shareBox"></div><p class="lbNote">${esc(t('pracNote'))}</p>
     <div class="acts" style="margin-top:10px"><button class="btn" type="button" data-a="close">${esc(t('lbClose'))}</button></div></div>`;
   $('#resVeil').hidden = false;
 }
@@ -1162,8 +1168,7 @@ const COPY_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" s
 const SHARE_PRE = { japan: 'jp', hongkong: 'hk', taiwan: 'tw', world: 'wd', usa: 'us' };
 function shareText(){
   if (R && S.checked && S.mode === 'daily')
-    return [`Chizu ${dailyTitle(S.day)} · ${M.title[lang]}${S.day !== dayOf() ? ' · ' + t('practice') : ''}`,
-      `${S.targets.map(id => S.res.items[id].ok ? '🟩' : '🟥').join('')} ${S.res.pts}/${S.res.max} ⏱ ${fmt(S.res.time)}`, SITE + '#daily'].join('\n');
+    return dailyShare(S.day, { map: R.id, pts: S.res.pts, max: S.res.max, ms: S.res.time, sq: S.targets.map(id => S.res.items[id].ok ? 1 : 0).join(''), prac: S.day !== dayOf() });
   if (!(R && S.checked)) return `${t('home')}\n${t('homeLead')}\n${SITE}`;
   const { pts, max, time } = S.res, pct = pts / max, lvl = pct === 1 ? 2 : pct >= .7 ? 1 : 0;
   // a bar of 10 squares; only a full score fills it and only zero leaves it empty
@@ -1173,9 +1178,11 @@ function shareText(){
     t(`${SHARE_PRE[R.id] || 'gen'}S${lvl}`, { n: pts, left: max - pts }),
     SITE + R.id + '/'].join('\n');
 }
+// data-share="1": this page's text; data-share="2026-12-14": that day's daily challenge
 function share(btn){
-  const text = shareText(), box = btn.parentNode.parentNode.querySelector('.shareBox');
-  track('share ' + (R && S.checked ? gameName() : 'home'), true);
+  const day = btn.dataset.share.length === 10 && btn.dataset.share, text = day ? dailyShare(day) : shareText();
+  const box = btn.parentNode.querySelector(':scope > .shareBox') || btn.parentNode.parentNode.querySelector('.shareBox');
+  track('share ' + (day ? 'daily' : R && S.checked ? gameName() : 'home'), true);
   const done = () => { btn.querySelector('span').textContent = t('copied'); box.innerHTML = `<p class="shareHint">${esc(t('copiedHint'))}</p>`; };
   // without clipboard access (some in-app browsers), show the text so that it can be copied by hand
   const manual = () => { box.innerHTML = `<textarea class="shareText" readonly rows="5">${esc(text)}</textarea>`; box.firstChild.select(); };

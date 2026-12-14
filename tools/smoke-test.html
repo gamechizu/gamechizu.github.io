@@ -122,9 +122,9 @@ async function shareLinks(){
   check(lines.length === 4 && lines[1].startsWith('🟩'.repeat(10)) && lines[1].includes('20/20') && lines[3].endsWith('/world/') && q('#res .shareHint'),
     'copy result: bar, score and world page link are copied, and the hint shows');
   win.location.hash = '';
-  await waitFor(() => q('#start [data-share]'), 'home copy button');
+  await waitFor(() => q('#start .shareRow [data-share]'), 'home copy button');
   copied = '';
-  q('#start [data-share]').click();
+  q('#start .shareRow [data-share]').click();
   await sleep(50);
   check(/https?:\/\/\S+\/$/.test(copied) && q('#start .shareHint'), 'copy link on home page: site address is copied');
   delete win.navigator.clipboard;
@@ -188,9 +188,16 @@ async function dailyMode(){
   check(/10\s*\/\s*10/.test(q('#res .big').textContent) && !q('#res [data-a="retry"]') && q('#res .cd'), 'daily: full score, no second try today, countdown to the next puzzle');
   await waitFor(() => api.finished.length === sent + 1, 'daily result sent');
   check(api.finished.at(-1) === 'daily' && !q('#res .lbPanel .seg'), "daily: the result goes to today's board, which has no tabs");
+  // "Copy result" gives the same text on the results screen, on the home card and in "my record"
+  const copied = []; Object.defineProperty(win.navigator, 'clipboard', { configurable: true, value: { writeText: v => { copied.push(v); return win.Promise.resolve(); } } });
+  q('#res [data-share]').click();
   win.location.hash = '';
   await waitFor(() => q('#start .daily .sq'), 'daily card, done');
   check(!q('#start .daily a[href="#daily"]') && q('#start .daily .cd'), 'daily: after playing, the card shows the result and the countdown');
+  q('#start .daily [data-share]').click();
+  q('#start .daily [data-dlog]').click(); q('#res .dday [data-share]').click();
+  check(copied.length === 3 && copied.every(c => c === copied[0]) && /(🟩){10} 10\/10/u.test(copied[0]) && /#daily$/.test(copied[0]), 'daily: the result can be copied again from the home card and my record, the same text');
+  delete win.navigator.clipboard; q('#res [data-a="close"]').click();
   win.location.hash = 'daily';
   await waitFor(() => q('#res .dlog'), 'my record');
   check(q('#res .cal .now.hi') && /1/.test(q('#res .dlog .stats').textContent), 'daily: opening today again shows my record, with today in the calendar');
