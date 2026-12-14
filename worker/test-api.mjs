@@ -51,11 +51,19 @@ check(rows.filter(r => r.tag === a1.best.tag).length === 1, 'board: one row per 
 check(rows.every(r => !('player' in r)), 'board: player IDs are never sent out');
 check((await call('/board?b=nowhere')).error === 'board', 'board: unknown board is refused');
 
-for (const p of ['day', 'month']){
+for (const p of ['day', 'week', 'month']){
   const pr = (await call('/board?b=' + encodeURIComponent(B) + '&limit=100&period=' + p)).rows, jA = pr.findIndex(r => r.tag === a1.best.tag && r.name === 'Mika2'), jC = pr.findIndex(r => r.tag === c1.best.tag);
   check(jC >= 0 && jA > jC && pr.filter(r => r.tag === a1.best.tag).length === 1 && pr.every(r => !('player' in r)), `board (${p}): one row per player, higher score first, newest name`);
   check(a3[p] && a3[p].rank === jA + 1 && a3[p].total === pr.length, `finish: rank on the ${p} board (${a3[p] && a3[p].rank} of ${a3[p] && a3[p].total})`);
 }
+// daily challenge: only the first result of the day counts, and the board is always today's
+const dplay = async (player, pts, wait = 0) => { const s = await call('/start', { board: 'daily', player }); if (wait) await sleep(wait); return call('/finish', { token: s.token, player, name: 'Mika2', pts }); };
+const d1 = await dplay(A, 6, 200), d2 = await dplay(A, 10);
+check(d1.first && d1.best.pts === 6 && d1.rank >= 1 && d1.total >= 1, `daily: first result counts (${d1.best && d1.best.pts}/10, #${d1.rank} of ${d1.total})`);
+check(!d2.first && d2.best.pts === 6 && d2.best.ms === d1.best.ms, 'daily: a second, better result the same day is not counted');
+check((await dplay(A, 11)).error === 'score', 'daily: score above 10 is refused');
+const dr = (await call('/board?b=daily&limit=100&period=month')).rows;
+check(dr.filter(r => r.tag === a1.best.tag).length === 1 && dr.find(r => r.tag === a1.best.tag).pts === 6, "daily: the board is today's, one row per player");
 check((await call('/board?b=' + encodeURIComponent(B) + '&period=year')).error === 'period', 'board: unknown period is refused');
 
 const other = await fetch(API + '/board?b=' + encodeURIComponent(B), { headers: { Origin: 'https://example.com' } });

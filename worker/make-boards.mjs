@@ -9,7 +9,9 @@ const src = fs.readFileSync('../index.html', 'utf8');
 const MAPS = new Function('return ' + src.match(/const MAPS = (\[[\s\S]*?\r?\n\]);/)[1])();
 // starter mode asks a fixed number of places, whatever the map
 const EASY_N = +src.match(/const EASY_N = (\d+);/)[1];
-const boards = {};
+// the daily challenge: one board, today's results only; DAILY_N questions (10 until the game says otherwise)
+const DAILY_N = +((src.match(/const DAILY_N = (\d+);/) || [])[1] || 10);
+const boards = { daily: DAILY_N };
 for (const m of MAPS) {
   const R = JSON.parse(fs.readFileSync('../' + m.file, 'utf8'));
   for (const mode of m.modes) {

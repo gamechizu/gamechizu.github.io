@@ -23,9 +23,12 @@ other personal data are stored.
 - **Game ends** → `POST /finish`. Answer time = now − start time, measured by the server.
   The server keeps only the player's best (higher score, or the same score in less time) and
   answers with the rank.
-- **Today and this month**: `day_scores` keeps each player's best per day; `/board?period=day` or
-  `month` ranks from it. Days change at midnight in Hong Kong and Taiwan (UTC+8). `scores` is the
+- **Today, this week and this month**: `day_scores` keeps each player's best per day; `/board?period=day`,
+  `week` (from Monday) or `month` ranks from it. Days change at midnight in Hong Kong and Taiwan (UTC+8). `scores` is the
   all-time board.
+- **Daily challenge** (board `daily`): everyone gets the same puzzle each day (the game picks it from the
+  date). Only each player's first result of the day counts, only in `day_scores`, and a game started
+  before midnight cannot be finished after it. Its board is always today's.
 - **Same name, different people**: rows belong to the player ID, not the name, and the
   tag after the name comes from the player ID and the secret `TAG_SALT`, so nobody can take
   over someone else's row or copy their tag.
@@ -44,7 +47,7 @@ Create `.dev.vars` with the two lines shown in the table above.
 ## Testing locally
 ```sh
 npm run dev        # Worker on http://localhost:8787 (local database, nothing goes to Cloudflare)
-npm test           # in a second terminal: 37 checks, removes its own rows at the end
+npm test           # in a second terminal: 43 checks, removes its own rows at the end
 ```
 
 ## Going live (first time)

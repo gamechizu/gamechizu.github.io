@@ -1,7 +1,9 @@
 // Chizu leaderboard API: a Cloudflare Worker with a D1 database. See ../README.md.
 //   POST /start         {board, player}             -> {token}        (when a game starts)
-//   POST /finish        {token, player, name, pts}  -> {best, rank, total, ms, improved, day: {rank, total}, month: {rank, total}}
-//   GET  /board?b=<board>[&limit=50][&period=day|month] -> {board, max, rows: [{name, tag, pts, max, ms}]}  (no period: all time)
+//   POST /finish        {token, player, name, pts}  -> {best, rank, total, ms, improved, day, week, month: {rank, total}}
+//   GET  /board?b=<board>[&limit=50][&period=day|week|month] -> {board, max, rows: [{name, tag, pts, max, ms}]}  (no period: all time)
+// The daily challenge (board "daily") counts only each player's first result of the day, and has only
+// today's board: its /finish answers {best, rank, total, ms, improved, first, day} and /board is always today.
 //   POST /admin/delete  {tag, name?, board?}        (header "Authorization: Bearer <ADMIN_KEY>")
 // Errors come back as {error: "<code>"} with status 400 (401 for admin, 404 for unknown paths).
 import BOARDS from './boards.json';
@@ -9,6 +11,7 @@ import { badName } from './badwords.js';
 
 const PLAYER = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const MAX_RUN_MS = 6 * 3600e3; // a game must be finished within 6 hours
+const DAILY = 'daily';
 const isBoard = b => typeof b === 'string' && Object.hasOwn(BOARDS, b);
 
 export default {
@@ -61,9 +64,10 @@ function cleanName(s) {
   return { name };
 }
 
-// the boards of today and this month; the day changes at midnight in Hong Kong and Taiwan (UTC+8)
+// the boards of today, this week (from Monday) and this month; the day changes at midnight in Hong Kong and Taiwan (UTC+8)
 const dayOf = ms => new Date(ms + 8 * 3600e3).toISOString().slice(0, 10);
-const SINCE = { day: dayOf, month: ms => dayOf(ms).slice(0, 8) + '01' };
+const mondayOf = ms => { const d = new Date(ms + 8 * 3600e3); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
+const SINCE = { day: dayOf, week: mondayOf, month: ms => dayOf(ms).slice(0, 8) + '01' };
 // each player's best row on board ?1 since day ?2
 const PERIOD = `WITH p AS (SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY player ORDER BY pts DESC, ms ASC, created_at ASC) AS n
   FROM day_scores WHERE board = ?1 AND day >= ?2) WHERE n = 1) `;
@@ -91,6 +95,7 @@ async function finish({ token, player, name, pts }, env) {
   const nm = cleanName(name);
   if (nm.error) return nm;
   const tag = await tagOf(player, env);
+  if (run.board === DAILY) return finishDaily(run, player, nm.name, tag, pts, max, ms, now, env);
   await env.DB.batch([
     env.DB.prepare('UPDATE runs SET used = 1 WHERE token = ?1').bind(token),
     // keep only the player's best: a higher score, or the same score in less time
@@ -111,15 +116,31 @@ async function finish({ token, player, name, pts }, env) {
   const { rank } = await env.DB.prepare('SELECT COUNT(*) + 1 AS rank FROM scores WHERE board = ?1 AND (pts > ?2 OR (pts = ?2 AND ms < ?3))')
     .bind(run.board, best.pts, best.ms).first();
   const { total } = await env.DB.prepare('SELECT COUNT(*) AS total FROM scores WHERE board = ?1').bind(run.board).first();
-  const [day, month] = await Promise.all(['day', 'month'].map(p => periodRank(env, p, run.board, player, now)));
-  return { board: run.board, ms, improved: best.pts === pts && best.ms === ms, best, rank, total, day, month };
+  const [day, week, month] = await Promise.all(['day', 'week', 'month'].map(p => periodRank(env, p, run.board, player, now)));
+  return { board: run.board, ms, improved: best.pts === pts && best.ms === ms, best, rank, total, day, week, month };
+}
+
+// the daily challenge: today's puzzle only (a game started yesterday no longer counts), first result only
+async function finishDaily(run, player, name, tag, pts, max, ms, now, env) {
+  const day = dayOf(now);
+  if (dayOf(run.started_at) !== day) return { error: 'expired' };
+  const [, first] = await env.DB.batch([
+    env.DB.prepare('UPDATE runs SET used = 1 WHERE token = ?1').bind(run.token),
+    env.DB.prepare(`INSERT INTO day_scores (board, day, player, name, tag, pts, max, ms, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+      ON CONFLICT (board, day, player) DO NOTHING`).bind(DAILY, day, player, name, tag, pts, max, ms, now),
+    env.DB.prepare('UPDATE scores SET name = ?1 WHERE player = ?2 AND name <> ?1').bind(name, player),
+    env.DB.prepare('UPDATE day_scores SET name = ?1 WHERE player = ?2 AND name <> ?1').bind(name, player),
+  ]);
+  const best = await env.DB.prepare('SELECT name, tag, pts, max, ms FROM day_scores WHERE board = ?1 AND day = ?2 AND player = ?3').bind(DAILY, day, player).first();
+  const today = await periodRank(env, 'day', DAILY, player, now);
+  return { board: DAILY, ms, improved: false, first: first.meta.changes === 1, best, rank: today.rank, total: today.total, day: today };
 }
 
 async function board(url, env) {
   const b = url.searchParams.get('b');
   if (!isBoard(b)) return { error: 'board' };
   const limit = Math.min(Math.max(parseInt(url.searchParams.get('limit'), 10) || 50, 1), 100);
-  const period = url.searchParams.get('period');
+  const period = b === DAILY ? 'day' : url.searchParams.get('period');
   if (period && !Object.hasOwn(SINCE, period)) return { error: 'period' };
   const { results } = await (period
     ? env.DB.prepare(PERIOD + 'SELECT name, tag, pts, max, ms FROM p ORDER BY pts DESC, ms ASC, created_at ASC LIMIT ?3').bind(b, SINCE[period](Date.now()), limit)
