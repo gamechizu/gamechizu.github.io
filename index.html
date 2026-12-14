@@ -865,7 +865,7 @@ const easyPool = () => R.sets ? R.sets.basic.ids : R.areas.map(a => a.id);
 /* ---------- daily challenge: the same DAILY_N places for everyone, one map a day in turn ---------- */
 // The puzzle comes from the date alone, so every player gets the same one without asking a server.
 // Days change at midnight in Hong Kong and Taiwan (UTC+8), as on the leaderboard. Puzzle #1 is DAILY_FROM.
-const DAILY_N = 10, DAILY_FROM = '2026-12-08', DAILY_MAPS = ['japan', 'world', 'hongkong', 'taiwan', 'usa'];
+const DAILY_N = 10, DAILY_FROM = '2026-12-14', DAILY_MAPS = ['japan', 'world', 'hongkong', 'taiwan', 'usa'];
 const dayOf = (ms = Date.now()) => new Date(ms + 8 * 3600e3).toISOString().slice(0, 10);
 const dayAdd = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 const dayNo = d => Math.round((Date.parse(d) - Date.parse(DAILY_FROM)) / 864e5) + 1;

@@ -190,8 +190,12 @@ async function dailyMode(){
   win.location.hash = 'daily';
   await waitFor(() => q('#res .dlog'), 'my record');
   check(q('#res .cal .now.hi') && /1/.test(q('#res .dlog .stats').textContent), 'daily: opening today again shows my record, with today in the calendar');
-  // yesterday, as practice: the same puzzle every time, not sent to the leaderboard
+  // yesterday, as practice: the same puzzle every time, not sent to the leaderboard (from the day after puzzle #1)
   const y = q('#res .cal .now').previousElementSibling;
+  if (!y || y.tagName !== 'BUTTON' || y.disabled){
+    check([...doc.querySelectorAll('#res .cal button')].filter(b => +b.textContent < +q('#res .cal .now').textContent).every(b => b.disabled), 'daily: no puzzles before #1');
+    win.localStorage.removeItem('chizu-daily'); return;
+  }
   y.click(); const p = await waitFor(() => q('#res .dday a[href^="#daily/"]'), 'practice button'); p.click();
   await waitFor(() => q('#tray .chip'), 'practice tray');
   const first = [...doc.querySelectorAll('#tray .chip')].map(c => c.dataset.tok).sort().join();
