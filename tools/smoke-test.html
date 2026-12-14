@@ -171,11 +171,15 @@ async function leaderboard(){
 async function dailyMode(){
   win.localStorage.removeItem('chizu-daily');
   const answerAll = () => { for (let guard = 0; guard < 100; guard++){ const chip = q('#tray .chip'); if (!chip) break; chip.click(); tap(target(chip.dataset.tok)); } };
+  // names in English chosen on a map's menu must not carry over: the daily challenge follows the page language
+  await openMenu('japan'); q('[data-o="nameStyle"][data-v="en"]').click();
   win.location.hash = '';
   const go = await waitFor(() => q('#start .daily a[href="#daily"]'), 'daily card');
   check(/#\d+/.test(q('#start .daily small').textContent), "daily: the home page shows today's challenge");
   go.click();
   await waitFor(() => q('#tray .chip'), 'daily tray');
+  const en = q('#lang').value === 'en', names = [...doc.querySelectorAll('#tray .chip')].map(c => c.textContent);
+  check(names.every(n => en ? /^[\x20-\x7e]+$/.test(n) : /[\u3400-\u9fff]/.test(n)), 'daily: place names follow the page language, not the name choice of the menus (' + names[0] + ')');
   const asked = [...doc.querySelectorAll('#tray .chip')].map(c => c.dataset.tok).sort().join();
   check(doc.querySelectorAll('#tray .chip').length === 10 && q('#prog').textContent === '0/10' && doc.querySelectorAll('#map path.off').length > 0, 'daily: 10 places to answer, the rest grey');
   const sent = api.finished.length;
@@ -194,7 +198,8 @@ async function dailyMode(){
   const y = q('#res .cal .now').previousElementSibling;
   if (!y || y.tagName !== 'BUTTON' || y.disabled){
     check([...doc.querySelectorAll('#res .cal button')].filter(b => +b.textContent < +q('#res .cal .now').textContent).every(b => b.disabled), 'daily: no puzzles before #1');
-    win.localStorage.removeItem('chizu-daily'); return;
+    win.localStorage.removeItem('chizu-daily');
+    await openMenu('japan'); q('[data-o="nameStyle"][data-v="native"]').click(); return;
   }
   y.click(); const p = await waitFor(() => q('#res .dday a[href^="#daily/"]'), 'practice button'); p.click();
   await waitFor(() => q('#tray .chip'), 'practice tray');
@@ -207,6 +212,7 @@ async function dailyMode(){
   check([...doc.querySelectorAll('#tray .chip')].map(c => c.dataset.tok).sort().join() === first, 'daily: the same day always has the same places');
   q('#quit').click();
   win.localStorage.removeItem('chizu-daily');
+  await openMenu('japan'); q('[data-o="nameStyle"][data-v="native"]').click();
 }
 
 // link preview pages and images made by build-pages.mjs

@@ -542,7 +542,7 @@ const TRAPS = [['08', 'いばらぎけん', 'Ibaragi'], ['44', 'おおわけけ�
   ['25', 'じがけん', 'Jiga'], ['24', 'みしげけん', 'Mishige'], ['09', 'とちきけん', 'Tochiki'], ['04', 'みやしろけん', 'Miyashiro'], ['39', 'たかちけん', 'Takachi'], ['12', 'せんばけん', 'Senba'], ['28', 'へいこけん', 'Heiko']];
 const isTrap = id => id[0] === '~';
 // world country names follow the page language; other maps use the native / English option
-const nameOf = o => R && R.sets ? (lang === 'ja' ? o.ja : lang === 'en' ? o.en : hkNames() && o.hk || o.name) : opt.nameStyle === 'en' ? o.en : o.name;
+const nameOf = o => R && R.sets ? (lang === 'ja' ? o.ja : lang === 'en' ? o.en : hkNames() && o.hk || o.name) : (S.mode === 'daily' ? lang === 'en' : opt.nameStyle === 'en') ? o.en : o.name; // the daily challenge has no name choice: it follows the page language
 const readOf = a => opt.readStyle === 'romaji' ? a.en : a.kana;
 const tokenText = id => { if (isTrap(id)){ const tr = TRAPS[+id.slice(1)]; return opt.readStyle === 'romaji' ? tr[2] : tr[1]; } const o = byId[id]; return S.mode === 'reading' ? readOf(o) : nameOf(o); };
 
