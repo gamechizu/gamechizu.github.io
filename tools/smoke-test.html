@@ -244,6 +244,12 @@ async function dailyMode(){
   win.location.hash = '';
   const go = await waitFor(() => q('#start .daily a[href="#daily"]'), 'daily card');
   check(/#\d+/.test(q('#start .daily small').textContent), "daily: the home page shows today's challenge");
+  // the board can be seen before playing
+  const askedBoard = api.asked.length;
+  q('#start .daily [data-lb="daily"]').click();
+  await waitFor(() => api.asked.length > askedBoard && q('#res .lbPanel'), 'daily board');
+  check(!q('#resVeil').hidden && !q('#res .lbPanel .seg') && !win.localStorage.getItem('chizu-daily'), "daily: today's board opens before playing");
+  q('#res [data-a="close"]').click();
   go.click();
   await waitFor(() => q('#tray .chip'), 'daily tray');
   const en = q('#lang').value === 'en', names = [...doc.querySelectorAll('#tray .chip')].map(c => c.textContent);

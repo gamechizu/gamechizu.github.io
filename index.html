@@ -952,7 +952,7 @@ function dailyCard(){
   const d = dayOf(), r = dailyLog()[d], st = streaks();
   return `<div class="daily"><div class="dtx"><small>${esc(dailyTitle(d))}</small><h3>${esc(t('dailyToday', { map: dailyMap(d).title[lang] }))}</h3>
     <p>${r ? `${esc(t('doneToday', { pts: r.pts, max: r.max }))} ${sqHtml(r.sq)} · ${esc(t('next'))} <span class="cd">${untilTomorrow()}</span>` : esc(t('dailyD', { n: DAILY_N }))}${st.now ? ' · ' + esc(t('streak', { n: st.now })) : ''}</p></div>
-    <div class="acts">${r ? `<button class="btn pri" type="button" data-lb="daily">${esc(t('lbTitle'))}</button>${shareBtn(d)}` : `<a class="btn pri" href="#daily">${esc(t('dailyGo'))}</a>`}<button class="btn" type="button" data-dlog="">${esc(t('myLog'))}</button></div><div class="shareBox"></div></div>`;
+    <div class="acts">${r ? `<button class="btn pri" type="button" data-lb="daily">${esc(t('lbTitle'))}</button>${shareBtn(d)}` : `<a class="btn pri" href="#daily">${esc(t('dailyGo'))}</a><button class="btn" type="button" data-lb="daily">${esc(t('lbTitle'))}</button>`}<button class="btn" type="button" data-dlog="">${esc(t('myLog'))}</button></div><div class="shareBox"></div></div>`;
 }
 // "my record": numbers, how the scores spread, and a calendar (Monday first) to look back or practise
 let dlSel = '';
