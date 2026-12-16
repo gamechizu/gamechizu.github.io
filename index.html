@@ -76,36 +76,37 @@ select.hbtn option{color:#13263a}
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
 .mapbox{position:relative;min-height:0;overflow:hidden;background:var(--sea) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Cpath d='M0 20a20 20 0 0 1 40 0M-20 10a20 20 0 0 1 40 0M20 10a20 20 0 0 1 40 0' fill='none' stroke='%237fa7c4' stroke-opacity='.3'/%3E%3C/svg%3E")}
 #map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;display:block}
-#map path.a{fill:var(--land);stroke:#55606a;stroke-width:.7;vector-effect:non-scaling-stroke;stroke-linejoin:round;transition:fill .15s}
-#map path.a.g0{fill:#f3ecf7}#map path.a.g1{fill:#f6efdf}#map path.a.g2{fill:#e9f3e4}#map path.a.g3{fill:#eef4dc}
-#map path.a.g4{fill:#fbefdc}#map path.a.g5{fill:#f8e8e1}#map path.a.g6{fill:#fbe9ee}#map path.a.g7{fill:#f8e4dd}
-#map path.a.on{fill:#a9cbe8}
-#map path.a.hot{stroke:var(--accent);stroke-width:2.4}
-#map path.a.src{opacity:.45}
-#map path.a.focus{fill:#ffd36b;stroke:var(--accent);stroke-width:2.4}
-#map path.a.ok{fill:#9fdcbc}#map path.a.bad{fill:#f7aa9b}
-#map path.a.off{fill:#dedad2;stroke-width:.4}
-#map path.land{fill:#f7f4ec;stroke:#c3ccd3;stroke-width:.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-#map .ln{fill:none;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-#map .ln.dim{opacity:.16}
-#map circle.st{fill:#fff;stroke:#2c3a46;stroke-width:2;vector-effect:non-scaling-stroke}
-#map circle.st.dim{opacity:.3}
-#map circle.st.on{fill:#3d7cc9}
-#map circle.st.hot{stroke:var(--accent);stroke-width:4}
-#map circle.st.src{opacity:.35}
-#map circle.st.ok{fill:#2fae6e}#map circle.st.bad{fill:#e2462f}
-#map circle.hit{fill:transparent}
-#map path.a,#map circle.st,#map text{transform-box:fill-box;transform-origin:center}
+/* #mapg is the group of map shapes inside #map: the magnifier shows a copy of it, where only these names match */
+#mapg path.a{fill:var(--land);stroke:#55606a;stroke-width:.7;vector-effect:non-scaling-stroke;stroke-linejoin:round;transition:fill .15s}
+#mapg path.a.g0{fill:#f3ecf7}#mapg path.a.g1{fill:#f6efdf}#mapg path.a.g2{fill:#e9f3e4}#mapg path.a.g3{fill:#eef4dc}
+#mapg path.a.g4{fill:#fbefdc}#mapg path.a.g5{fill:#f8e8e1}#mapg path.a.g6{fill:#fbe9ee}#mapg path.a.g7{fill:#f8e4dd}
+#mapg path.a.on{fill:#a9cbe8}
+#mapg path.a.hot{stroke:var(--accent);stroke-width:2.4}
+#mapg path.a.src{opacity:.45}
+#mapg path.a.focus{fill:#ffd36b;stroke:var(--accent);stroke-width:2.4}
+#mapg path.a.ok{fill:#9fdcbc}#mapg path.a.bad{fill:#f7aa9b}
+#mapg path.a.off{fill:#dedad2;stroke-width:.4}
+#mapg path.land{fill:#f7f4ec;stroke:#c3ccd3;stroke-width:.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#mapg .ln{fill:none;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#mapg .ln.dim{opacity:.16}
+#mapg circle.st{fill:#fff;stroke:#2c3a46;stroke-width:2;vector-effect:non-scaling-stroke}
+#mapg circle.st.dim{opacity:.3}
+#mapg circle.st.on{fill:#3d7cc9}
+#mapg circle.st.hot{stroke:var(--accent);stroke-width:4}
+#mapg circle.st.src{opacity:.35}
+#mapg circle.st.ok{fill:#2fae6e}#mapg circle.st.bad{fill:#e2462f}
+#mapg circle.hit{fill:transparent}
+#mapg path.a,#mapg circle.st,#map text{transform-box:fill-box;transform-origin:center}
 #map [data-id]:focus{outline:none}
 #map text.sl{text-anchor:start}
 #map text.giv{fill:#6f6a60;font-weight:500}
-#map .lmg text{fill:#56636f;font-weight:500;stroke-width:3px;text-anchor:start}
-#map .lmg path{fill:#7f9470;stroke:#fff;stroke-width:1}
-#map .lmg circle{fill:#c98a35;stroke:#fff;stroke-width:1}
-#map .lmg .lm-w text{fill:#3a77a8;font-style:italic;letter-spacing:.12em;text-anchor:middle;stroke:none}
-#map .lmg .lm-x text{fill:#7d8a96;letter-spacing:.2em;text-anchor:middle}
-#map .inset{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
-#map text{fill:#13263a;stroke:#fffdf6;stroke-width:3px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;pointer-events:none;font-weight:700}
+#mapg .lmg text{fill:#56636f;font-weight:500;stroke-width:3px;text-anchor:start}
+#mapg .lmg path{fill:#7f9470;stroke:#fff;stroke-width:1}
+#mapg .lmg circle{fill:#c98a35;stroke:#fff;stroke-width:1}
+#mapg .lmg .lm-w text{fill:#3a77a8;font-style:italic;letter-spacing:.12em;text-anchor:middle;stroke:none}
+#mapg .lmg .lm-x text{fill:#7d8a96;letter-spacing:.2em;text-anchor:middle}
+#mapg .inset{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+#map text,#mapg text{fill:#13263a;stroke:#fffdf6;stroke-width:3px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;pointer-events:none;font-weight:700}
 #map text .r{fill:#a2321f}
 #map text.badt{fill:#a2321f}
 .zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:1}
@@ -139,6 +140,10 @@ aside{background:var(--panel);border-inline-start:1px solid var(--line);display:
 .tray.still .chip{touch-action:none}
 .chip.sel{background:var(--accent);border-color:var(--accent);color:#fff}
 .chip.lift{transform:scale(1.08);box-shadow:0 6px 16px #0003}
+/* magnifier above the finger while dragging on touch; the dot marks the exact spot */
+.loupe{position:fixed;z-index:49;width:120px;height:120px;border-radius:50%;overflow:hidden;pointer-events:none;background:var(--sea);border:3px solid var(--accent);box-shadow:0 10px 24px #0005}
+.loupe svg{display:block;width:100%;height:100%}
+.loupe::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1.5px #fff}
 .ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-130%);background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 10px 24px #0004}
 .done{margin:auto;text-align:center;color:var(--muted);padding:20px}
 .done b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
@@ -318,7 +323,7 @@ const MAPS = [
     lead: { zh: '把日本 47 個都道府縣放回地圖上。地圖上不會顯示名稱。', ja: '日本の47都道府県を地図に戻そう。地図には名前が表示されません。', en: 'Put Japan\'s 47 prefectures back on the map. The map shows no names.' },
     noun: { zh: '都道府縣', ja: '都道府県', en: 'prefecture' },
     credit: { zh: '地圖資料：國土地理院「地球地圖日本」', ja: '地図データ：国土地理院「地球地図日本」', en: 'Map data: GSI Japan, Global Map Japan' } },
-  { id: 'taiwan', file: 'taiwan.json', artY: 56, modes: ['place'], native: { zh: '中文', ja: '中国語', en: 'Chinese' },
+  { id: 'taiwan', file: 'taiwan.json', artY: 56, tiny: ['C', 'I', 'O', 'Z'], modes: ['place'], native: { zh: '中文', ja: '中国語', en: 'Chinese' },
     title: { zh: '台灣 22 縣市', ja: '台湾の22県市', en: 'Taiwan · 22 counties and cities' },
     lead: { zh: '台灣的 22 個縣市在哪裡？金門和馬祖在左上角的框裡。地圖上不會顯示名稱。', ja: '台湾の22の県・市はどこ？金門と馬祖は左上の枠の中です。地図には名前が表示されません。', en: 'Where are Taiwan\'s 22 counties and cities? Kinmen and Matsu are in the boxes at the top left. The map shows no names.' },
     noun: { zh: '縣市', ja: '県・市', en: 'county and city' },
@@ -479,7 +484,8 @@ function buildMap(){
     g.appendChild(p);
     if (!mtr){
       // tap targets for tiny areas go above all areas so that neighbours drawn later do not cover them
-      if (a.hit) hg.insertAdjacentHTML('beforeend', `<circle cx="${a.lx}" cy="${a.ly}" r="${a.hit}" fill="transparent" data-id="${a.id}" data-hit="${a.hit}"/>`);
+      const hit = a.hit || (M.tiny && M.tiny.includes(a.id) ? 1 : 0);
+      if (hit) hg.insertAdjacentHTML('beforeend', `<circle cx="${a.lx}" cy="${a.ly}" r="${hit}" fill="transparent" data-id="${a.id}" data-hit="${hit}"/>`);
       const tx = document.createElementNS(NS, 'text'); tx.setAttribute('x', a.lx); tx.setAttribute('y', a.ly); lg.appendChild(tx); labels[a.id] = tx;
     }
   }
@@ -502,6 +508,7 @@ function buildMap(){
     g.appendChild(hits);
   }
   g.appendChild(hg);
+  g.id = 'mapg'; // the magnifier shows this group again: the map without its labels
   svg.append(g, lg);
   // keyboard: only one target is in the tab order (roving tabindex), and only during a game
   const k0 = S.mode && svg.querySelector('[data-id][tabindex]'); if (k0) k0.tabIndex = 0;
@@ -607,11 +614,11 @@ function drawLabels(){
 function sizePoints(){
   if (!R) return;
   const s = scr();
-  // world: tap circles of tiny countries keep at least 9 px on screen
+  // tap circles of tiny places keep at least 9 px on screen (12 px in Taiwan, where they are further apart)
   // but stay clear of the middle of the places around them (Rhode Island must not cover Connecticut)
-  if (R.sets) svg.querySelectorAll('circle[data-hit]').forEach(c => {
+  if (R.sets || M.tiny) svg.querySelectorAll('circle[data-hit]').forEach(c => {
     const o = byId[c.dataset.id], near = Math.min(...S.targets.filter(id => id !== o.id).map(id => Math.hypot(byId[id].lx - o.lx, byId[id].ly - o.ly)));
-    c.setAttribute('r', Math.max(+c.dataset.hit, Math.min(9 / s, near * .6)));
+    c.setAttribute('r', Math.max(+c.dataset.hit, Math.min((M.tiny ? 12 : 9) / s, near * .6)));
   });
   if (!R.points || S.mode !== 'mtr') return;
   for (const p of R.points){ const c = els[p.id]; if (c) c.setAttribute('r', (c.classList.contains('dim') ? 3 : 5.5) / s); }
@@ -635,7 +642,7 @@ svg.addEventListener('pointerdown', e => {
   svg.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   const el = e.target.closest && e.target.closest('[data-id]'), id = S.mode === 'mtr' ? hitAt(e.clientX, e.clientY) : el ? el.dataset.id : null;
   if (gest){ clearTimeout(gest.timer); if (gest.mv) finishMv(false); }
-  gest = { id, x: e.clientX, y: e.clientY, vb: { ...vb }, moved: ptrs.size > 1, pinch: null, hold: e.pointerType !== 'mouse' && vb.w < fitW * .99, pid: e.pointerId };
+  gest = { id, x: e.clientX, y: e.clientY, vb: { ...vb }, moved: ptrs.size > 1, pinch: null, touch: e.pointerType !== 'mouse', hold: e.pointerType !== 'mouse' && vb.w < fitW * .99, pid: e.pointerId };
   // a placed answer can be picked up and moved: at once, or after a long press on touch while zoomed in (a drag pans the map then)
   if (ptrs.size === 1 && isTarget(id) && S.placed[id] && S.mode !== 'type' && !S.checked){
     gest.pick = id;
@@ -643,6 +650,21 @@ svg.addEventListener('pointerdown', e => {
     else gest.timer = setTimeout(() => { if (gest && gest.pick === id && !gest.moved && ptrs.size === 1){ gest.ready = true; setHot(id); try { navigator.vibrate && navigator.vibrate(15); } catch (er) {} } }, 280);
   }
 });
+// magnifier while dragging on touch: the finger hides small places. loupe() takes it away
+let lens = null;
+function loupe(x, y){
+  const b = svg.getBoundingClientRect();
+  if (x == null || x < b.left || x > b.right || y < b.top || y > b.bottom){ if (lens) lens.remove(); lens = null; return; }
+  if (!lens){
+    lens = document.createElement('div'); lens.className = 'loupe'; lens.setAttribute('aria-hidden', 'true');
+    lens.innerHTML = '<svg><use href="#mapg"/></svg>'; document.body.appendChild(lens);
+  }
+  const D = 120, w = D / (scr() * 3), p = toSvg(x, y), up = y - D - 62; // 62: the dragged name sits between finger and magnifier
+  lens.firstChild.setAttribute('viewBox', `${p.x - w / 2} ${p.y - w / 2} ${w} ${w}`);
+  // no room above: go beside the finger, on the side with more space
+  const side = up < 6, lx = side ? x + (x > innerWidth / 2 ? -1 : 1) * (D / 2 + 70) : x;
+  lens.style.left = Math.min(Math.max(lx - D / 2, 6), innerWidth - D - 6) + 'px'; lens.style.top = Math.max(up, 6) + 'px';
+}
 function startMv(x, y){
   const tok = S.placed[gest.pick], g = document.createElement('div');
   g.className = 'chip ghost'; g.textContent = tokenText(tok); document.body.appendChild(g);
@@ -660,10 +682,10 @@ function hitAt(x, y){
     return best;
   }
   const el = document.elementFromPoint(x, y), p = el && el.closest && el.closest('#map [data-id]'); return p && isTarget(p.dataset.id) ? p.dataset.id : null; }
-function moveMv(x, y){ gest.mv.g.style.left = x + 'px'; gest.mv.g.style.top = y + 'px'; setHot(hitAt(x, y)); }
+function moveMv(x, y){ gest.mv.g.style.left = x + 'px'; gest.mv.g.style.top = y + 'px'; setHot(hitAt(x, y)); if (gest.touch) loupe(x, y); }
 function finishMv(drop){
   const from = gest.pick, to = hot;
-  gest.mv.g.remove(); els[from].classList.remove('src'); setHot(null); gest.mv = null;
+  loupe(); gest.mv.g.remove(); els[from].classList.remove('src'); setHot(null); gest.mv = null;
   if (!drop) return;
   const tok = S.placed[from];
   if (to && to !== from){ const other = S.placed[to]; S.placed[to] = tok; if (other) S.placed[from] = other; else delete S.placed[from]; }
@@ -804,14 +826,14 @@ const trayStill = () => tray.classList.toggle('still', tray.scrollHeight <= tray
 new ResizeObserver(trayStill).observe(tray);
 tray.addEventListener('pointerdown', e => {
   const c = e.target.closest('.chip'); if (!c || S.checked) return;
-  drag = { tok: c.dataset.tok, el: c, x: e.clientX, y: e.clientY, active: false, hold: e.pointerType !== 'mouse' && !tray.classList.contains('still'), pid: e.pointerId, timer: 0 };
+  drag = { tok: c.dataset.tok, el: c, x: e.clientX, y: e.clientY, active: false, touch: e.pointerType !== 'mouse', hold: e.pointerType !== 'mouse' && !tray.classList.contains('still'), pid: e.pointerId, timer: 0 };
   if (drag.hold) drag.timer = setTimeout(() => { if (drag && !drag.cancel) startDrag(e.clientX, e.clientY); }, 220);
 });
 function startDrag(x, y){
   drag.active = true; drag.el.classList.add('lift');
   const g = document.createElement('div'); g.className = 'chip ghost'; g.textContent = drag.el.textContent; document.body.appendChild(g); drag.ghost = g; moveGhost(x, y);
 }
-function moveGhost(x, y){ drag.ghost.style.left = x + 'px'; drag.ghost.style.top = y + 'px'; setHot(hitAt(x, y)); }
+function moveGhost(x, y){ drag.ghost.style.left = x + 'px'; drag.ghost.style.top = y + 'px'; setHot(hitAt(x, y)); if (drag.touch) loupe(x, y); }
 window.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.pid) return;
   const d = Math.hypot(e.clientX - drag.x, e.clientY - drag.y);
@@ -827,7 +849,7 @@ const endDrag = e => {
   clearTimeout(drag.timer);
   const d = drag; drag = null;
   if (d.active){
-    d.ghost.remove(); d.el.classList.remove('lift');
+    loupe(); d.ghost.remove(); d.el.classList.remove('lift');
     const id = hot; setHot(null);
     if (id && e.type === 'pointerup') place(id, d.tok);
   } else if (!d.cancel && e.type === 'pointerup'){

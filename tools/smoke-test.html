@@ -75,10 +75,11 @@ function tap(el){
   el.dispatchEvent(new win.PointerEvent('pointerdown', o)); el.dispatchEvent(new win.PointerEvent('pointerup', o));
 }
 // a finger drag from one point to another, after holding still for `hold` ms
-async function swipe(el, from, to, hold = 0){
+async function swipe(el, from, to, hold = 0, during){
   const ev = (type, p) => el.dispatchEvent(new win.PointerEvent(type, { bubbles: true, pointerId: 7, pointerType: 'touch', clientX: p[0], clientY: p[1] }));
   ev('pointerdown', from); if (hold) await sleep(hold);
   for (const k of [.3, .7, 1]) ev('pointermove', [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k]);
+  if (during) during();
   ev('pointerup', to);
 }
 const middle = el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
@@ -119,6 +120,27 @@ async function touchDrags(){
   q('#zfit').click(); const held = n(); await swipe(target(b), spot(b), spot(b));
   doc.defaultView.frameElement.height = 700;
   check(held === 1 && n() === 0, 'touch: a tap still takes a placed answer back');
+}
+
+// phone: Chiayi City is about 11 x 8 px and lies inside Chiayi County
+async function smallPlaces(){
+  const chip = id => q(`#tray .chip[data-tok="${id}"]`), on = id => target(id).classList.contains('on');
+  await openMenu('taiwan'); q('[data-start="place"]').click(); await waitFor(() => chip('I'), 'tray'); await sleep(200);
+  const tw = await fetch('../taiwan.json').then(r => r.json()), m = q('#map').getScreenCTM();
+  const at = (id, dx = 0, dy = 0) => { const a = tw.areas.find(x => x.id === id); return [a.lx * m.a + m.e + dx, a.ly * m.d + m.f + dy]; };
+  const hit = p => { const el = doc.elementFromPoint(...p); return el && el.dataset.id; };
+  check([[9, 0], [-9, 0], [0, 9], [0, -9]].every(d => hit(at('I', ...d)) === 'I'), 'phone: Chiayi City takes a tap up to 9 px off');
+  const miss = tw.areas.filter(a => hit(at(a.id)) !== a.id).map(a => a.name);
+  check(!miss.length, 'phone: the middle of every county and city of Taiwan takes that place' + (miss.length ? ', but not ' + miss.join(', ') : ''));
+  // the magnifier shows a copy of the map outside #map: its colours must not depend on #map
+  const copy = doc.createElementNS('http://www.w3.org/2000/svg', 'svg'); copy.append(q('#mapg').cloneNode(true)); doc.body.append(copy);
+  const fill = el => win.getComputedStyle(el).fill;
+  check(fill(copy.querySelector('path[data-id="I"]')) === fill(q('#map path[data-id="I"]')), 'the map shapes keep their colours in the magnifier'); copy.remove();
+  let seen = null;
+  await swipe(chip('I'), middle(chip('I')), at('I', 8, 0), 300, () => { const l = q('.loupe'); seen = l && { text: l.textContent, hot: target('I').classList.contains('hot'), box: l.getBoundingClientRect() }; });
+  const p = at('I', 8, 0), clear = seen && (seen.box.bottom < p[1] - 20 || seen.box.right < p[0] - 20 || seen.box.left > p[0] + 20);
+  check(seen && !seen.text && seen.hot && clear && seen.box.left >= 0 && seen.box.right <= 390 && !q('.loupe'), 'touch: a magnifier without names shows while dragging, clear of the finger, and goes away');
+  check(on('I') && !on('Q'), 'touch: a name dropped 8 px off Chiayi City lands in the city, not in the county');
 }
 
 // go through the home page so that the hash always changes
@@ -423,6 +445,7 @@ async function run(){
       const el = doc.elementFromPoint(a.lx * m.a + m.e, a.ly * m.d + m.f); return !el || el.dataset.id !== a.id; }).map(a => a.en);
     check(!miss.length, 'phone width 390px: the middle of every state takes that state' + (miss.length ? ', but not ' + miss.join(', ') : ''));
     await touchDrags();
+    await smallPlaces();
   } catch (er) {
     check(false, 'test stopped: ' + er.message);
   } finally {
