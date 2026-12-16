@@ -74,7 +74,53 @@ function tap(el){
   const b = el.getBoundingClientRect(), o = { bubbles: true, pointerId: 7, pointerType: 'mouse', clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 };
   el.dispatchEvent(new win.PointerEvent('pointerdown', o)); el.dispatchEvent(new win.PointerEvent('pointerup', o));
 }
+// a finger drag from one point to another, after holding still for `hold` ms
+async function swipe(el, from, to, hold = 0){
+  const ev = (type, p) => el.dispatchEvent(new win.PointerEvent(type, { bubbles: true, pointerId: 7, pointerType: 'touch', clientX: p[0], clientY: p[1] }));
+  ev('pointerdown', from); if (hold) await sleep(hold);
+  for (const k of [.3, .7, 1]) ev('pointermove', [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k]);
+  ev('pointerup', to);
+}
+const middle = el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+// a point on the map where a tap hits this place
+function spot(id){
+  const b = target(id).getBoundingClientRect();
+  for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++){
+    const p = [b.left + b.width * ((i * 5) % 12) / 12, b.top + b.height * ((j * 5) % 12) / 12], el = doc.elementFromPoint(...p);
+    if (el && el.dataset.id === id) return p;
+  }
+  return null;
+}
 const target = id => q(`#map [data-id="${CSS.escape(id)}"]`);
+// phone: names and placed answers move at once when nothing can scroll or pan, otherwise after a long press
+async function touchDrags(){
+  const n = () => +q('#prog').textContent.split('/')[0], chips = () => [...doc.querySelectorAll('#tray .chip')];
+  await openMenu('japan'); q('[data-start="place"]').click(); await waitFor(() => chips().length, 'tray'); await sleep(200);
+  let c = chips()[0];
+  const full = !q('#tray').classList.contains('still') && q('#sideHint').offsetHeight > 0;
+  await swipe(c, middle(c), spot('13') || spot('01')); const quick = n();
+  c = chips()[0]; await swipe(c, middle(c), spot('01'), 300);
+  check(full && quick === 0 && n() === 1, 'touch: a long list of names needs a long press, so that it can still scroll');
+
+  doc.defaultView.frameElement.height = 780; // tall enough for the 10 names of the daily challenge in every language
+  win.localStorage.removeItem('chizu-daily');
+  win.location.hash = ''; await waitFor(() => q('#start .daily a[href="#daily"]'), 'daily card');
+  win.location.hash = 'daily'; await waitFor(() => chips().length === 10, 'daily tray'); await sleep(200);
+  check(q('#sideHint').offsetHeight === 0, 'phone: no hint in the daily challenge, to make room for the names');
+  const ids = chips().map(x => x.dataset.tok).filter(spot), [a, b] = ids;
+  c = chips().find(x => x.dataset.tok === a); await swipe(c, middle(c), spot(a));
+  check(q('#tray').classList.contains('still') && win.getComputedStyle(c = chips()[0]).touchAction === 'none' && n() === 1, 'touch: a short list of names drags at once');
+  const map = q('#map'), box = () => map.getAttribute('viewBox'), v0 = box();
+  const name = () => target(b).getAttribute('class') + '|' + target(a).getAttribute('class'), before = name();
+  await swipe(target(a), spot(a), spot(b)); const moved = name() !== before && n() === 1 && box() === v0;
+  q('#zin').click(); const v1 = box(), after = name(), p = spot(b) || spot(a);
+  await swipe(target(b), p, [p[0] + 40, p[1] + 30]);
+  check(moved && box() !== v1 && name() === after, 'touch: a placed answer moves at once, but zoomed in the same drag pans the map');
+  q('#zfit').click(); const held = n(); await swipe(target(b), spot(b), spot(b));
+  doc.defaultView.frameElement.height = 700;
+  check(held === 1 && n() === 0, 'touch: a tap still takes a placed answer back');
+}
+
 // go through the home page so that the hash always changes
 async function openMenu(map, line){
   win.location.hash = '';
@@ -376,6 +422,7 @@ async function run(){
     const m = q('#map').getScreenCTM(), usa = await fetch('../usa.json').then(r => r.json()), miss = usa.areas.filter(a => usa.sets.basic.ids.includes(a.id)).filter(a => {
       const el = doc.elementFromPoint(a.lx * m.a + m.e, a.ly * m.d + m.f); return !el || el.dataset.id !== a.id; }).map(a => a.en);
     check(!miss.length, 'phone width 390px: the middle of every state takes that state' + (miss.length ? ', but not ' + miss.join(', ') : ''));
+    await touchDrags();
   } catch (er) {
     check(false, 'test stopped: ' + er.message);
   } finally {

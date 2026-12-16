@@ -136,6 +136,7 @@ aside{background:var(--panel);border-inline-start:1px solid var(--line);display:
 .tray{flex:1;overflow-y:auto;padding:12px 14px 20px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
 .chip{border:1px solid var(--line);background:var(--chip);border-radius:12px;padding:8px 12px;min-height:42px;font-size:16px;font-weight:700;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 1px 0 var(--line)}
 @media (hover:hover){.chip:hover{border-color:var(--accent)}}
+.tray.still .chip{touch-action:none}
 .chip.sel{background:var(--accent);border-color:var(--accent);color:#fff}
 .chip.lift{transform:scale(1.08);box-shadow:0 6px 16px #0003}
 .ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-130%);background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 10px 24px #0004}
@@ -166,6 +167,8 @@ aside{background:var(--panel);border-inline-start:1px solid var(--line);display:
   .status{left:8px;top:8px}
   header{padding:6px 10px;gap:6px}.logo{font-size:17px}.logo i{width:26px;height:26px;font-size:13px}.pill{padding:3px 9px;font-size:13px}
 }
+/* daily challenge on phones: no hint, so that the 10 names fit without scrolling and can be dragged at once */
+@media (max-width:640px){#sideHint.daily10{display:none}.tray{padding-bottom:12px}}
 @media (max-width:384px){#quit span{display:none}}
 @media (max-width:449px){:lang(ja) #quit span{display:none}}
 </style>
@@ -338,7 +341,7 @@ const T = {
     easy:'放名稱（入門）',easyD:'已經幫你放好 {given} 個，把剩下的 {n} 個名稱拖到正確的位置。',
     place:'放名稱',placeD:'把 {n} 個{noun}的名稱拖到地圖上正確的位置。',reading:'配讀音',readingD:'地圖會顯示名稱，把讀音拖到每個都道府縣上。',type:'打字作答（達人）',typeD:'逐個都道府縣輸入名稱和讀音。',
     landmarks:'顯示地標（太平山頂、廟街…）',mtr:'港鐵站',mtrD:'選一條綫，把站名拖到地圖上的車站。',line:'綫路',allLines:'全部綫',stations:'{n} 站',
-    en:'英文',kana:'平假名',romaji:'羅馬拼音',start:'開始',best:'最佳',check:'對答案',hint:'拖曳到地圖，或先點名稱再點地圖。地圖上的答案可以拖到別處修改（手機請長按），點一下則取回。',
+    en:'英文',kana:'平假名',romaji:'羅馬拼音',start:'開始',best:'最佳',check:'對答案',hint:'拖曳到地圖，或先點名稱再點地圖。地圖上的答案可以拖到別處修改（手機放大地圖時請長按），點一下則取回。',
     hint3:'點地圖上任何地方都可以跳過去作答。',hintZoom:'車站密集的地方，先放大地圖會比較好放。',name:'名稱（漢字）',read:'讀音（平假名或羅馬拼音）',prev:'上一個',next:'下一個',filled:'已填 {n}/{N}',alldone:'全部放好了',alldone2:'點上方的「對答案」看看分數。',
     which:'這是哪裡？',placed:'這裡放的是：{x}',empty:'未放',score:'分數',time:'時間',retry:'再玩一次',seeMap:'看地圖',menu:'其他玩法',traps:'※ 會混入 1–2 個陷阱讀音',trapNote:'（常見錯讀）',trapOk:'成功避開陷阱',trapBad:'中了陷阱',
     you:'你答',right:'正確',namePts:'名稱',readPts:'讀音',lenient:'接受中文字形（縣、廣、兒…）',blank:'（空白）',newBest:'新紀錄！',
@@ -363,7 +366,7 @@ const T = {
     easy:'名前を置く（入門）',easyD:'{given}か所はもう置いてあります。残り{n}の名前を正しい場所にドラッグ。',
     place:'名前を置く',placeD:'{n}の{noun}の名前を地図の正しい場所にドラッグ。',reading:'読みを合わせる',readingD:'名前が表示された地図に、読みをドラッグ。',type:'入力で答える（達人）',typeD:'都道府県ごとに名前と読みを入力。',
     landmarks:'ランドマークを表示（ビクトリア・ピーク、廟街…）',mtr:'MTRの駅',mtrD:'路線を選んで、駅名を地図上の駅にドラッグ。',line:'路線',allLines:'全路線',stations:'{n} 駅',
-    en:'英語',kana:'ひらがな',romaji:'ローマ字',start:'スタート',best:'ベスト',check:'答え合わせ',hint:'地図にドラッグ、または名前→地図の順にタップ。置いた答えは地図上でドラッグして移動（スマホは長押し）、タップで戻せます。',
+    en:'英語',kana:'ひらがな',romaji:'ローマ字',start:'スタート',best:'ベスト',check:'答え合わせ',hint:'地図にドラッグ、または名前→地図の順にタップ。置いた答えは地図上でドラッグして移動（スマホで拡大中は長押し）、タップで戻せます。',
     hint3:'地図のどこでもタップするとその場所に移動します。',hintZoom:'駅が密集しているところは、地図を拡大すると置きやすくなります。',name:'名前（漢字）',read:'読み（ひらがな・ローマ字）',prev:'前へ',next:'次へ',filled:'入力済み {n}/{N}',alldone:'全部置けました',alldone2:'上の「答え合わせ」でスコアを確認。',
     which:'ここはどこ？',placed:'ここ：{x}',empty:'未配置',score:'スコア',time:'時間',retry:'もう一回',seeMap:'地図を見る',menu:'ほかのモード',traps:'※ ひっかけの読みが1〜2個まざります',trapNote:'（よくある読み間違い）',trapOk:'ひっかけを回避',trapBad:'ひっかけに注意',
     you:'あなた',right:'正解',namePts:'名前',readPts:'読み',lenient:'中国語の字体も可（縣・廣・兒…）',blank:'（空欄）',newBest:'新記録！',
@@ -388,7 +391,7 @@ const T = {
     easy:'Place the names (starter)',easyD:'{given} names are already placed. Drag the other {n} onto the right places.',
     place:'Place the names',placeD:'Drag all {n} {noun} names onto the right places on the map.',reading:'Match the readings',readingD:'The map shows each name. Drag its reading onto it.',type:'Type the answers (Expert)',typeD:'Type the name and reading of each prefecture.',
     landmarks:'Show landmarks (The Peak, Temple Street…)',mtr:'MTR stations',mtrD:'Pick a line and drag each station name onto its stop.',line:'Line',allLines:'All lines',stations:'{n} stations',
-    en:'English',kana:'Hiragana',romaji:'Romaji',start:'Start',best:'Best',check:'Check',hint:'Drag onto the map, or tap a name then tap the map. Drag a placed answer to move it (long-press on phones), or tap it to take it back.',
+    en:'English',kana:'Hiragana',romaji:'Romaji',start:'Start',best:'Best',check:'Check',hint:'Drag onto the map, or tap a name then tap the map. Drag a placed answer to move it (long-press on phones when zoomed in), or tap it to take it back.',
     hint3:'Tap any place on the map to jump to it.',hintZoom:'Where stations are close together, zoom in first to place them more easily.',name:'Name (kanji)',read:'Reading (hiragana or romaji)',prev:'Previous',next:'Next',filled:'{n}/{N} filled',alldone:'All placed',alldone2:'Press "Check" at the top.',
     which:'Which prefecture is this?',placed:'Placed here: {x}',empty:'Empty',score:'Score',time:'Time',retry:'Play again',seeMap:'See map',menu:'Other modes',traps:'※ Includes 1–2 trick readings',trapNote:' (common misreading)',trapOk:'Dodged the trick',trapBad:'Fell for the trick',
     you:'You',right:'Answer',namePts:'Names',readPts:'Readings',lenient:'Accept Chinese forms (縣, 廣, 兒…)',blank:'(blank)',newBest:'New best!',
@@ -515,7 +518,9 @@ function fitBox(x0, y0, x1, y1){
   const k = Math.min(Math.max(Math.min(R.w / (x1 - x0), R.h / (y1 - y0)), 1), maxK()), w = R.w / k, h = R.h / k;
   vb = { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h }; setVB();
 }
-function fit(){
+let fitW = 0; // width of the view that fit() shows: anything narrower is zoomed in
+function fit(){ fitView(); fitW = vb.w; }
+function fitView(){
   if (S.mode === 'mtr' && S.targets.length){
     const ps = S.targets.map(id => byId[id]), xs = ps.map(p => p.x), ys = ps.map(p => p.y);
     const pad = 14; fitBox(Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad); return;
@@ -630,11 +635,11 @@ svg.addEventListener('pointerdown', e => {
   svg.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   const el = e.target.closest && e.target.closest('[data-id]'), id = S.mode === 'mtr' ? hitAt(e.clientX, e.clientY) : el ? el.dataset.id : null;
   if (gest){ clearTimeout(gest.timer); if (gest.mv) finishMv(false); }
-  gest = { id, x: e.clientX, y: e.clientY, vb: { ...vb }, moved: ptrs.size > 1, pinch: null, touch: e.pointerType !== 'mouse', pid: e.pointerId };
-  // a placed answer can be picked up and moved: at once with a mouse, after a long press on touch
+  gest = { id, x: e.clientX, y: e.clientY, vb: { ...vb }, moved: ptrs.size > 1, pinch: null, hold: e.pointerType !== 'mouse' && vb.w < fitW * .99, pid: e.pointerId };
+  // a placed answer can be picked up and moved: at once, or after a long press on touch while zoomed in (a drag pans the map then)
   if (ptrs.size === 1 && isTarget(id) && S.placed[id] && S.mode !== 'type' && !S.checked){
     gest.pick = id;
-    if (!gest.touch) gest.ready = true;
+    if (!gest.hold) gest.ready = true;
     else gest.timer = setTimeout(() => { if (gest && gest.pick === id && !gest.moved && ptrs.size === 1){ gest.ready = true; setHot(id); try { navigator.vibrate && navigator.vibrate(15); } catch (er) {} } }, 280);
   }
 });
@@ -679,7 +684,7 @@ svg.addEventListener('pointermove', e => {
   }
   const dx = e.clientX - gest.x, dy = e.clientY - gest.y, dist = Math.hypot(dx, dy);
   if (gest.mv){ moveMv(e.clientX, e.clientY); return; }
-  if (gest.ready && dist > (gest.touch ? 2 : 5)){ startMv(e.clientX, e.clientY); return; }
+  if (gest.ready && dist > (gest.hold ? 2 : 5)){ startMv(e.clientX, e.clientY); return; }
   if (!gest.moved && dist > 6){ gest.moved = true; clearTimeout(gest.timer); }
   if (gest.moved && !gest.pinch){ const s = scr(); vb = { ...gest.vb, x: gest.vb.x - dx / s, y: gest.vb.y - dy / s }; setVB(); }
 });
@@ -688,8 +693,8 @@ const endPtr = e => {
   if (gest){
     clearTimeout(gest.timer);
     if (gest.mv) finishMv(e.type === 'pointerup');
-    else if (!gest.moved && e.type === 'pointerup' && !(gest.ready && gest.touch)) tapArea(gest.id);
-    else if (gest.ready && gest.touch) setHot(null);
+    else if (!gest.moved && e.type === 'pointerup' && !(gest.ready && gest.hold)) tapArea(gest.id);
+    else if (gest.ready && gest.hold) setHot(null);
   }
   if (!ptrs.size) gest = null; else if (gest){ gest.pinch = null; const [p] = [...ptrs.values()]; Object.assign(gest, { x: p.x, y: p.y, vb: { ...vb } }); }
 };
@@ -790,13 +795,17 @@ function renderTray(){
   const used = new Set(Object.values(S.placed)), left = S.tray.filter(id => !used.has(id));
   if (!left.length){ tr.innerHTML = `<p class="done"><b>${esc(t('alldone'))}</b>${esc(t('alldone2'))}</p>`; return; }
   tr.innerHTML = (Object.keys(S.placed).length === N() ? `<p class="done" style="width:100%;padding:8px 0"><b>${esc(t('alldone'))}</b>${esc(t('alldone2'))}</p>` : '') + left.map(id => `<button type="button" class="chip${S.sel === id ? ' sel' : ''}" data-tok="${esc(id)}">${esc(tokenText(id))}</button>`).join('');
+  trayStill();
 }
 let drag = null;
 const tray = $('#tray');
+// when every name fits without scrolling, touch can drag at once; otherwise a long press tells a drag from a scroll
+const trayStill = () => tray.classList.toggle('still', tray.scrollHeight <= tray.clientHeight + 1);
+new ResizeObserver(trayStill).observe(tray);
 tray.addEventListener('pointerdown', e => {
   const c = e.target.closest('.chip'); if (!c || S.checked) return;
-  drag = { tok: c.dataset.tok, el: c, x: e.clientX, y: e.clientY, active: false, touch: e.pointerType !== 'mouse', pid: e.pointerId, timer: 0 };
-  if (drag.touch) drag.timer = setTimeout(() => { if (drag && !drag.cancel) startDrag(e.clientX, e.clientY); }, 220);
+  drag = { tok: c.dataset.tok, el: c, x: e.clientX, y: e.clientY, active: false, hold: e.pointerType !== 'mouse' && !tray.classList.contains('still'), pid: e.pointerId, timer: 0 };
+  if (drag.hold) drag.timer = setTimeout(() => { if (drag && !drag.cancel) startDrag(e.clientX, e.clientY); }, 220);
 });
 function startDrag(x, y){
   drag.active = true; drag.el.classList.add('lift');
@@ -807,7 +816,7 @@ window.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.pid) return;
   const d = Math.hypot(e.clientX - drag.x, e.clientY - drag.y);
   if (!drag.active){
-    if (drag.touch){ if (d > 8){ clearTimeout(drag.timer); drag.cancel = true; } return; }
+    if (drag.hold){ if (d > 8){ clearTimeout(drag.timer); drag.cancel = true; } return; }
     if (d > 5) startDrag(e.clientX, e.clientY); else return;
   }
   moveGhost(e.clientX, e.clientY);
@@ -994,6 +1003,7 @@ function hud(){
 }
 function side(){
   $('#sideTitle').textContent = S.mode ? modeTitle() : '';
+  $('#sideHint').classList.toggle('daily10', S.mode === 'daily');
   $('#sideHint').textContent = S.mode === 'type' ? t('hint3') : S.mode ? t('hint') + (S.mode === 'mtr' && opt.line === 'all' ? (lang === 'en' ? ' ' : '') + t('hintZoom') : '') : '';
   $('#credit').textContent = M ? M.credit[lang] : '';
 }
