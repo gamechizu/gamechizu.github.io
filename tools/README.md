@@ -18,6 +18,7 @@ so that `src/taiwan/COUNTY_MOI_*.shp` exists.
 Taipei Metro: download the station exits (CSV, https://data.gov.tw/dataset/128428) as `src/taipei/exits.csv`, and the SHP zip of
 鄉鎮市區界線(TWD97經緯度) from https://data.gov.tw/dataset/7441 in a browser, and unzip it into `src/taipei/`,
 so that `src/taipei/TOWN_MOI_*.shp` exists. Without it the script draws county borders only (from `src/taiwan/`).
+Landmarks: download the JSON zip of 景點 - 觀光資訊資料庫 from https://data.gov.tw/dataset/7777 and unzip it into `src/taipei/attractions/`.
 
 World: download Natural Earth 1:50m Admin 0 - Countries (public domain) and unzip it into `src/world/`:
 

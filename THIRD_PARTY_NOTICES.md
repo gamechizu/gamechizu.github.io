@@ -77,7 +77,9 @@ data.gov.tw (https://data.gov.tw/dataset/128428), downloaded on 2026-12-16; each
 District boundaries: Ministry of the Interior, National Land Surveying and Mapping Center (內政部國土測繪中心),
 鄉鎮市區界線(TWD97經緯度), dataset 7441 on data.gov.tw (https://data.gov.tw/dataset/7441), version 1140318,
 simplified and reprojected; Taoyuan and Yilan are cut off at the edge.
-Both are licensed under the Open Government Data License, version 1.0 (政府資料開放授權條款－第1版, https://data.gov.tw/license).
+Landmark positions: Tourism Administration, Ministry of Transportation and Communications (交通部觀光署), 景點 - 觀光資訊資料庫,
+dataset 7777 on data.gov.tw (https://data.gov.tw/dataset/7777), downloaded on 2026-12-16. The landmark pictures were drawn for this game.
+All are licensed under the Open Government Data License, version 1.0 (政府資料開放授權條款－第1版, https://data.gov.tw/license).
 Line order and English station names were compiled for this game. Chizu is not affiliated with Taipei Metro.
 
 ## World country boundaries (world.json)

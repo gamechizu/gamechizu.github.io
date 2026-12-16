@@ -1,8 +1,9 @@
 // Run from tools/: node build-taipei.mjs  -> writes ../taipei.json and preview/taipei.svg
-// Needs two sources first (see README.md):
+// Needs three sources first (see README.md):
 // - src/taipei/exits.csv: data.gov.tw dataset 128428 (臺北捷運車站出入口座標), Taipei Rapid Transit Corporation
 // - src/taipei/TOWN_MOI_*.shp: data.gov.tw dataset 7441 (鄉鎮市區界線(TWD97經緯度)), Ministry of the Interior, NLSC
-// Both: Open Government Data License v1.0.
+// - src/taipei/attractions/AttractionList.json: data.gov.tw dataset 7777 (景點 - 觀光資訊資料庫), Tourism Administration
+// All: Open Government Data License v1.0.
 // Builds taipei.json: 119 Taipei Metro stations on 6 lines (incl. the Circular line) over the districts around them.
 // The Airport MRT, the Sanying line and the light rail lines have other operators and are not in the source: left out.
 import fs from 'fs';
@@ -90,8 +91,31 @@ const areas = fc.features.map(f => {
 }).filter(Boolean).sort((a, b) => a.id.localeCompare(b.id));
 const points = ST.map(s => { const [x, y] = proj(lngLat(s)); return { id: s.id, name: s.zh, en: s.en, x: r1(x), y: r1(y) }; });
 
-const out = { id: 'taipei', w: W, h: H, insets: [], areas, points, lines, landmarks: [],
-  source: 'Taipei Rapid Transit Corporation, station exit coordinates; Ministry of the Interior (NLSC), boundaries; Open Government Data License v1.0' };
+// Landmarks: [icon (symbol lm-<icon> in ../index.html), z, name in the source, our name, English].
+// A landmark whose name would give a station away (台北101, 龍山寺...) has no name here: the game shows the picture only.
+// z 1: always shown if there is room; z 2: only when zoomed in
+const LM = [
+  ['tower', 1, '台北101'], ['temple', 1, '艋舺龍山寺'], ['memorial', 1, '國立中正紀念堂'], ['hotel', 1, '圓山大飯店'], ['plane', 1, '臺北松山機場觀景台'],
+  ['spring', 1, '北投溫泉博物館'], ['hangbridge', 1, '碧潭吊橋'], ['hall', 2, '國立國父紀念館'], ['market', 2, '士林觀光夜市'],
+  ['palace', 1, '國立故宮博物院', '故宮', 'National Palace Museum'], ['mountain', 1, '陽明山國家公園', '陽明山', 'Yangmingshan'],
+  ['gondola', 1, '貓空樟樹步道', '貓空', 'Maokong'], ['ferris', 1, '美麗華百樂園', '美麗華', 'Miramar'], ['garden', 1, '林本源園邸', '林家花園', 'Lin Family Garden'],
+  ['sailbridge', 1, '淡水漁人碼頭(淡二漁港)', '漁人碼頭', "Fisherman's Wharf"], ['boat', 1, '八里(渡船頭)老街', '八里', 'Bali'],
+  ['temple', 1, '烘爐地南山福德宮', '烘爐地', 'Hongludi'], ['temple', 1, '承天禪寺步道', '承天禪寺', 'Chengtian Temple'], ['shops', 1, '深坑老街', '深坑老街', 'Shenkeng Old Street'],
+  ['office', 2, '中華民國總統府', '總統府', 'Presidential Office'], ['market', 2, '饒河街觀光夜市', '饒河夜市', 'Raohe Night Market'], ['market', 2, '寧夏觀光夜市', '寧夏夜市', 'Ningxia Night Market'],
+  ['market', 2, '臨江街觀光夜市', '臨江夜市', 'Linjiang Night Market'], ['shops', 2, '大稻埕街區_迪化街店屋', '大稻埕', 'Dadaocheng'], ['factory', 2, '華山1914文化創意產業園區', '華山文創', 'Huashan 1914'],
+  ['temple', 2, '指南宮', '指南宮', 'Zhinan Temple'], ['fort', 2, '紅毛城園區(新北市立淡水古蹟博物館)', '紅毛城', 'Fort San Domingo'], ['coaster', 2, '臺北市立兒童新樂園', '兒童新樂園', 'Amusement Park'],
+  ['house', 2, '信義公民會館暨眷村文化公園_四四南村', '四四南村', 'Sisi South Village'], ['tree', 2, '大佳河濱公園', '大佳河濱公園', 'Dajia Riverside Park'],
+  ['tree', 2, '新北大都會公園 (二重疏洪道河濱公園)', '大都會公園', 'Metropolitan Park'], ['dome', 2, '臺北大巨蛋', '大巨蛋', 'Taipei Dome'],
+];
+const sights = JSON.parse(fs.readFileSync('src/taipei/attractions/AttractionList.json', 'utf8').replace(/^\uFEFF/, '')).Attractions;
+const landmarks = LM.map(([icon, z, src, name = '', en = '']) => {
+  const a = sights.find(x => x.AttractionName === src); if (!a) throw new Error('landmark not in the source: ' + src);
+  for (const p of ST) if (name && (name.includes(p.zh) || p.zh.includes(name) || en.toLowerCase() === p.en.toLowerCase())) throw new Error(`landmark ${name} gives station ${p.zh} away`);
+  const [x, y] = proj([+a.PositionLon, +a.PositionLat]); return { name, en, x: r1(x), y: r1(y), t: 'i', icon, z };
+});
+
+const out = { id: 'taipei', w: W, h: H, insets: [], areas, points, lines, landmarks,
+  source: 'Taipei Rapid Transit Corporation, station exit coordinates; Ministry of the Interior (NLSC), boundaries; Tourism Administration, attractions; Open Government Data License v1.0' };
 fs.writeFileSync('../taipei.json', JSON.stringify(out));
 console.log('taipei.json bytes', fs.statSync('../taipei.json').size, 'W', W, 'H', H, 'stations', points.length, 'areas', areas.length);
 
@@ -101,6 +125,7 @@ const at = i => points.find(p => p.id === i);
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${vw} ${vh}" width="${Math.round(vw * 9)}" height="${Math.round(vh * 9)}"><rect x="${x0}" y="${y0}" width="${vw}" height="${vh}" fill="#bcd"/>` +
   areas.map(a => `<path d="${a.d}" fill="hsl(${a.group * 70 + 40},35%,90%)" stroke="#888" stroke-width=".2"/>`).join('') +
   lines.map(l => l.segs.map(s => `<polyline points="${s.map(i => at(i).x + ',' + at(i).y).join(' ')}" fill="none" stroke="${l.color}" stroke-width=".7"/>`).join('')).join('') +
-  points.map(p => `<circle cx="${p.x}" cy="${p.y}" r=".7" fill="#fff" stroke="#000" stroke-width=".2"/><text x="${p.x + 1}" y="${p.y + .6}" font-size="1.7" font-family="sans-serif">${p.name}</text>`).join('') + '</svg>';
+  points.map(p => `<circle cx="${p.x}" cy="${p.y}" r=".7" fill="#fff" stroke="#000" stroke-width=".2"/><text x="${p.x + 1}" y="${p.y + .6}" font-size="1.7" font-family="sans-serif">${p.name}</text>`).join('') +
+  landmarks.map(l => `<path d="M${l.x} ${l.y - 1}l1 2h-2z" fill="#c33"/><text x="${l.x + 1}" y="${l.y + .6}" font-size="1.6" fill="#a22" font-family="sans-serif">${l.name || l.icon}</text>`).join('') + '</svg>';
 fs.mkdirSync('preview', { recursive: true });
 fs.writeFileSync('preview/taipei.svg', svg);

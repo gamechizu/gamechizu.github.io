@@ -307,6 +307,33 @@ select.pick{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(
 .steam path:nth-child(2){animation-delay:.5s}.steam path:nth-child(3){animation-delay:1s}
 @keyframes rise{0%{transform:translateY(6px);opacity:0}40%{opacity:.75}100%{transform:translateY(-10px);opacity:0}}
 </style>
+<!-- landmark pictures for the station maps (landmarks with t: 'i' in the map data), drawn for Chizu -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="lm-tower" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path d="M12 1v4"/><path fill="#7fc1a8" d="M10.6 5h2.8l.5 2.6h-3.8z"/><path fill="#8fd0b6" d="M8.6 7.6h6.8l-.9 3H9.5zM8.6 10.6h6.8l-.9 3H9.5zM8.6 13.6h6.8l-.9 3H9.5z"/><path fill="#6fb59b" d="M9 16.6h6l1.6 6H7.4z"/><path d="M12 8v13" stroke="#fff" stroke-width=".7"/></g></symbol>
+<symbol id="lm-temple" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path fill="#e8b25a" d="M4.5 13h15v8h-15z"/><path fill="#fff3d6" d="M10 15h4v6h-4z"/><path fill="#d9532f" d="M1 13.5Q4.5 12.5 5.5 9h13q1 3.5 4.5 4.5z"/><path fill="#e8703f" d="M6 8.8Q8.2 8 8.7 5h6.6q.5 3 2.7 3.8z"/><path d="M6.5 15v6M17.5 15v6" stroke="#b5432a" stroke-width="1.6"/><path fill="#f6c453" d="M10.8 5l1.2-2.2L13.2 5z"/><path d="M2.5 21.5h19"/></g></symbol>
+<symbol id="lm-palace" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path fill="#f7e7c4" d="M4 13h16v8H4z"/><path fill="#4fa58a" d="M1.5 13.5L5 9.5h14l3.5 4z"/><path fill="#f7e7c4" d="M8 7.5h8v2H8z"/><path fill="#4fa58a" d="M6 7.7L9 4h6l3 3.7z"/><path fill="#c9573a" d="M10.3 15.5h3.4V21h-3.4z"/><path d="M6.7 15.5v3M17.3 15.5v3" stroke="#c9573a" stroke-width="1.5"/><path d="M2.5 21.5h19"/></g></symbol>
+<symbol id="lm-memorial" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path fill="#fdfaf2" d="M5 12.5h14v7H5z"/><path fill="#3f74b5" d="M3 12.8Q7 11.5 8.5 8h7q1.5 3.5 5.5 4.8z"/><path fill="#5b90cf" d="M8 8q3-1.5 4-5 1 3.5 4 5z"/><path fill="#7a5a44" d="M10.3 14.2h3.4v5.3h-3.4z"/><path fill="#e9e2d0" d="M3 19.5h18L22.5 22h-21z"/></g></symbol>
+<symbol id="lm-hall" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path fill="#f3e6cf" d="M5 14h14v7H5z"/><path fill="#efb636" d="M1.5 14.5Q5 8 12 7t10.5 7.5Q17 12.5 12 12.5T1.5 14.5z"/><path d="M7 14v7M10.3 14v7M13.7 14v7M17 14v7" stroke="#b98a4a" stroke-width="1.2"/><path d="M2.5 21.5h19"/></g></symbol>
+<symbol id="lm-hotel" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path fill="#d9482f" d="M4.5 10h15v11.5h-15z"/><path fill="#efb636" d="M1.5 10.5Q5.5 9.3 7 6.3h10q1.5 3 5.5 4.2z"/><path fill="#f6c453" d="M8 6.2L9.5 3.5h5L16 6.2z"/><path d="M4.5 13.8h15M4.5 17.5h15" stroke="#ffe2a8" stroke-width="1"/><path d="M7.5 10.5v11M10.5 10.5v11M13.5 10.5v11M16.5 10.5v11" stroke="#ffd0b0" stroke-width=".7"/></g></symbol>
+<symbol id="lm-office" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path fill="#c9634a" d="M1.5 13h21v8.5h-21z"/><path fill="#d97a5e" d="M9.5 5h5v16.5h-5z"/><path fill="#f7e7c4" d="M9 4.8L12 1.8l3 3z"/><path d="M1.5 15.7h8M14.5 15.7h8M9.5 9h5M9.5 12.5h5" stroke="#fff0d8" stroke-width="1"/><path fill="#fff0d8" d="M11 17.5h2v4h-2z"/><path d="M4 17.5v2M6.7 17.5v2M17.3 17.5v2M20 17.5v2" stroke="#fff0d8" stroke-width="1.2"/></g></symbol>
+<symbol id="lm-market" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path fill="#fbeccb" d="M4 10h16v11.5H4z"/><path fill="#b9804e" d="M3 15h18v3H3z"/><path fill="#fff" d="M3.5 4.5h17l2 6h-21z"/><path fill="#e2462f" stroke="none" d="M3.5 4.5h3.4l-1.2 6H1.5zM10.3 4.5h3.4l.6 6H9.7zM17.1 4.5h3.4l2 6h-4.2z"/><path fill="none" d="M3.5 4.5h17l2 6h-21z"/><path fill="#f58a3c" d="M6.5 11.2h2.6v2.6H6.5zM15 11.2h2.6v2.6H15z"/></g></symbol>
+<symbol id="lm-shops" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path fill="#d98b5f" d="M2 9h6.7v12.5H2z"/><path fill="#e9c48d" d="M8.7 6.5h6.6v15H8.7z"/><path fill="#c9715a" d="M15.3 9H22v12.5h-6.7z"/><path fill="#f7e7c4" d="M2 9q3.3-4 6.7 0zM8.7 6.5Q12 2 15.3 6.5zM15.3 9Q18.6 5 22 9z"/><path fill="#7a5a44" d="M3.7 16.5h3.3v5H3.7zM10.3 16.5h3.4v5h-3.4zM17 16.5h3.3v5H17z"/><path d="M4 12.5h2.7M10.6 11h2.8M17.3 12.5H20" stroke="#fff8e6" stroke-width="1.8"/></g></symbol>
+<symbol id="lm-factory" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path fill="#cf8a5c" d="M1.5 21.5V11l5.5-3.5V11l5.5-3.5V11H15v10.5z"/><path fill="#b56a48" d="M16.5 21.5L17.3 3h3l.9 18.5z"/><path d="M17 7.5h3.7" stroke="#fff0d8"/><path fill="#fff0d8" d="M4 14.5h2.5V17H4zM9 14.5h2.5V17H9z"/></g></symbol>
+<symbol id="lm-garden" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path fill="#f7e7c4" d="M6.5 12h11v7h-11z"/><path fill="#5b7f5f" d="M2 12.5Q6.5 11 12 4q5.5 7 10 8.5z"/><path d="M6.5 12v8M17.5 12v8M10 12.5v7M14 12.5v7" stroke="#a5483a" stroke-width="1.3"/><circle cx="12" cy="3.6" r="1.3" fill="#f6c453"/><path fill="#8cc3dd" d="M1.5 20h21q-3 2.5-10.5 2.5T1.5 20z"/></g></symbol>
+<symbol id="lm-mountain" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path fill="#8fb37c" d="M1 21L8.5 7.5 13 14l3-4.5L23 21z"/><path fill="#6f9a63" d="M8.5 7.5L13 21H1z"/><path fill="#fff" d="M8.5 7.5L6.7 10.8l1.7-.6 1.5.9 1-.2z"/></g></symbol>
+<symbol id="lm-gondola" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path d="M1 7.5L23 2.5" stroke-width="1.3"/><path d="M12 5v4.5" stroke-width="1.3"/><path fill="#fdfaf2" d="M5.5 9.5h13q1.5 5.5-1 10.5h-11q-2.5-5-1-10.5z"/><path fill="#8cc3dd" d="M6 11.5h5.2v4H5.5zM12.8 11.5H18l.5 4h-5.7z"/><path d="M5.5 18h13" stroke="#e2462f" stroke-width="1.6"/></g></symbol>
+<symbol id="lm-ferris" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path d="M12 11.5L7.5 22M12 11.5L16.5 22M5.5 22h13" stroke-width="1.4"/><circle cx="12" cy="10.5" r="8" fill="#fff6dd"/><path d="M12 2.5v16M4 10.5h16M6.3 4.8l11.4 11.4M17.7 4.8L6.3 16.2" stroke="#c9a56a" stroke-width=".9"/><g><circle cx="12" cy="2.8" r="1.9" fill="#e2462f"/><circle cx="17.6" cy="5" r="1.9" fill="#f6c453"/><circle cx="19.8" cy="10.5" r="1.9" fill="#4fb7a0"/><circle cx="17.6" cy="16" r="1.9" fill="#5b90cf"/><circle cx="12" cy="18.2" r="1.9" fill="#e2462f"/><circle cx="6.4" cy="16" r="1.9" fill="#f6c453"/><circle cx="4.2" cy="10.5" r="1.9" fill="#4fb7a0"/><circle cx="6.4" cy="5" r="1.9" fill="#5b90cf"/></g></g></symbol>
+<symbol id="lm-sailbridge" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path fill="#8cc3dd" d="M1 18h22v4H1z"/><path d="M13 2.5L4 16M13 2.5L8.5 16M13 2.5L17 16M13 2.5L21 16" stroke="#8a9aa8" stroke-width=".8"/><path fill="#fdfaf2" d="M12 2h2.2l1.8 16h-3z"/><path fill="#fdfaf2" d="M1 16.5Q12 13 23 16.5V18.5Q12 15.5 1 18.5z"/></g></symbol>
+<symbol id="lm-hangbridge" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path fill="#8cc3dd" d="M1 18.5h22V22H1z"/><path d="M1 8.5Q4 8 6 4q6 14 12 0 2 4 5 4.5" stroke="#d9532f" stroke-width="1.3" fill="none"/><path d="M8.5 9.5V15M12 11.3V15M15.5 9.5V15M3.3 8.2V15M20.7 8.2V15" stroke-width=".8"/><path fill="#e8703f" d="M5 3.5h2v15H5zM17 3.5h2v15h-2z"/><path fill="#f7e7c4" d="M1 14.5h22v2H1z"/></g></symbol>
+<symbol id="lm-fort" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path fill="#c44f38" d="M4 8h16v13.5H4z"/><path fill="#d9694f" d="M3 5h3.5v2H9V5h2v2h2V5h2v2h2.5V5H21v4.5H3z"/><path fill="#fff0d8" d="M10 21.5V17q0-2 2-2t2 2v4.5zM6.3 12h2.4v3H6.3zM15.3 12h2.4v3h-2.4z"/><path d="M12 5V1.5"/><path fill="#f6c453" d="M12 1.2l4 1.3-4 1.3z"/></g></symbol>
+<symbol id="lm-coaster" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path d="M2 21.5Q4 4 8.5 4T14 15t4 2.5 4.5-8" fill="none" stroke="#e2462f" stroke-width="2"/><path d="M4.5 12v9.5M8.5 5v16.5M12 10.5v11M15.5 18v3.5M20 16v5.5M2 21.5h20.5" stroke-width="1"/><path fill="#5b90cf" d="M6 1.2l5.5-.2.4 3-5.5.4z"/></g></symbol>
+<symbol id="lm-house" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path fill="#fdfaf2" d="M4 12h16v9.5H4z"/><path fill="#7a8694" d="M1.5 12.5L7 6.5h10l5.5 6z"/><path fill="#d9532f" d="M10 15h4v6.5h-4z"/><path fill="#f6c453" d="M5.8 14.5h2.5V17H5.8zM15.7 14.5h2.5V17h-2.5z"/></g></symbol>
+<symbol id="lm-tree" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path fill="#a5744a" d="M11 14h2v7.5h-2z"/><path fill="#7fb070" d="M12 2q5.5 0 6 5 3.5 1.5 2.5 5t-5.5 3.5H9Q4.5 15.5 3.5 12T6 7q.5-5 6-5z"/><path d="M4 21.8h16" stroke="#7fb070" stroke-width="1.6"/></g></symbol>
+<symbol id="lm-dome" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path fill="#eef1f4" d="M1.5 17Q3 6.5 12 6.5T22.5 17z"/><path d="M12 6.5V17M6.8 8.3Q5.5 12 5.5 17M17.2 8.3Q18.5 12 18.5 17M3.2 12q8.8-2.5 17.6 0" stroke="#9fb0bf" stroke-width=".9" fill="none"/><path fill="#d98b5f" d="M1.5 17h21v4.5h-21z"/><path d="M5 19.3h14" stroke="#fff0d8" stroke-width="1.3" stroke-dasharray="2 1.5"/></g></symbol>
+<symbol id="lm-boat" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path fill="#8cc3dd" d="M1 18.5q2.75-2 5.5 0t5.5 0 5.5 0 5.5 0V22H1z"/><path fill="#fdfaf2" d="M6 9h11v5H6z"/><path fill="#e2462f" d="M2.5 13.5h19l-3 5h-13z"/><path fill="#8cc3dd" d="M7.5 10.5h2v2h-2zM10.7 10.5h2v2h-2zM13.9 10.5h2v2h-2z"/><path fill="#f6c453" d="M9 5h3v4H9z"/></g></symbol>
+<symbol id="lm-plane" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path fill="#fdfaf2" d="M12 1.5q1.8 1.5 1.8 5V9l8.7 5.5v2.3L13.8 14v4.5l2.7 2v1.7L12 21l-4.5 1.2v-1.7l2.7-2V14L1.5 16.8v-2.3L10.2 9V6.5q0-3.5 1.8-5z"/><path d="M10.3 7h3.4" stroke="#5b90cf" stroke-width="1.6"/></g></symbol>
+<symbol id="lm-spring" viewBox="0 0 24 24"><g fill="none" stroke="#5a4636" stroke-linejoin="round" stroke-linecap="round"><path fill="#8cc3dd" d="M2 15.5q10-5 20 0-1 6-10 6t-10-6z"/><path fill="none" stroke="#e2462f" stroke-width="2" d="M7.5 14q-2-3 0-5.5t0-5.5M12 13.5q-2-3 0-6t0-6M16.5 14q-2-3 0-5.5t0-5.5"/></g></symbol>
+</svg>
 <div class="veil" id="startVeil">
   <div class="card" id="start"></div>
 </div>
@@ -341,7 +368,7 @@ const MAPS = [
     title: { zh: '台北捷運', ja: '台北メトロ（MRT）', en: 'Taipei Metro' },
     lead: { zh: '捷運站在哪裡？選一條線，或挑戰全部 119 站。地圖上不會顯示站名。', ja: 'MRTの駅はどこ？路線を選ぶか、全119駅に挑戦しよう。地図には駅名が表示されません。', en: 'Where is each metro station? Pick a line, or try all 119 stations. The map shows no names.' },
     noun: { zh: '車站', ja: '駅', en: 'station' },
-    credit: { zh: '車站位置：臺北大眾捷運公司；區界：內政部國土測繪中心（政府資料開放授權條款第 1 版）', ja: '駅の位置：台北大衆捷運公司、区界：内政部国土測絵センター（政府資料開放授権条款 第1版）', en: 'Stations: Taipei Rapid Transit Corporation; districts: Ministry of the Interior (NLSC) (Open Government Data License v1.0)' } },
+    credit: { zh: '車站位置：臺北大眾捷運公司；區界：內政部國土測繪中心；地標：交通部觀光署（政府資料開放授權條款第 1 版）', ja: '駅の位置：台北大衆捷運公司、区界：内政部国土測絵センター、ランドマーク：交通部観光署（政府資料開放授権条款 第1版）', en: 'Stations: Taipei Rapid Transit Corporation; districts: Ministry of the Interior (NLSC); landmarks: Tourism Administration (Open Government Data License v1.0)' } },
   { id: 'hongkong', file: 'hongkong.json', artY: 42, modes: ['place', 'mtr'], native: { zh: '中文', ja: '中国語', en: 'Chinese' }, maxZoom: 16,
     title: { zh: '香港 18 區與港鐵', ja: '香港 18区とMTR', en: 'Hong Kong · 18 districts & MTR' },
     lead: { zh: '18 區在哪裡？港鐵站又在哪裡？地圖上不會顯示名稱。', ja: '18区はどこ？MTRの駅はどこ？地図には名前が表示されません。', en: 'Where are the 18 districts, and where is each MTR station? The map shows no names.' },
@@ -359,7 +386,7 @@ const T = {
     more:'更多地圖製作中',moreAsk:'想玩哪裡？告訴我們',news:'最近更新',play:'開始玩',nModes:'{n} 種玩法',allMaps:'所有地圖',
     easy:'放名稱（入門）',easyD:'已經幫你放好 {given} 個，把剩下的 {n} 個名稱拖到正確的位置。',
     place:'放名稱',placeD:'把 {n} 個{noun}的名稱拖到地圖上正確的位置。',reading:'配讀音',readingD:'地圖會顯示名稱，把讀音拖到每個都道府縣上。',type:'打字作答（達人）',typeD:'逐個都道府縣輸入名稱和讀音。',
-    landmarks:'顯示地標（太平山頂、廟街…）',mtr:'港鐵站',mtrD:'選一條綫，把站名拖到地圖上的車站。',line:'綫路',allLines:'全部綫',mtr_taipei:'捷運站',mtrD_taipei:'選一條線，把站名拖到地圖上的車站。',line_taipei:'路線',allLines_taipei:'全部路線',stations:'{n} 站',
+    landmarks:'顯示地標（太平山頂、廟街…）',mtr:'港鐵站',mtrD:'選一條綫，把站名拖到地圖上的車站。',line:'綫路',allLines:'全部綫',landmarks_taipei:'顯示地標（故宮、貓空…）',mtr_taipei:'捷運站',mtrD_taipei:'選一條線，把站名拖到地圖上的車站。',line_taipei:'路線',allLines_taipei:'全部路線',stations:'{n} 站',
     en:'英文',kana:'平假名',romaji:'羅馬拼音',start:'開始',best:'最佳',check:'對答案',hint:'拖曳到地圖，或先點名稱再點地圖。地圖上的答案可以拖到別處修改（手機放大地圖時請長按），點一下則取回。',
     hint3:'點地圖上任何地方都可以跳過去作答。',hintZoom:'車站密集的地方，先放大地圖會比較好放。',name:'名稱（漢字）',read:'讀音（平假名或羅馬拼音）',prev:'上一個',next:'下一個',filled:'已填 {n}/{N}',alldone:'全部放好了',alldone2:'點上方的「對答案」看看分數。',
     which:'這是哪裡？',placed:'這裡放的是：{x}',empty:'未放',score:'分數',time:'時間',retry:'再玩一次',seeMap:'看地圖',menu:'其他玩法',traps:'※ 會混入 1–2 個陷阱讀音',trapNote:'（常見錯讀）',trapOk:'成功避開陷阱',trapBad:'中了陷阱',
@@ -384,7 +411,7 @@ const T = {
     more:'新しい地図を準備中',moreAsk:'遊びたい地域を教えてください',news:'最新情報',play:'あそぶ',nModes:'{n} つのモード',allMaps:'すべての地図',
     easy:'名前を置く（入門）',easyD:'{given}か所はもう置いてあります。残り{n}の名前を正しい場所にドラッグ。',
     place:'名前を置く',placeD:'{n}の{noun}の名前を地図の正しい場所にドラッグ。',reading:'読みを合わせる',readingD:'名前が表示された地図に、読みをドラッグ。',type:'入力で答える（達人）',typeD:'都道府県ごとに名前と読みを入力。',
-    landmarks:'ランドマークを表示（ビクトリア・ピーク、廟街…）',mtr:'MTRの駅',mtrD:'路線を選んで、駅名を地図上の駅にドラッグ。',line:'路線',allLines:'全路線',mtr_taipei:'MRTの駅',mtrD_taipei:'路線を選んで、駅名を地図上の駅にドラッグ。',line_taipei:'路線',allLines_taipei:'全路線',stations:'{n} 駅',
+    landmarks:'ランドマークを表示（ビクトリア・ピーク、廟街…）',mtr:'MTRの駅',mtrD:'路線を選んで、駅名を地図上の駅にドラッグ。',line:'路線',allLines:'全路線',landmarks_taipei:'ランドマークを表示（故宮、猫空…）',mtr_taipei:'MRTの駅',mtrD_taipei:'路線を選んで、駅名を地図上の駅にドラッグ。',line_taipei:'路線',allLines_taipei:'全路線',stations:'{n} 駅',
     en:'英語',kana:'ひらがな',romaji:'ローマ字',start:'スタート',best:'ベスト',check:'答え合わせ',hint:'地図にドラッグ、または名前→地図の順にタップ。置いた答えは地図上でドラッグして移動（スマホで拡大中は長押し）、タップで戻せます。',
     hint3:'地図のどこでもタップするとその場所に移動します。',hintZoom:'駅が密集しているところは、地図を拡大すると置きやすくなります。',name:'名前（漢字）',read:'読み（ひらがな・ローマ字）',prev:'前へ',next:'次へ',filled:'入力済み {n}/{N}',alldone:'全部置けました',alldone2:'上の「答え合わせ」でスコアを確認。',
     which:'ここはどこ？',placed:'ここ：{x}',empty:'未配置',score:'スコア',time:'時間',retry:'もう一回',seeMap:'地図を見る',menu:'ほかのモード',traps:'※ ひっかけの読みが1〜2個まざります',trapNote:'（よくある読み間違い）',trapOk:'ひっかけを回避',trapBad:'ひっかけに注意',
@@ -409,7 +436,7 @@ const T = {
     more:'More maps on the way',moreAsk:'Tell us where you’d like to play',news:'Latest update',play:'Play',nModes:'{n} ways to play',allMaps:'All maps',
     easy:'Place the names (starter)',easyD:'{given} names are already placed. Drag the other {n} onto the right places.',
     place:'Place the names',placeD:'Drag all {n} {noun} names onto the right places on the map.',reading:'Match the readings',readingD:'The map shows each name. Drag its reading onto it.',type:'Type the answers (Expert)',typeD:'Type the name and reading of each prefecture.',
-    landmarks:'Show landmarks (The Peak, Temple Street…)',mtr:'MTR stations',mtrD:'Pick a line and drag each station name onto its stop.',line:'Line',allLines:'All lines',mtr_taipei:'Metro stations',mtrD_taipei:'Pick a line and drag each station name onto its stop.',line_taipei:'Line',allLines_taipei:'All lines',stations:'{n} stations',
+    landmarks:'Show landmarks (The Peak, Temple Street…)',mtr:'MTR stations',mtrD:'Pick a line and drag each station name onto its stop.',line:'Line',allLines:'All lines',landmarks_taipei:'Show landmarks (Palace Museum, Maokong…)',mtr_taipei:'Metro stations',mtrD_taipei:'Pick a line and drag each station name onto its stop.',line_taipei:'Line',allLines_taipei:'All lines',stations:'{n} stations',
     en:'English',kana:'Hiragana',romaji:'Romaji',start:'Start',best:'Best',check:'Check',hint:'Drag onto the map, or tap a name then tap the map. Drag a placed answer to move it (long-press on phones when zoomed in), or tap it to take it back.',
     hint3:'Tap any place on the map to jump to it.',hintZoom:'Where stations are close together, zoom in first to place them more easily.',name:'Name (kanji)',read:'Reading (hiragana or romaji)',prev:'Previous',next:'Next',filled:'{n}/{N} filled',alldone:'All placed',alldone2:'Press "Check" at the top.',
     which:'Which prefecture is this?',placed:'Placed here: {x}',empty:'Empty',score:'Score',time:'Time',retry:'Play again',seeMap:'See map',menu:'Other modes',traps:'※ Includes 1–2 trick readings',trapNote:' (common misreading)',trapOk:'Dodged the trick',trapBad:'Fell for the trick',
@@ -619,6 +646,7 @@ function drawLabels(){
   if (lmG){
     let h = '';
     if (opt.landmarks && R.landmarks) for (const l of R.landmarks){
+      if (l.t === 'i'){ h += landmarkPic(l, s, taken, width); continue; }
       const txt = nameOf(l), tw = width(txt) * 11.5 / 13 + 4, icon = l.t === 'm' || l.t === 's';
       const clash = b0 => taken.some(b => b0[0] < b[2] && b0[2] > b[0] && b0[1] < b[3] && b0[3] > b[1]);
       let left = false, bx = icon ? [l.x - 6 / s, l.y - 8 / s, l.x + (10 + tw) / s, l.y + 8 / s] : [l.x - tw / 2 / s, l.y - 9 / s, l.x + tw / 2 / s, l.y + 9 / s];
@@ -631,6 +659,25 @@ function drawLabels(){
     lmG.innerHTML = h;
   }
   sizePoints();
+}
+// A landmark with a picture: on its spot, or just beside it if a station or a name is there; its name goes to the right,
+// the left or below. No room for the name: nothing is shown until the player zooms in. So a picture without a name is
+// always one that has no name on purpose, because it would give a station away.
+const PIC = 28, PIC_AT = [[0, 0], [0, -22], [22, 0], [-22, 0], [0, 22], [18, -18], [-18, -18], [18, 18], [-18, 18]];
+function landmarkPic(l, s, taken, width){
+  if (l.z > 1 && s < 3) return '';
+  const free = b => !taken.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]);
+  const box = (x0, y0, x1, y1) => [l.x + x0 / s, l.y + y0 / s, l.x + x1 / s, l.y + y1 / s];
+  const name = nameOf(l), w = width(name) * 11.5 / 13 + 4;
+  for (const [x, y] of PIC_AT){
+    const pic = box(x - 13, y - 13, x + 13, y + 13); if (!free(pic)) continue;
+    const pos = name && [[x + 16, y, 'start', box(x + 14, y - 8, x + 16 + w, y + 8)], [x - 16, y, 'end', box(x - 16 - w, y - 8, x - 14, y + 8)], [x, y + 21, 'middle', box(x - w / 2, y + 14, x + w / 2, y + 29)]].find(p => free(p[3]));
+    if (name && !pos) continue;
+    taken.push(pic); if (pos) taken.push(pos[3]);
+    const text = pos ? `<text x="${pos[0]}" y="${pos[1]}" font-size="11.5" style="text-anchor:${pos[2]}">${esc(name)}</text>` : '';
+    return `<g class="lm-i" transform="translate(${l.x} ${l.y}) scale(${1 / s})"><use href="#lm-${l.icon}" x="${x - PIC / 2}" y="${y - PIC / 2}" width="${PIC}" height="${PIC}"/>${text}</g>`;
+  }
+  return '';
 }
 function sizePoints(){
   if (!R) return;
@@ -1385,7 +1432,7 @@ function menu(){
   const opts = { easy: sets ? '' : nameSeg, place: sets ? `<select class="pick" data-o="wset" aria-label="${esc(t('range'))}">${Object.keys(sets).map(k => `<option value="${k}" ${wset() === k ? 'selected' : ''}>${esc(setName(k))}${par(t('nCountries', { n: sets[k].ids.length }))}</option>`).join('')}</select>` : nameSeg,
     reading: seg('readStyle', [['kana', t('kana')], ['romaji', t('romaji')]]) + `<span class="tick">${esc(t('traps'))}</span>`,
     type: `<label class="tick"><input type="checkbox" data-o="lenient" ${opt.lenient ? 'checked' : ''}>${esc(t('lenient'))}</label>`,
-    mtr: lines ? `<select class="pick" data-o="line" aria-label="${esc(tm('line'))}">${lines.map(l => `<option value="${l.id}" ${opt.line === l.id ? 'selected' : ''}>${esc(lineName(l))}${par(t('stations', { n: new Set(l.segs.flat()).size }))}</option>`).join('')}<option value="all" ${opt.line === 'all' ? 'selected' : ''}>${esc(tm('allLines'))}${par(t('stations', { n: R.points.length }))}</option></select>` + nameSeg + (R.landmarks.length ? `<label class="tick"><input type="checkbox" data-o="landmarks" ${opt.landmarks ? 'checked' : ''}>${esc(t('landmarks'))}</label>` : '') : '' };
+    mtr: lines ? `<select class="pick" data-o="line" aria-label="${esc(tm('line'))}">${lines.map(l => `<option value="${l.id}" ${opt.line === l.id ? 'selected' : ''}>${esc(lineName(l))}${par(t('stations', { n: new Set(l.segs.flat()).size }))}</option>`).join('')}<option value="all" ${opt.line === 'all' ? 'selected' : ''}>${esc(tm('allLines'))}${par(t('stations', { n: R.points.length }))}</option></select>` + nameSeg + (R.landmarks.length ? `<label class="tick"><input type="checkbox" data-o="landmarks" ${opt.landmarks ? 'checked' : ''}>${esc(tm('landmarks'))}</label>` : '') : '' };
   const n = sets ? sets[wset()].ids.length : R ? R.areas.length : '';
   $('#start').innerHTML = `<div class="art" style="--y:${M.artY}%;background-image:url(img/${M.id}.webp)"><button class="back" type="button" data-home="${M.in || ''}">← ${esc(M.in ? MAPS.find(m => m.id === M.in).short[lang] : t('allMaps'))}</button>
     <h1>${esc(M.title[lang])}</h1></div><p class="lead">${esc(M.lead[lang])}</p>
