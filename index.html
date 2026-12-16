@@ -235,6 +235,13 @@ select.pick{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(
 .more b{font-size:19px;color:var(--ink)}
 .more span{color:var(--accent);font-weight:700;font-size:14px}
 @media (min-width:640px){.more:nth-child(odd){grid-column:1/-1}}
+/* NEW badge: fades softly; stands still with reduced motion (rule at the top) */
+.new{display:inline-block;padding:2px 10px;border-radius:99px;background:#d93d26;color:#fff;font-size:13px;line-height:1.5;font-weight:800;font-style:normal;letter-spacing:.06em;animation:glow .9s ease-in-out infinite alternate}
+@keyframes glow{to{opacity:.45}}
+.mapcard .new{position:absolute;left:12px;top:12px;font-size:15px;border:2px solid #fff}
+.flash{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 14px;border:2px solid var(--accent);border-radius:14px;background:var(--chip);color:inherit;text-decoration:none;font-weight:700}
+.flash span:last-child{margin-inline-start:auto;color:var(--accent)}
+.lv img{width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;object-position:50% var(--y);border-radius:12px}
 .mapcard h3{margin:0;font-size:19px}
 .mapcard p{margin:4px 0 0;font-size:13px;color:var(--muted)}
 .mapcard .go2{display:inline-block;margin-top:10px;color:var(--accent);font-weight:700;font-size:14px}
@@ -311,6 +318,7 @@ select.pick{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(
 {
 /* ---------- maps on offer: each region is one data file plus the modes it supports ---------- */
 // artY: which height (%) of img/<id>.webp stays in view when it is cropped to a wide strip
+// in: this map has no card on the home page; it is offered in the menu of that map (whose `short` name is on the way back)
 const MAPS = [
   // world: the countries asked depend on the chosen set (opt.wset); names follow the page language
   { id: 'world', file: 'world.json', artY: 24, modes: ['place'], native: { zh: '中文', ja: '日本語', en: 'English' }, maxZoom: 20,
@@ -324,11 +332,12 @@ const MAPS = [
     noun: { zh: '都道府縣', ja: '都道府県', en: 'prefecture' },
     credit: { zh: '地圖資料：國土地理院「地球地圖日本」', ja: '地図データ：国土地理院「地球地図日本」', en: 'Map data: GSI Japan, Global Map Japan' } },
   { id: 'taiwan', file: 'taiwan.json', artY: 56, tiny: ['C', 'I', 'O', 'Z'], modes: ['place'], native: { zh: '中文', ja: '中国語', en: 'Chinese' },
+    short: { zh: '台灣', ja: '台湾', en: 'Taiwan' },
     title: { zh: '台灣 22 縣市', ja: '台湾の22県市', en: 'Taiwan · 22 counties and cities' },
     lead: { zh: '台灣的 22 個縣市在哪裡？金門和馬祖在左上角的框裡。地圖上不會顯示名稱。', ja: '台湾の22の県・市はどこ？金門と馬祖は左上の枠の中です。地図には名前が表示されません。', en: 'Where are Taiwan\'s 22 counties and cities? Kinmen and Matsu are in the boxes at the top left. The map shows no names.' },
     noun: { zh: '縣市', ja: '県・市', en: 'county and city' },
     credit: { zh: '地圖資料：內政部國土測繪中心「直轄市、縣市界線」（政府資料開放授權條款第 1 版）', ja: '地図データ：内政部国土測絵センター「直轄市・県市界線」（政府資料開放授権条款 第1版）', en: 'Map data: Ministry of the Interior (NLSC), county boundaries (Open Government Data License v1.0)' } },
-  { id: 'taipei', file: 'taipei.json', artY: 10, modes: ['mtr'], native: { zh: '中文', ja: '中国語', en: 'Chinese' }, maxZoom: 20,
+  { id: 'taipei', in: 'taiwan', file: 'taipei.json', artY: 10, modes: ['mtr'], native: { zh: '中文', ja: '中国語', en: 'Chinese' }, maxZoom: 20,
     title: { zh: '台北捷運', ja: '台北メトロ（MRT）', en: 'Taipei Metro' },
     lead: { zh: '捷運站在哪裡？選一條線，或挑戰全部 119 站。地圖上不會顯示站名。', ja: 'MRTの駅はどこ？路線を選ぶか、全119駅に挑戦しよう。地図には駅名が表示されません。', en: 'Where is each metro station? Pick a line, or try all 119 stations. The map shows no names.' },
     noun: { zh: '車站', ja: '駅', en: 'station' },
@@ -423,7 +432,12 @@ const T = {
     genS2:'All right! Can you get full marks too?',genS1:'{n} right, {left} to go!',genS0:'Lots to learn... can you beat me?'}
 };
 // The "latest update" line on the home page. Change it for updates that players will notice, in all three languages.
-const NEWS = { date: '2026/12/16', zh: '新地圖：台北捷運', ja: '新マップ：台北メトロ', en: 'New map: Taipei Metro' };
+// With map set, that map counts as new for NEW_DAYS days: a message at the top of the home page until the player
+// has opened it, a NEW badge, and the first place on the home page (for a map inside another one: that one's card).
+const NEW_DAYS = 14;
+const NEWS = { date: '2026/12/16', map: 'taipei', zh: '新地圖：台北捷運', ja: '新マップ：台北メトロ', en: 'New map: Taipei Metro' };
+const newMap = () => Date.now() - Date.parse(NEWS.date.replace(/\//g, '-') + 'T00:00+08:00') < NEW_DAYS * 864e5 ? MAPS.find(m => m.id === NEWS.map) : null;
+const newBadge = m => { const n = newMap(); return n && (n === m || n.in === m.id) ? '<span class="new">NEW</span>' : ''; };
 const ICON = { easy: '初', place: '地', reading: '音', type: '字', mtr: '鐵' };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1345,11 +1359,12 @@ function stopGame(){ document.querySelectorAll('.conf').forEach(c => c.remove())
 function home(){
   stopGame(); M = null; R = null; svg.innerHTML = ''; side();
   document.title = 'Chizu · ' + t('home');
-  const best = store.get('best', {});
+  const nm = newMap(), cards = MAPS.filter(m => !m.in).sort((a, b) => !!newBadge(b) - !!newBadge(a));
   $('#start').innerHTML = `<div class="hero"><h1><b>Chizu</b> ${esc(t('home').replace(/^Chizu\s*/, ''))}</h1></div><p class="lead">${esc(t('homeLead'))}</p>
+    ${nm && store.get('seen', '') !== nm.id ? `<a class="flash" href="#${nm.id}"><span class="new">NEW</span><span>${esc(NEWS[lang])}</span><span aria-hidden="true">→</span></a>` : ''}
     ${dailyCard()}
-    <div class="maps">${MAPS.map(m => `<a class="mapcard" href="#${m.id}"><div class="th"><img src="img/${m.id}.webp" alt="" width="800" height="600" style="--y:${m.artY}%"></div>
-      <div class="tx"><h3>${esc(m.title[lang])}</h3><p>${esc(m.modes.map(x => tm(x, {}, m)).join(' · '))}</p><span class="go2">${esc(t('play'))} →</span></div></a>`).join('')}
+    <div class="maps">${cards.map(m => `<a class="mapcard" href="#${m.id}"><div class="th"><img src="img/${m.id}.webp" alt="" width="800" height="600" style="--y:${m.artY}%">${newBadge(m)}</div>
+      <div class="tx"><h3>${esc(m.title[lang])}</h3><p>${esc([...m.modes.map(x => tm(x, {}, m)), ...MAPS.filter(x => x.in === m.id).map(x => x.title[lang])].join(' · '))}</p><span class="go2">${esc(t('play'))} →</span></div></a>`).join('')}
       <a class="more" href="${esc(FORM + 'viewform?usp=pp_url&' + formFields('', 'home', '-'))}" target="_blank" rel="noopener"><i aria-hidden="true">+</i><b>${esc(t('more'))}</b><span>${esc(t('moreAsk'))} ↗</span></a></div>
     <div class="shareRow"><button class="btn shr" type="button" data-share="1">${COPY_ICON}<span>${esc(t('copyLink'))}</span></button><div class="shareBox"></div></div>
     <p class="news">${esc(t('news'))} ${NEWS.date} · ${esc(NEWS[lang])}</p>
@@ -1372,16 +1387,18 @@ function menu(){
     type: `<label class="tick"><input type="checkbox" data-o="lenient" ${opt.lenient ? 'checked' : ''}>${esc(t('lenient'))}</label>`,
     mtr: lines ? `<select class="pick" data-o="line" aria-label="${esc(tm('line'))}">${lines.map(l => `<option value="${l.id}" ${opt.line === l.id ? 'selected' : ''}>${esc(lineName(l))}${par(t('stations', { n: new Set(l.segs.flat()).size }))}</option>`).join('')}<option value="all" ${opt.line === 'all' ? 'selected' : ''}>${esc(tm('allLines'))}${par(t('stations', { n: R.points.length }))}</option></select>` + nameSeg + (R.landmarks.length ? `<label class="tick"><input type="checkbox" data-o="landmarks" ${opt.landmarks ? 'checked' : ''}>${esc(t('landmarks'))}</label>` : '') : '' };
   const n = sets ? sets[wset()].ids.length : R ? R.areas.length : '';
-  $('#start').innerHTML = `<div class="art" style="--y:${M.artY}%;background-image:url(img/${M.id}.webp)"><button class="back" type="button" data-home="1">← ${esc(t('allMaps'))}</button>
+  $('#start').innerHTML = `<div class="art" style="--y:${M.artY}%;background-image:url(img/${M.id}.webp)"><button class="back" type="button" data-home="${M.in || ''}">← ${esc(M.in ? MAPS.find(m => m.id === M.in).short[lang] : t('allMaps'))}</button>
     <h1>${esc(M.title[lang])}</h1></div><p class="lead">${esc(M.lead[lang])}</p>
     <div class="levels${M.modes.length === 4 ? ' four' : ''}">${M.modes.map(m => { const key = R && bestKey(m), b = key && best[key];
       return `<div class="lv"><h3><span class="n">${ICON[m]}</span>${esc(tm(m))}</h3><p>${esc(tm(m + 'D', { n: m === 'easy' ? EASY_N : n, noun: M.noun[lang], given: R ? easyPool().length - EASY_N : '' }))}</p>${opts[m]}
       <span class="best">${b ? `${esc(t('best'))}: ${b.pts}/${b.max} · ${fmt(b.time)}` : '&nbsp;'}${API && R ? ` <button type="button" class="linkbtn" data-lb="${m}">${esc(t('lbAll'))} →</button>` : ''}</span>
-      <button class="btn pri" type="button" data-start="${m}" ${R ? '' : 'disabled'}>${esc(t('start'))}</button></div>`; }).join('')}</div>`;
+      <button class="btn pri" type="button" data-start="${m}" ${R ? '' : 'disabled'}>${esc(t('start'))}</button></div>`; }).join('')}
+      ${MAPS.filter(m => m.in === M.id).map(m => `<div class="lv"><h3>${esc(m.title[lang])} ${newBadge(m)}</h3><img src="img/${m.id}.webp" alt="" width="800" height="600" style="--y:${m.artY}%"><p>${esc(m.lead[lang])}</p>
+      <a class="btn pri" href="#${m.id}">${esc(t('play'))} →</a></div>`).join('')}</div>`;
   $('#startVeil').hidden = false;
 }
 $('#start').addEventListener('click', e => {
-  if (e.target.closest('[data-home]')){ location.hash = ''; return; }
+  const h = e.target.closest('[data-home]'); if (h){ location.hash = h.dataset.home; return; }
   const o = e.target.closest('button[data-o]');
   if (o){ opt[o.dataset.o] = o.dataset.v; store.set('opt', opt); menu(); return; }
   const l = e.target.closest('[data-lb]'); if (l){ lbOpen(l.dataset.lb); return; }
@@ -1403,6 +1420,7 @@ $('#home').onclick = () => { if (location.hash.length > 1 && S.mode) quit(); els
 // the map's menu, or with daily set: straight into the daily challenge (S.day)
 async function openMap(id, daily){
   M = MAPS.find(m => m.id === id);
+  if (id === NEWS.map) store.set('seen', id);
   stopGame(); R = null; svg.innerHTML = ''; if (!daily) menu(); side();
   try {
     const j = cache[id] || (cache[id] = await fetch(M.file).then(r => { if (!r.ok) throw 0; return r.json(); }));

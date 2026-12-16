@@ -296,6 +296,31 @@ async function dailyMode(){
   await openMenu('japan'); q('[data-o="nameStyle"][data-v="native"]').click();
 }
 
+// the newest map: message and NEW badges for 14 days; works on any day, with the game's clock moved
+async function newMap(){
+  const src = await fetch('../index.html').then(r => r.text()), [, date, id] = src.match(/const NEWS = \{ date: '([\d/]+)', map: '(\w+)'/);
+  const day0 = Date.parse(date.replace(/\//g, '-') + 'T12:00+08:00'), real = win.Date.now;
+  const home = async day => { win.Date.now = () => day0 + day * 864e5; win.location.hash = 'world'; await waitFor(() => q('#start .art'), 'menu'); win.location.hash = ''; await waitFor(() => q('#start .maps'), 'home page'); };
+  win.localStorage.removeItem('chizu-seen');
+  await home(0);
+  const first = q('#start .mapcard');
+  check(q('#start .flash') && q('#start .flash').getAttribute('href') === '#' + id && first.querySelector('.new') && doc.querySelectorAll('#start .mapcard .new').length === 1, 'new map: message at the top, NEW badge on the first card');
+  first.click(); await waitFor(() => q('#start .art'), 'menu');
+  const inside = q(`#start .lv a[href="#${id}"]`);
+  if (inside){
+    const up = win.location.hash;
+    check(inside.closest('.lv').querySelector('.new'), 'new map: NEW badge in the menu it is in');
+    inside.click(); await waitFor(() => q('#start .back').dataset.home === up.slice(1), 'new map menu');
+    q('#start .back').click(); await waitFor(() => win.location.hash === up && q(`#start .lv a[href="#${id}"]`), 'menu one level up');
+    check(true, 'new map: the back button goes one level up');
+  }
+  await home(1);
+  check(!q('#start .flash') && q('#start .mapcard .new'), 'new map: once opened the message is gone, the badge stays');
+  win.localStorage.removeItem('chizu-seen'); await home(14);
+  check(!q('#start .flash') && !q('#start .new') && q('#start .mapcard').getAttribute('href') === '#world', 'new map: after 14 days no message, no badge, usual order');
+  win.Date.now = real; win.location.hash = 'world'; await waitFor(() => q('#start .art'), 'menu'); win.location.hash = ''; await waitFor(() => q('#start .maps'), 'home page');
+}
+
 // link preview pages and images made by build-pages.mjs
 async function previewPages(){
   for (const id of ['world', 'japan', 'taiwan', 'taipei', 'hongkong', 'usa']){
@@ -405,11 +430,12 @@ async function run(){
   try {
     const jp = await fetch('../japan.json').then(r => r.json());
     await load(1024);
-    check(doc.querySelectorAll('#start .mapcard').length === 6, 'home page lists the 6 maps');
+    check(doc.querySelectorAll('#start .mapcard').length === 5 && !q('#start .mapcard[href="#taipei"]'), 'home page lists the 5 maps, Taipei Metro is inside Taiwan');
     const pics = [...doc.querySelectorAll('#start .mapcard img')];
     await waitFor(() => pics.every(i => i.complete), 'home pictures');
-    check(pics.length === 6 && pics.every(i => i.naturalWidth > 0), 'every map card has its picture');
-    check(!/MTR|港鐵/.test(q('#start .mapcard[href="#taipei"]').textContent.replace('MRT', '')), 'the Taipei card does not mention the MTR');
+    check(pics.length === 5 && pics.every(i => i.naturalWidth > 0), 'every map card has its picture');
+    check(!/MTR|港鐵/.test(q('#start .mapcard[href="#taiwan"]').textContent.replace('MRT', '')), 'the Taiwan card does not mention the MTR');
+    await newMap();
     check(q('#start .maps > :last-child').matches('a.more[target=_blank][href*="/viewform?"]'), 'the last card links to the feedback form');
     for (const lang of ['zh', 'ja', 'en']){
       const s = q('#lang'); s.value = lang; s.dispatchEvent(new win.Event('change', { bubbles: true })); await sleep(50);
