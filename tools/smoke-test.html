@@ -299,11 +299,11 @@ async function dailyMode(){
 // Taipei landmarks: pictures that stay clear of the stations, and no name that gives a station away
 async function landmarkPics(){
   const d = await fetch('../taipei.json').then(r => r.json()), pics = () => [...doc.querySelectorAll('#map .lm-i')];
-  check(d.landmarks.every(l => doc.getElementById('lm-' + l.icon)) && d.landmarks.every(l => !l.name || d.points.every(p => !l.name.includes(p.name) && !p.name.includes(l.name))), 'landmarks: every picture exists, no name gives a station away');
+  check(d.landmarks.every(l => l.t === 'w' || doc.getElementById('lm-' + l.icon)) && d.landmarks.every(l => !l.name || d.points.every(p => !l.name.includes(p.name) && !p.name.includes(l.name))), 'landmarks: every picture exists, no name gives a station away');
   await openMenu('taipei', 'all'); q('[data-start="mtr"]').click(); await waitFor(() => q('#tray .chip'), 'tray'); await sleep(200);
   const n = pics().length, boxes = pics().map(g => g.querySelector('use').getBoundingClientRect());
   const over = d.points.filter(p => { const b = q(`#map circle.hit[data-id="${p.id}"]`).getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2; return boxes.some(r => x > r.left && x < r.right && y > r.top && y < r.bottom); });
-  check(n >= 8 && !over.length && pics().every(g => g.querySelector('text') || d.landmarks.some(l => !l.name && '#lm-' + l.icon === g.querySelector('use').getAttribute('href'))), `landmarks: ${n} pictures, none on top of a station` + (over.length ? ', but ' + over.map(p => p.name).join(', ') : ''));
+  check(n >= 8 && !over.length && q('#map .wat').getBBox().height > 100 && pics().every(g => g.querySelector('text') || d.landmarks.some(l => !l.name && '#lm-' + l.icon === g.querySelector('use').getAttribute('href'))), `taipei: rivers, and ${n} landmark pictures, none on top of a station` + (over.length ? ', but ' + over.map(p => p.name).join(', ') : ''));
   q('#quit').click(); await waitFor(() => q('#start [data-o="landmarks"]'), 'menu'); q('#start [data-o="landmarks"]').click(); q('[data-start="mtr"]').click(); await waitFor(() => q('#tray .chip'), 'tray'); await sleep(100);
   check(!pics().length, 'landmarks: can be switched off');
   q('#quit').click(); await waitFor(() => q('#start [data-o="landmarks"]'), 'menu'); q('#start [data-o="landmarks"]').click();

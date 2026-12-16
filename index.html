@@ -100,6 +100,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
 #map [data-id]:focus{outline:none}
 #map text.sl{text-anchor:start}
 #map text.giv{fill:#6f6a60;font-weight:500}
+#mapg .wat{fill:var(--sea);stroke:var(--sea);stroke-width:.4;stroke-linejoin:round;pointer-events:none}
 #mapg .lmg text{fill:#56636f;font-weight:500;stroke-width:3px;text-anchor:start}
 #mapg .lmg path{fill:#7f9470;stroke:#fff;stroke-width:1}
 #mapg .lmg circle{fill:#c98a35;stroke:#fff;stroke-width:1}
@@ -368,7 +369,7 @@ const MAPS = [
     title: { zh: '台北捷運', ja: '台北メトロ（MRT）', en: 'Taipei Metro' },
     lead: { zh: '捷運站在哪裡？選一條線，或挑戰全部 119 站。地圖上不會顯示站名。', ja: 'MRTの駅はどこ？路線を選ぶか、全119駅に挑戦しよう。地図には駅名が表示されません。', en: 'Where is each metro station? Pick a line, or try all 119 stations. The map shows no names.' },
     noun: { zh: '車站', ja: '駅', en: 'station' },
-    credit: { zh: '車站位置：臺北大眾捷運公司；區界：內政部國土測繪中心；地標：交通部觀光署（政府資料開放授權條款第 1 版）', ja: '駅の位置：台北大衆捷運公司、区界：内政部国土測絵センター、ランドマーク：交通部観光署（政府資料開放授権条款 第1版）', en: 'Stations: Taipei Rapid Transit Corporation; districts: Ministry of the Interior (NLSC); landmarks: Tourism Administration (Open Government Data License v1.0)' } },
+    credit: { zh: '車站位置：臺北大眾捷運公司；區界：內政部國土測繪中心；地標：交通部觀光署；河流：臺北市政府水利工程處、內政部國土測繪中心（政府資料開放授權條款第 1 版）', ja: '駅の位置：台北大衆捷運公司、区界：内政部国土測絵センター、ランドマーク：交通部観光署、河川：台北市政府水利工程処・内政部国土測絵センター（政府資料開放授権条款 第1版）', en: 'Stations: Taipei Rapid Transit Corporation; districts: Ministry of the Interior (NLSC); landmarks: Tourism Administration; rivers: Taipei City Hydraulic Engineering Office, NLSC (Open Government Data License v1.0)' } },
   { id: 'hongkong', file: 'hongkong.json', artY: 42, modes: ['place', 'mtr'], native: { zh: '中文', ja: '中国語', en: 'Chinese' }, maxZoom: 16,
     title: { zh: '香港 18 區與港鐵', ja: '香港 18区とMTR', en: 'Hong Kong · 18 districts & MTR' },
     lead: { zh: '18 區在哪裡？港鐵站又在哪裡？地圖上不會顯示名稱。', ja: '18区はどこ？MTRの駅はどこ？地図には名前が表示されません。', en: 'Where are the 18 districts, and where is each MTR station? The map shows no names.' },
@@ -537,6 +538,7 @@ function buildMap(){
       const tx = document.createElementNS(NS, 'text'); tx.setAttribute('x', a.lx); tx.setAttribute('y', a.ly); lg.appendChild(tx); labels[a.id] = tx;
     }
   }
+  if (R.water) g.insertAdjacentHTML('beforeend', `<path class="wat" d="${R.water}"/>`);
   if (mtr){
     const on = new Set(selLines().map(l => l.id)), tg = new Set(S.targets);
     const xy = id => byId[id].x + ',' + byId[id].y;

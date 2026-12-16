@@ -1,8 +1,10 @@
 // Run from tools/: node build-taipei.mjs  -> writes ../taipei.json and preview/taipei.svg
-// Needs three sources first (see README.md):
+// Needs these sources first (see README.md):
 // - src/taipei/exits.csv: data.gov.tw dataset 128428 (臺北捷運車站出入口座標), Taipei Rapid Transit Corporation
 // - src/taipei/TOWN_MOI_*.shp: data.gov.tw dataset 7441 (鄉鎮市區界線(TWD97經緯度)), Ministry of the Interior, NLSC
 // - src/taipei/attractions/AttractionList.json: data.gov.tw dataset 7777 (景點 - 觀光資訊資料庫), Tourism Administration
+// - src/taipei/rivers/taipei-city-rivers.kml: data.gov.tw dataset 143899 (臺北市河流), Taipei City Hydraulic Engineering Office
+// - src/taipei/rivers/9622-WatrcrsA.*, 9623-WatrcrsA.*: 1:100,000 topographic map (經建版地形圖), NLSC: the rivers west of 121.5 E
 // All: Open Government Data License v1.0.
 // Builds taipei.json: 119 Taipei Metro stations on 6 lines (incl. the Circular line) over the districts around them.
 // The Airport MRT, the Sanying line and the light rail lines have other operators and are not in the source: left out.
@@ -114,8 +116,30 @@ const landmarks = LM.map(([icon, z, src, name = '', en = '']) => {
   const [x, y] = proj([+a.PositionLon, +a.PositionLat]); return { name, en, x: r1(x), y: r1(y), t: 'i', icon, z };
 });
 
-const out = { id: 'taipei', w: W, h: H, insets: [], areas, points, lines, landmarks,
-  source: 'Taipei Rapid Transit Corporation, station exit coordinates; Ministry of the Interior (NLSC), boundaries; Tourism Administration, attractions; Open Government Data License v1.0' };
+// Rivers as one shape. The city file ends at the city border; the topographic map has the rest (mouth of the Tamsui, Dahan River).
+// Neither has the Xindian River above Jingmei, so it ends there.
+let wet = [];
+for (const sheet of ['9622', '9623']) {
+  const f = `src/taipei/rivers/${sheet}-WatrcrsA`, r = await shapefile.read(f + '.shp', f + '.dbf', { encoding: 'utf-8' });
+  for (const q of r.features) if (/^(淡水河|大漢溪|新店溪|基隆河)$/.test(Object.values(q.properties).find(v => /[河溪]$/.test(v)))) wet.push(...polysOf(q.geometry));
+}
+for (const m of fs.readFileSync('src/taipei/rivers/taipei-city-rivers.kml', 'utf8').matchAll(/<Polygon>[^]*?<\/Polygon>/g)) {
+  const rings = [...m[0].matchAll(/<coordinates>([^<]*)/g)].map(c => c[1].trim().split(/\s+/).map(v => v.split(',').slice(0, 2).map(Number)));
+  const [lng, lat] = rings[0][0];
+  if (!(lng > 121.6 && lat > 25.03 && lat < 25.052)) wet.push(rings); // a brook in Nangang that joins nothing on our map
+}
+wet = pc.union(...wet.map(p => [p.map(r => r.map(c => proj(c)))]));
+let wt = topology({ w: { type: 'MultiPolygon', coordinates: wet } }, 1e5);
+wt = simp.simplify(simp.presimplify(wt), .01);
+const water = path({ type: 'MultiPolygon', coordinates: topo.feature(wt, wt.objects.w).geometry.coordinates.filter(p => ringArea(p[0]) > .02) });
+// river names: only those that do not contain the name of a station (not 淡水河, 新店溪, 景美溪)
+for (const [name, en, lng, lat] of [['基隆河', 'Keelung River', 121.592, 25.067], ['大漢溪', 'Dahan River', 121.425, 24.995]]) {
+  if (ST.some(p => name.includes(p.zh))) throw new Error(`river ${name} gives a station away`);
+  const [x, y] = proj([lng, lat]); landmarks.unshift({ name, en, x: r1(x), y: r1(y), t: 'w' });
+}
+
+const out = { id: 'taipei', w: W, h: H, insets: [], areas, water, points, lines, landmarks,
+  source: 'Taipei Rapid Transit Corporation, station exit coordinates; Ministry of the Interior (NLSC), boundaries; Tourism Administration, attractions; Taipei City Hydraulic Engineering Office and NLSC, rivers; Open Government Data License v1.0' };
 fs.writeFileSync('../taipei.json', JSON.stringify(out));
 console.log('taipei.json bytes', fs.statSync('../taipei.json').size, 'W', W, 'H', H, 'stations', points.length, 'areas', areas.length);
 
@@ -123,7 +147,7 @@ console.log('taipei.json bytes', fs.statSync('../taipei.json').size, 'W', W, 'H'
 const px = points.map(p => p.x), py = points.map(p => p.y), x0 = Math.min(...px) - 12, y0 = Math.min(...py) - 8, vw = Math.max(...px) - x0 + 14, vh = Math.max(...py) - y0 + 8;
 const at = i => points.find(p => p.id === i);
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${vw} ${vh}" width="${Math.round(vw * 9)}" height="${Math.round(vh * 9)}"><rect x="${x0}" y="${y0}" width="${vw}" height="${vh}" fill="#bcd"/>` +
-  areas.map(a => `<path d="${a.d}" fill="hsl(${a.group * 70 + 40},35%,90%)" stroke="#888" stroke-width=".2"/>`).join('') +
+  areas.map(a => `<path d="${a.d}" fill="hsl(${a.group * 70 + 40},35%,90%)" stroke="#888" stroke-width=".2"/>`).join('') + `<path d="${water}" fill="#bcd"/>` +
   lines.map(l => l.segs.map(s => `<polyline points="${s.map(i => at(i).x + ',' + at(i).y).join(' ')}" fill="none" stroke="${l.color}" stroke-width=".7"/>`).join('')).join('') +
   points.map(p => `<circle cx="${p.x}" cy="${p.y}" r=".7" fill="#fff" stroke="#000" stroke-width=".2"/><text x="${p.x + 1}" y="${p.y + .6}" font-size="1.7" font-family="sans-serif">${p.name}</text>`).join('') +
   landmarks.map(l => `<path d="M${l.x} ${l.y - 1}l1 2h-2z" fill="#c33"/><text x="${l.x + 1}" y="${l.y + .6}" font-size="1.6" fill="#a22" font-family="sans-serif">${l.name || l.icon}</text>`).join('') + '</svg>';

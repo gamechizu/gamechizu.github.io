@@ -19,6 +19,9 @@ Taipei Metro: download the station exits (CSV, https://data.gov.tw/dataset/12842
 鄉鎮市區界線(TWD97經緯度) from https://data.gov.tw/dataset/7441 in a browser, and unzip it into `src/taipei/`,
 so that `src/taipei/TOWN_MOI_*.shp` exists. Without it the script draws county borders only (from `src/taiwan/`).
 Landmarks: download the JSON zip of 景點 - 觀光資訊資料庫 from https://data.gov.tw/dataset/7777 and unzip it into `src/taipei/attractions/`.
+Rivers, in `src/taipei/rivers/`: the KML of 臺北市河流 (https://data.gov.tw/dataset/143899) as `taipei-city-rivers.kml`, and from
+107年第2期經建版地形圖數值資料檔(比例尺十萬分之一；GIS資料格式) (https://maps.nlsc.gov.tw/pro/download.jsp, a zip inside a zip)
+the files `9622/向量/WatrcrsA.*` and `9623/向量/WatrcrsA.*`, renamed to `9622-WatrcrsA.*` and `9623-WatrcrsA.*`.
 
 World: download Natural Earth 1:50m Admin 0 - Countries (public domain) and unzip it into `src/world/`:
 
