@@ -1,0 +1,106 @@
+// Run from tools/: node build-taipei.mjs  -> writes ../taipei.json and preview/taipei.svg
+// Needs two sources first (see README.md):
+// - src/taipei/exits.csv: data.gov.tw dataset 128428 (臺北捷運車站出入口座標), Taipei Rapid Transit Corporation
+// - src/taipei/TOWN_MOI_*.shp: data.gov.tw dataset 7441 (鄉鎮市區界線(TWD97經緯度)), Ministry of the Interior, NLSC
+// Both: Open Government Data License v1.0.
+// Builds taipei.json: 119 Taipei Metro stations on 6 lines (incl. the Circular line) over the districts around them.
+// The Airport MRT, the Sanying line and the light rail lines have other operators and are not in the source: left out.
+import fs from 'fs';
+import * as shapefile from 'shapefile';
+import { topology } from 'topojson-server';
+import * as topo from 'topojson-client';
+import * as simp from 'topojson-simplify';
+import { geoMercator, geoPath, geoTransform } from 'd3-geo';
+import pc from 'polygon-clipping';
+import polylabel from 'polylabel';
+
+// id = station number on one of its lines; names as written in exits.csv
+const ST = `BR01 動物園 Taipei Zoo|BR02 木柵 Muzha|BR03 萬芳社區 Wanfang Community|BR04 萬芳醫院 Wanfang Hospital|BR05 辛亥 Xinhai|BR06 麟光 Linguang|BR07 六張犁 Liuzhangli|BR08 科技大樓 Technology Building|BR09 大安 Daan|BR10 忠孝復興 Zhongxiao Fuxing|BR11 南京復興 Nanjing Fuxing|BR12 中山國中 Zhongshan Junior High School|BR13 松山機場 Songshan Airport|BR14 大直 Dazhi|BR15 劍南路 Jiannan Rd.|BR16 西湖 Xihu|BR17 港墘 Gangqian|BR18 文德 Wende|BR19 內湖 Neihu|BR20 大湖公園 Dahu Park|BR21 葫洲 Huzhou|BR22 東湖 Donghu|BR23 南港軟體園區 Nangang Software Park|BR24 南港展覽館 Taipei Nangang Exhibition Center
+R01 廣慈/奉天宮 Guangci/Fengtian Temple|R02 象山 Xiangshan|R03 台北101/世貿 Taipei 101/World Trade Center|R04 信義安和 Xinyi Anhe|R06 大安森林公園 Daan Park|R07 東門 Dongmen|R08 中正紀念堂 Chiang Kai-Shek Memorial Hall|R09 台大醫院 NTU Hospital|R10 台北車站 Taipei Main Station|R11 中山 Zhongshan|R12 雙連 Shuanglian|R13 民權西路 Minquan W. Rd.|R14 圓山 Yuanshan|R15 劍潭 Jiantan|R16 士林 Shilin|R17 芝山 Zhishan|R18 明德 Mingde|R19 石牌 Shipai|R20 唭哩岸 Qilian|R21 奇岩 Qiyan|R22 北投 Beitou|R22A 新北投 Xinbeitou|R23 復興崗 Fuxinggang|R24 忠義 Zhongyi|R25 關渡 Guandu|R26 竹圍 Zhuwei|R27 紅樹林 Hongshulin|R28 淡水 Tamsui
+G01 新店 Xindian|G02 新店區公所 Xindian District Office|G03 七張 Qizhang|G03A 小碧潭 Xiaobitan|G04 大坪林 Dapinglin|G05 景美 Jingmei|G06 萬隆 Wanlong|G07 公館 Gongguan|G08 台電大樓 Taipower Building|G09 古亭 Guting|G11 小南門 Xiaonanmen|G12 西門 Ximen|G13 北門 Beimen|G15 松江南京 Songjiang Nanjing|G17 台北小巨蛋 Taipei Arena|G18 南京三民 Nanjing Sanmin|G19 松山 Songshan
+O01 南勢角 Nanshijiao|O02 景安 Jingan|O03 永安市場 Yongan Market|O04 頂溪 Dingxi|O07 忠孝新生 Zhongxiao Xinsheng|O09 行天宮 Xingtian Temple|O10 中山國小 Zhongshan Elementary School|O12 大橋頭 Daqiaotou|O13 台北橋 Taipei Bridge|O14 菜寮 Cailiao|O15 三重 Sanchong|O16 先嗇宮 Xianse Temple|O17 頭前庄 Touqianzhuang|O18 新莊 Xinzhuang|O19 輔大 Fu Jen University|O20 丹鳳 Danfeng|O21 迴龍 Huilong|O50 三重國小 Sanchong Elementary School|O51 三和國中 Sanhe Junior High School|O52 徐匯中學 St. Ignatius High School|O53 三民高中 Sanmin Senior High School|O54 蘆洲 Luzhou
+BL01 頂埔 Dingpu|BL02 永寧 Yongning|BL03 土城 Tucheng|BL04 海山 Haishan|BL05 亞東醫院 Far Eastern Hospital|BL06 府中 Fuzhong|BL07 板橋 Banqiao|BL08 新埔 Xinpu|BL09 江子翠 Jiangzicui|BL10 龍山寺 Longshan Temple|BL13 善導寺 Shandao Temple|BL16 忠孝敦化 Zhongxiao Dunhua|BL17 國父紀念館 Sun Yat-Sen Memorial Hall|BL18 市政府 Taipei City Hall|BL19 永春 Yongchun|BL20 後山埤 Houshanpi|BL21 昆陽 Kunyang|BL22 南港 Nangang
+Y08 十四張 Shisizhang|Y09 秀朗橋 Xiulang Bridge|Y10 景平 Jingping|Y12 中和 Zhonghe|Y13 橋和 Qiaohe|Y14 中原 Zhongyuan|Y15 板新 Banxin|Y17 新埔民生 Xinpu Minsheng|Y19 幸福 Xingfu|Y20 新北產業園區 New Taipei Industrial Park`
+  .split(/[|\n]/).map(s => { const [, id, zh, en] = s.match(/^(\S+) (\S+) (.+)$/); return { id, zh, en }; });
+
+const L = (id, zh, en, color, ...segs) => ({ id, name: zh, en, color, segs: segs.map(s => s.split(' ')) });
+const lines = [
+  L('BR', '文湖線', 'Brown Line', '#c48c31', 'BR01 BR02 BR03 BR04 BR05 BR06 BR07 BR08 BR09 BR10 BR11 BR12 BR13 BR14 BR15 BR16 BR17 BR18 BR19 BR20 BR21 BR22 BR23 BR24'),
+  L('R', '淡水信義線', 'Red Line', '#e3002c', 'R01 R02 R03 R04 BR09 R06 R07 R08 R09 R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20 R21 R22 R23 R24 R25 R26 R27 R28', 'R22 R22A'),
+  L('G', '松山新店線', 'Green Line', '#008659', 'G01 G02 G03 G04 G05 G06 G07 G08 G09 R08 G11 G12 G13 R11 G15 BR11 G17 G18 G19', 'G03 G03A'),
+  L('O', '中和新蘆線', 'Orange Line', '#f8b61c', 'O01 O02 O03 O04 G09 R07 O07 G15 O09 O10 R13 O12 O13 O14 O15 O16 O17 O18 O19 O20 O21', 'O12 O50 O51 O52 O53 O54'),
+  L('BL', '板南線', 'Blue Line', '#0070bd', 'BL01 BL02 BL03 BL04 BL05 BL06 BL07 BL08 BL09 BL10 G12 R10 BL13 O07 BR10 BL16 BL17 BL18 BL19 BL20 BL21 BL22 BR24'),
+  L('Y', '環狀線', 'Circular Line', '#fedb00', 'G04 Y08 Y09 Y10 O02 Y12 Y13 Y14 Y15 BL07 Y17 O17 Y19 Y20'),
+];
+{
+  const ids = new Set(ST.map(s => s.id)), used = new Set(lines.flatMap(l => l.segs.flat()));
+  for (const i of used) if (!ids.has(i)) throw new Error('missing station ' + i);
+  if (used.size !== ST.length || ids.size !== ST.length) throw new Error('unused or double station');
+}
+
+// position of a station = the middle of its exits
+const exits = {};
+for (const row of new TextDecoder('big5').decode(fs.readFileSync('src/taipei/exits.csv')).trim().split(/\r?\n/).slice(1)) {
+  const [, name, , lng, lat] = row.split(',');
+  const st = name.replace(/站?出口.*$/, '').replace(/站M\d+$/, '站').replace(/(?<!車)站$/, '');
+  (exits[st] = exits[st] || []).push([+lng, +lat]);
+}
+const mid = v => (Math.min(...v) + Math.max(...v)) / 2;
+const lngLat = s => {
+  const e = exits[s.zh]; if (!e) throw new Error('no exits for ' + s.zh);
+  return [mid(e.map(c => c[0])), mid(e.map(c => c[1]))];
+};
+for (const n of Object.keys(exits)) if (!ST.some(s => s.zh === n)) throw new Error('station not on a line: ' + n);
+
+// background: the districts of Taipei, New Taipei and Keelung, with Taoyuan and Yilan cut off at the frame
+const near = ['臺北市', '新北市', '基隆市'], cut = ['桃園市', '宜蘭縣'];
+const dir = fs.readdirSync('src/taipei'), town = dir.find(f => /^TOWN_MOI_.*\.shp$/i.test(f));
+// without the district file: county borders from src/taiwan, good enough to check the stations
+const shp = town ? 'src/taipei/' + town : 'src/taiwan/' + fs.readdirSync('src/taiwan').find(f => /^COUNTY_MOI_.*\.shp$/i.test(f));
+if (!town) console.warn('NOTE: src/taipei/TOWN_MOI_*.shp not found, drawing county borders only');
+const raw = await shapefile.read(shp, shp.replace(/\.shp$/i, '.dbf'), { encoding: 'utf-8' });
+const polysOf = g => g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+const feats = raw.features.filter(f => [...near, ...cut].includes(f.properties.COUNTYNAME)).map(f => ({
+  type: 'Feature', id: f.properties.TOWNID || f.properties.COUNTYID, properties: f.properties,
+  geometry: { type: 'MultiPolygon', coordinates: polysOf(f.geometry).filter(p => p[0][0][0] < 122.1 && p[0][0][1] > 24.5) },
+}));
+let tp = topology({ c: { type: 'FeatureCollection', features: feats } }, 1e5);
+tp = simp.simplify(simp.presimplify(tp), +(process.argv[2] || 5e-7));
+const fc = topo.feature(tp, tp.objects.c);
+const W = 600, main = { type: 'FeatureCollection', features: fc.features.filter(f => near.includes(f.properties.COUNTYNAME)) };
+const pts = main.features.flatMap(f => polysOf(f.geometry).flat(2));
+const proj = geoMercator().fitExtent([[6, 6], [W - 6, 1e4]], { type: 'MultiPoint', coordinates: pts });
+const ys = pts.map(c => proj(c)[1]), top = Math.min(...ys) - 6;
+{ const [tx, ty] = proj.translate(); proj.translate([tx, ty - top]); }
+const H = Math.ceil(Math.max(...ys) - top + 6);
+
+const r1 = v => Math.round(v * 10) / 10;
+const ringArea = r => { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] + r[i][0]) * (r[j][1] - r[i][1]); return Math.abs(a / 2); };
+const frame = [[[0, 0], [W, 0], [W, H], [0, H], [0, 0]]];
+const path = geoPath(geoTransform({ point(x, y) { this.stream.point(x, y); } })).digits(1);
+const areas = fc.features.map(f => {
+  let polys = polysOf(f.geometry).map(p => p.map(r => r.map(c => proj(c))));
+  if (cut.includes(f.properties.COUNTYNAME)) polys = pc.intersection(polys, frame);
+  polys = polys.filter(p => ringArea(p[0]) > 0.6);
+  if (!polys.length) return null;
+  const big = polys.reduce((m, p) => ringArea(p[0]) > ringArea(m[0]) ? p : m), [lx, ly] = polylabel(big, 0.5);
+  const p = f.properties;
+  return { id: f.id, name: (p.TOWNNAME || p.COUNTYNAME).replace(/臺/g, '台'), en: p.TOWNENG || p.COUNTYENG, group: near.includes(p.COUNTYNAME) ? near.indexOf(p.COUNTYNAME) : 3,
+    lx: r1(lx), ly: r1(ly), d: path({ type: 'MultiPolygon', coordinates: polys }) };
+}).filter(Boolean).sort((a, b) => a.id.localeCompare(b.id));
+const points = ST.map(s => { const [x, y] = proj(lngLat(s)); return { id: s.id, name: s.zh, en: s.en, x: r1(x), y: r1(y) }; });
+
+const out = { id: 'taipei', w: W, h: H, insets: [], areas, points, lines, landmarks: [],
+  source: 'Taipei Rapid Transit Corporation, station exit coordinates; Ministry of the Interior (NLSC), boundaries; Open Government Data License v1.0' };
+fs.writeFileSync('../taipei.json', JSON.stringify(out));
+console.log('taipei.json bytes', fs.statSync('../taipei.json').size, 'W', W, 'H', H, 'stations', points.length, 'areas', areas.length);
+
+// preview: the part with stations, with names
+const px = points.map(p => p.x), py = points.map(p => p.y), x0 = Math.min(...px) - 12, y0 = Math.min(...py) - 8, vw = Math.max(...px) - x0 + 14, vh = Math.max(...py) - y0 + 8;
+const at = i => points.find(p => p.id === i);
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${vw} ${vh}" width="${Math.round(vw * 9)}" height="${Math.round(vh * 9)}"><rect x="${x0}" y="${y0}" width="${vw}" height="${vh}" fill="#bcd"/>` +
+  areas.map(a => `<path d="${a.d}" fill="hsl(${a.group * 70 + 40},35%,90%)" stroke="#888" stroke-width=".2"/>`).join('') +
+  lines.map(l => l.segs.map(s => `<polyline points="${s.map(i => at(i).x + ',' + at(i).y).join(' ')}" fill="none" stroke="${l.color}" stroke-width=".7"/>`).join('')).join('') +
+  points.map(p => `<circle cx="${p.x}" cy="${p.y}" r=".7" fill="#fff" stroke="#000" stroke-width=".2"/><text x="${p.x + 1}" y="${p.y + .6}" font-size="1.7" font-family="sans-serif">${p.name}</text>`).join('') + '</svg>';
+fs.mkdirSync('preview', { recursive: true });
+fs.writeFileSync('preview/taipei.svg', svg);

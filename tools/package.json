@@ -7,11 +7,12 @@
     "japan": "node build-japan.mjs",
     "hongkong": "node build-hongkong.mjs",
     "taiwan": "node build-taiwan.mjs",
+    "taipei": "node build-taipei.mjs",
     "world": "node build-world.mjs",
     "usa": "node build-usa.mjs",
     "thumbs": "node build-thumbs.mjs",
     "pages": "node build-pages.mjs",
-    "build": "node build-japan.mjs && node build-hongkong.mjs && node build-taiwan.mjs && node build-world.mjs && node build-usa.mjs && node build-thumbs.mjs && node build-pages.mjs"
+    "build": "node build-japan.mjs && node build-hongkong.mjs && node build-taiwan.mjs && node build-taipei.mjs && node build-world.mjs && node build-usa.mjs && node build-thumbs.mjs && node build-pages.mjs"
   },
   "dependencies": {
     "@mapbox/geojson-rewind": "0.6.0",

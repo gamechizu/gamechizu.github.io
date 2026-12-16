@@ -1,6 +1,6 @@
 # tools/ — rebuild the map data
 
-The game reads `japan.json`, `hongkong.json`, `taiwan.json`, `world.json`, `usa.json` and `thumbs.json` from the repo root.
+The game reads `japan.json`, `hongkong.json`, `taiwan.json`, `taipei.json`, `world.json`, `usa.json` and `thumbs.json` from the repo root.
 These scripts regenerate them from the source data. The site itself needs no build.
 
 ## Setup (once)
@@ -14,6 +14,10 @@ git clone https://github.com/Paulkit/HKMap src/HKMap   # Hong Kong district boun
 Taiwan: download the SHP zip of 直轄市、縣市界線(TWD97經緯度) from https://data.gov.tw/dataset/7442
 in a browser (the download server may refuse scripts and some regions) and unzip it into `src/taiwan/`,
 so that `src/taiwan/COUNTY_MOI_*.shp` exists.
+
+Taipei Metro: download the station exits (CSV, https://data.gov.tw/dataset/128428) as `src/taipei/exits.csv`, and the SHP zip of
+鄉鎮市區界線(TWD97經緯度) from https://data.gov.tw/dataset/7441 in a browser, and unzip it into `src/taipei/`,
+so that `src/taipei/TOWN_MOI_*.shp` exists. Without it the script draws county borders only (from `src/taiwan/`).
 
 World: download Natural Earth 1:50m Admin 0 - Countries (public domain) and unzip it into `src/world/`:
 
@@ -38,6 +42,7 @@ unzip src/usa/cb_2024_us_state_5m.zip -d src/usa
 npm run japan      # -> ../japan.json     (+ preview/japan.svg)
 npm run hongkong   # -> ../hongkong.json  (+ preview/hongkong.svg)
 npm run taiwan     # -> ../taiwan.json    (+ preview/taiwan.svg)
+npm run taipei     # -> ../taipei.json    (+ preview/taipei.svg)
 npm run world      # -> ../world.json     (+ preview/world.svg)
 npm run usa        # -> ../usa.json       (+ preview/usa.svg)
 npm run thumbs     # -> ../thumbs.json    (run after the map files above)
