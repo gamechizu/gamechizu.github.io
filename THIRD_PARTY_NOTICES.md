@@ -71,6 +71,15 @@ Licensed under the Open Government Data License, version 1.0 (政府資料開放
 https://data.gov.tw/license). Simplified and reprojected; Kinmen and Matsu are moved into
 boxes at the top left, and Wuqiu, Dongsha, Taiping and other far islands are left out.
 
+## Taipei Metro stations and district boundaries (taipei.json, thumbs.json)
+Station positions: Taipei Rapid Transit Corporation (臺北大眾捷運股份有限公司), 臺北捷運車站出入口座標, dataset 128428 on
+data.gov.tw (https://data.gov.tw/dataset/128428), downloaded on 2026-12-16; each station is the middle of its exits.
+District boundaries: Ministry of the Interior, National Land Surveying and Mapping Center (內政部國土測繪中心),
+鄉鎮市區界線(TWD97經緯度), dataset 7441 on data.gov.tw (https://data.gov.tw/dataset/7441), version 1140318,
+simplified and reprojected; Taoyuan and Yilan are cut off at the edge.
+Both are licensed under the Open Government Data License, version 1.0 (政府資料開放授權條款－第1版, https://data.gov.tw/license).
+Line order and English station names were compiled for this game. Chizu is not affiliated with Taipei Metro.
+
 ## World country boundaries (world.json)
 Source: Natural Earth (https://www.naturalearthdata.com/), 1:50m Admin 0 - Countries, version 5.1.1.
 Natural Earth is in the public domain; no permission is needed. Simplified and reprojected

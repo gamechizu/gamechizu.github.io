@@ -298,7 +298,7 @@ async function dailyMode(){
 
 // link preview pages and images made by build-pages.mjs
 async function previewPages(){
-  for (const id of ['world', 'japan', 'taiwan', 'hongkong', 'usa']){
+  for (const id of ['world', 'japan', 'taiwan', 'taipei', 'hongkong', 'usa']){
     const html = await fetch(`../${id}/index.html`).then(r => r.ok ? r.text() : '');
     const img = await fetch(`../og/${id}.jpg`).then(r => r.ok && r.headers.get('content-type').includes('jpeg'));
     check(html.includes(`og/${id}.jpg`) && html.includes(`location.replace('../#${id}')`) && img, `preview page ${id}/: image tag, jump to #${id}, image file`);
@@ -405,10 +405,11 @@ async function run(){
   try {
     const jp = await fetch('../japan.json').then(r => r.json());
     await load(1024);
-    check(doc.querySelectorAll('#start .mapcard').length === 5, 'home page lists the 5 maps');
+    check(doc.querySelectorAll('#start .mapcard').length === 6, 'home page lists the 6 maps');
     const pics = [...doc.querySelectorAll('#start .mapcard img')];
     await waitFor(() => pics.every(i => i.complete), 'home pictures');
-    check(pics.length === 5 && pics.every(i => i.naturalWidth > 0), 'every map card has its picture');
+    check(pics.length === 6 && pics.every(i => i.naturalWidth > 0), 'every map card has its picture');
+    check(!/MTR|港鐵/.test(q('#start .mapcard[href="#taipei"]').textContent.replace('MRT', '')), 'the Taipei card does not mention the MTR');
     check(q('#start .maps > :last-child').matches('a.more[target=_blank][href*="/viewform?"]'), 'the last card links to the feedback form');
     for (const lang of ['zh', 'ja', 'en']){
       const s = q('#lang'); s.value = lang; s.dispatchEvent(new win.Event('change', { bubbles: true })); await sleep(50);
@@ -424,6 +425,13 @@ async function run(){
     const lines = await fetch('../hongkong.json').then(r => r.json()).then(h => h.lines.map(l => l.id));
     await play('hongkong', 'mtr', lines[0]);
     await play('hongkong', 'mtr', 'all');
+    // Taipei Metro: the same mode with its own words; every line, then all stations
+    await openMenu('hongkong'); const hkWords = q('#start .lv h3').parentNode.parentNode.textContent;
+    await openMenu('taipei');
+    check(!q('#start [data-o="landmarks"]') && !/MTR|港鐵/.test(q('#start .lv').textContent.replace('MRT', '')) && /MTR|港鐵/.test(hkWords), 'taipei: the menu has its own words and no landmark option');
+    const tpe = [...q('select.pick').options].map(o => o.value);
+    check(tpe.length === 7 && tpe.at(-1) === 'all', 'taipei: 6 lines, and all of them');
+    for (const l of tpe) await play('taipei', 'mtr', l);
     await play('taiwan', 'place');
     await play('usa', 'place', 'basic');
     await play('usa', 'place', 'expert');
