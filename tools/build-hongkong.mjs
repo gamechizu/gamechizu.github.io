@@ -92,7 +92,18 @@ const LM = [
   ['迪欣湖', 'Inspiration Lake', 22.3235, 114.0372, 's'], ['11 SKIES', '11 SKIES', 22.3174, 113.9413, 's'], ['彭福公園', 'Penfold Park', 22.3999, 114.2071, 's'],
   ['維多利亞港', 'Victoria Harbour', 22.2915, 114.1640, 'w'], ['吐露港', 'Tolo Harbour', 22.4450, 114.2450, 'w'], ['深圳', 'Shenzhen', 22.5430, 114.0950, 'x'],
 ];
-const landmarks = LM.map(([name, en, lat, lng, t]) => { const [x, y] = proj([lng, lat]); return { name, en, x: r1(x), y: r1(y), t }; });
+// Landmarks with a picture (symbol lm-<icon> in ../index.html): name: [icon, z]. z 1: shown from the start if there is room; z 2: only when zoomed in
+const PIC = {
+  '天壇大佛': ['buddha', 1], '太平山頂': ['peaktram', 1], '獅子山': ['lion', 1], '大帽山': ['mountain', 1], '青馬大橋': ['longbridge', 1], '維多利亞港': ['ferry', 1], '鐘樓': ['clock', 1],
+  '港珠澳大橋': ['sailbridge', 1], '長洲': ['bun', 1], '赤柱': ['market', 1], '淺水灣': ['beach', 1], '香港濕地公園': ['bird', 1], '林村許願樹': ['wishtree', 1], '香港鐵路博物館': ['train', 1], '萬佛寺': ['pagoda', 1],
+  '葵青貨櫃碼頭': ['crane', 1], '金紫荊廣場': ['flower', 2], 'M+': ['museum', 2], '怪獸大廈': ['flats', 2], '廟街': ['market', 2], '女人街': ['shops', 2], '志蓮淨苑': ['palace', 2], '九龍寨城公園': ['garden', 2],
+};
+// Pictures without a name, because the name is the station's: Disneyland, Ocean Park, Wong Tai Sin Temple, the airport, Sha Tin Racecourse
+const NAMELESS = [['castle', 1, 22.3143, 114.0397], ['dolphin', 1, 22.2357, 114.1690], ['temple', 2, 22.3442, 114.1908], ['plane', 1, 22.3158, 113.9103], ['horse', 1, 22.4040, 114.2053]];
+const landmarks = LM.map(([name, en, lat, lng, t]) => { const [x, y] = proj([lng, lat]), p = PIC[name]; return { name, en, x: r1(x), y: r1(y), ...(p ? { t: 'i', icon: p[0], z: p[1] } : { t }) }; });
+for (const [icon, z, lat, lng] of NAMELESS) { const [x, y] = proj([lng, lat]); landmarks.push({ name: '', en: '', x: r1(x), y: r1(y), t: 'i', icon, z }); }
+for (const n in PIC) if (!LM.some(l => l[0] === n)) throw new Error('picture without landmark: ' + n);
+landmarks.sort((a, b) => (a.t === 'i' ? a.z : 3) - (b.t === 'i' ? b.z : 3)); // the game places them in this order
 const out = {
   id: 'hongkong', w: W, h: H, insets: [], areas, points, lines, landmarks,
   groups: [{ en: 'Hong Kong Island', zh: '港島', ja: '香港島' }, { en: 'Kowloon', zh: '九龍', ja: '九龍' }, { en: 'New Territories', zh: '新界', ja: '新界' }],

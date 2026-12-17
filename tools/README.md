@@ -91,6 +91,7 @@ errors in the console. Saved languages, options and best scores are put back aft
   segments (e.g. `'TKO LHP'`). The script fails if a station is missing or unused.
 - Landmarks: the `LM` list (name, English, lat, lng, type). Types: `m` mountain, `s` sight,
   `w` water, `x` outside Hong Kong. Do not add a landmark that shares a station's name.
+  Those in `PIC` are drawn with a picture; `NAMELESS` are pictures only, for places whose name is a station's.
 
 ### build-taiwan.mjs
 - Source: Ministry of the Interior (NLSC) county boundaries, data.gov.tw dataset 7442

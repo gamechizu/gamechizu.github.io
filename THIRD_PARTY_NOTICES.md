@@ -62,7 +62,7 @@ SOFTWARE.
 
 ## MTR station locations (hongkong.json)
 Coordinates: Lands Department, GeoCommunity Database (iGeoCom), published on DATA.GOV.HK.
-Station names and line order were compiled for this game.
+Station names and line order were compiled for this game. The landmark pictures were drawn for this game.
 
 ## Taiwan municipality and county boundaries (taiwan.json, thumbs.json)
 Source: Ministry of the Interior, National Land Surveying and Mapping Center (內政部國土測繪中心),
