@@ -190,9 +190,9 @@ async function shareLinks(){
   check(lines.length === 4 && lines[1].startsWith('🟩'.repeat(10)) && lines[1].includes('20/20') && lines[3].endsWith('/world/') && q('#res .shareHint'),
     'copy result: bar, score and world page link are copied, and the hint shows');
   const sel = q('#lang'), was = sel.value, links = [];
-  for (const l of ['zh', 'ja', 'en']){ sel.value = l; sel.dispatchEvent(new win.Event('change', { bubbles: true })); await sleep(50); q('[data-share="1"]').click(); await sleep(50); links.push(copied.split('\n').pop().replace(/^https?:\/\/[^/]+/, '')); }
+  for (const l of ['zh', 'hk', 'ja', 'en']){ sel.value = l; sel.dispatchEvent(new win.Event('change', { bubbles: true })); await sleep(50); q('[data-share="1"]').click(); await sleep(50); links.push(copied.split('\n').pop().replace(/^https?:\/\/[^/]+/, '')); }
   sel.value = was; sel.dispatchEvent(new win.Event('change', { bubbles: true }));
-  check(links.join() === '/world/,/ja/world/,/en/world/', 'copy result: the link goes to the page in the player\'s language: ' + links.join(' '));
+  check(links.join() === '/world/,/world/,/ja/world/,/en/world/', 'copy result: the link goes to the page in the player\'s language: ' + links.join(' '));
   win.location.hash = '';
   await waitFor(() => q('#start .shareRow [data-share]'), 'home copy button');
   copied = '';
@@ -402,20 +402,41 @@ async function trickReadings(){
   check(note && (n === 1 || n === 2), `japan / reading: trick readings always on, no checkbox (got ${n})`);
 }
 
-// Chinese country names: Taiwan names by default, Hong Kong names for Hong Kong browsers
+// Chinese country names follow the chosen language, not the browser
 async function chineseNames(){
-  const s = q('#lang'); s.value = 'zh'; s.dispatchEvent(new win.Event('change', { bubbles: true }));
-  const got = {};
-  for (const nav of ['zh-TW', 'zh-HK']){
-    Object.defineProperty(win.navigator, 'language', { value: nav, configurable: true });
+  const s = q('#lang'), got = {};
+  for (const l of ['zh', 'hk']){
+    s.value = l; s.dispatchEvent(new win.Event('change', { bubbles: true }));
     await openMenu('world', 'basic');
     q('[data-start="place"]').click();
     await waitFor(() => q('#tray .chip'), 'tray');
-    got[nav] = q('#tray .chip[data-tok="ITA"]').textContent.trim() + ' ' + q('#tray .chip[data-tok="FRA"]').textContent.trim();
+    got[l] = q('#tray .chip[data-tok="ITA"]').textContent.trim() + ' ' + q('#tray .chip[data-tok="FRA"]').textContent.trim();
   }
-  delete win.navigator.language;
   s.value = 'ja'; s.dispatchEvent(new win.Event('change', { bubbles: true }));
-  check(got['zh-TW'] === '義大利 法國' && got['zh-HK'] === '意大利 法國', `world: Taiwan and Hong Kong country names (got ${got['zh-TW']} / ${got['zh-HK']})`);
+  check(got.zh === '義大利 法國' && got.hk === '意大利 法國', `world: Taiwan and Hong Kong country names (got ${got.zh} / ${got.hk})`);
+}
+
+// every language has every text, with the same numbers to fill in
+async function allTexts(){
+  const src = await fetch('../index.html').then(r => r.text()), T = new Function('return ' + src.match(/const T = (\{[\s\S]*?\r?\n\});/)[1])();
+  const vars = x => [...new Set(x.match(/\{\w+\}/g))].sort().join(), bad = [];
+  for (const l of ['hk', 'ja', 'en']) for (const k in T.zh) if (!T[l][k] || vars(T[l][k]) !== vars(T.zh[k])) bad.push(l + '.' + k);
+  check(!bad.length, 'texts: every language has all ' + Object.keys(T.zh).length + (bad.length ? ', but not ' + bad.join(', ') : ''));
+}
+
+// the language of a first visit, and the one-time move of Hong Kong players who had chosen the only Chinese there was;
+// a second copy of the game runs in its own frame, with a made-up browser language
+async function firstLanguage(){
+  const src = await fetch('../index.html').then(r => r.text()), got = [];
+  for (const [nav, saved, moved] of [['zh-HK'], ['zh-Hant-MO'], ['yue-HK'], ['zh-TW'], ['zh-CN'], ['ja'], ['fr'], ['zh-HK', 'zh'], ['zh-HK', 'zh', 1], ['zh-TW', 'zh'], ['zh-HK', 'en']]){
+    for (const [k, v] of [['chizu-lang', saved && JSON.stringify(saved)], ['chizu-hk', moved]]) v ? localStorage.setItem(k, v) : localStorage.removeItem(k);
+    const f = document.createElement('iframe');
+    f.srcdoc = src.replace('<head>', `<head><base href="${new URL('../', location.href)}"><script>Object.defineProperty(navigator, 'language', { value: '${nav}' })</scr` + 'ipt>');
+    document.body.appendChild(f);
+    await waitFor(() => f.contentDocument && f.contentDocument.querySelector('#start .mapcard'), 'home page for ' + nav);
+    got.push(f.contentDocument.querySelector('#lang').value); f.remove();
+  }
+  check(got.join() === 'hk,hk,hk,zh,zh,ja,en,hk,zh,zh,en', 'first visit: Hong Kong, Taiwan, Japanese or English by the browser, a saved choice is kept (got ' + got.join() + ')');
 }
 
 // starter mode: some places are given (grey, named, cannot be answered), always 30 to place
@@ -463,7 +484,7 @@ async function run(){
     check(!/MTR|港鐵/.test(q('#start .mapcard[href="#taiwan"]').textContent.replace('MRT', '')), 'the Taiwan card does not mention the MTR');
     await newMap();
     check(q('#start .maps > :last-child').matches('a.more[target=_blank][href*="/viewform?"]'), 'the last card links to the feedback form');
-    for (const lang of ['zh', 'ja', 'en']){
+    for (const lang of ['zh', 'hk', 'ja', 'en']){
       const s = q('#lang'); s.value = lang; s.dispatchEvent(new win.Event('change', { bubbles: true })); await sleep(50);
       const text = q('#start').innerText;
       check(text.length > 20 && !/undefined|NaN/.test(text) && q('#start .news'), `language ${lang}: home page text and latest update line`);
@@ -498,6 +519,7 @@ async function run(){
     await quitButton();
     await tinyNames();
     await chineseNames();
+    await allTexts();
     await keyboard();
     const ext = win.performance.getEntriesByType('resource').map(e => e.name).filter(u => !u.startsWith(win.location.origin));
     check(!ext.length, 'no requests to other servers' + (ext.length ? ': ' + ext.join(', ') : ''));
@@ -507,6 +529,10 @@ async function run(){
     await load(390);
     await openMenu('japan'); q('[data-start="place"]').click(); await waitFor(() => q('#tray .chip'), 'tray');
     check(doc.documentElement.scrollWidth <= 390, `phone width 390px: no sideways scroll (page is ${doc.documentElement.scrollWidth}px)`);
+    const tall = [];
+    for (const w of [360, 390]) for (const l of ['zh', 'hk', 'ja', 'en']){ frame.style.width = w + 'px'; const s = q('#lang'); s.value = l; s.dispatchEvent(new win.Event('change', { bubbles: true })); await sleep(50); if (q('header').offsetHeight > 60 || doc.documentElement.scrollWidth > w) tall.push(w + 'px ' + l + ' ' + q('header').offsetHeight + 'px'); }
+    q('#lang').value = 'ja'; q('#lang').dispatchEvent(new win.Event('change', { bubbles: true }));
+    check(!tall.length, 'phone width 360px and 390px: the header stays on one line in every language' + (tall.length ? ', but not ' + tall.join(', ') : ''));
     // the tap circles of tiny places must not cover the middle of their neighbours
     await openMenu('usa', 'basic'); q('[data-start="place"]').click(); await waitFor(() => q('#tray .chip'), 'tray'); await sleep(200);
     const m = q('#map').getScreenCTM(), usa = await fetch('../usa.json').then(r => r.json()), miss = usa.areas.filter(a => usa.sets.basic.ids.includes(a.id)).filter(a => {
@@ -514,6 +540,7 @@ async function run(){
     check(!miss.length, 'phone width 390px: the middle of every state takes that state' + (miss.length ? ', but not ' + miss.join(', ') : ''));
     await touchDrags();
     await smallPlaces();
+    await firstLanguage();
   } catch (er) {
     check(false, 'test stopped: ' + er.message);
   } finally {
