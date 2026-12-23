@@ -1,12 +1,15 @@
 // Texts of the static map pages written by build-pages.mjs: one entry per map id, one text per language key of LANGS.
 // A map without an entry keeps a small page that jumps straight to the game.
 // Numbers are filled in from the map data: {n} = places asked, {s} = stations, {l} = lines, {basic} / {expert} = places in that set.
+// item.hk may be left out where the names are the same as in zh.
 // list = title of the list of places by region; lines = title of the list of stations by line.
 
 // dir: folder of the language ('' = the site root); code: for <html lang> and hreflang.
-// A new language (for example Hong Kong Chinese) is one more line here plus its texts below.
+// also: a second hreflang for the same page (zh = readers of Chinese who are in neither Taiwan nor Hong Kong).
+// A new language is one more line here plus its texts below, and its folder name in shareText() of ../index.html.
 export const LANGS = [
-  { key: 'zh', dir: '', code: 'zh-Hant', label: '中文' },
+  { key: 'zh', dir: '', code: 'zh-TW', also: 'zh', label: '中文（台灣）' },
+  { key: 'hk', dir: 'hk/', code: 'zh-HK', label: '中文（香港）' },
   { key: 'ja', dir: 'ja/', code: 'ja', label: '日本語' },
   { key: 'en', dir: 'en/', code: 'en', label: 'English' },
 ];
@@ -16,10 +19,13 @@ export const DEFAULT_LANG = 'en';
 // words shared by all pages
 export const UI = {
   zh: { modes: '玩法', others: '其他地圖', langs: '語言', home: 'Chizu 首頁' },
+  hk: { modes: '玩法', others: '其他地圖', langs: '語言', home: 'Chizu 主頁' },
   ja: { modes: '遊び方', others: 'ほかの地図', langs: '言語', home: 'Chizu ホーム' },
   en: { modes: 'Ways to play', others: 'Other maps', langs: 'Language', home: 'Chizu home' },
 };
 
+// hk: titles and headings in written Chinese, as people search; the text itself in Cantonese, like the game.
+// Do not make it a copy of zh: search engines may then list only one of the two pages.
 export const PAGES = {
   japan: {
     zh: {
@@ -30,6 +36,15 @@ export const PAGES = {
       play: '開始玩',
       modes: [['放名稱（入門）', '已經放好一部分，只要完成剩下的，適合第一次玩。'], ['放名稱', '把 {n} 個名稱全部拖到正確的位置。'], ['配讀音', '地圖上會顯示漢字，把平假名或羅馬拼音拖上去。小心混進來的陷阱讀音！'], ['打字作答（達人）', '自己輸入每個都道府縣的名稱和讀音。']],
       list: '日本 {n} 都道府縣一覽（附讀音）',
+    },
+    hk: {
+      title: '日本地圖遊戲：{n} 個都道府縣的位置與讀音',
+      desc: '免費日本地圖遊戲：將 {n} 個都道府縣放返上空白地圖，仲可以練平假名讀音。唔使登記，手機即刻玩得，附各地區都道府縣列表。',
+      h1: '日本地圖遊戲：{n} 個都道府縣',
+      text: ['去過好多次日本，但係你知唔知鳥取同島根邊個喺左邊？日本一共有 {n} 個都道府縣（1 都、1 道、2 府、43 縣），試下全部放返啱位。', '手機、平板同電腦都玩得，免費，唔使登記。下次去旅行之前玩一局，睇地圖會易明好多；學緊日文嘅話，仲可以順手練埋讀音。'],
+      play: '開始玩',
+      modes: [['放名稱（入門）', '已經放好咗一部分，淨係要放埋剩低嗰啲，第一次玩最啱。'], ['放名稱', '{n} 個名稱全部由你拖去啱嘅位置。'], ['配讀音', '地圖會顯示漢字，將平假名或者羅馬拼音拖上去。小心有陷阱讀音！'], ['打字作答（達人）', '每個都道府縣嘅名稱同讀音都要自己打出嚟。']],
+      list: '日本 {n} 個都道府縣列表（連平假名讀音）',
     },
     ja: {
       title: '都道府県クイズ：{n}都道府県を白地図に置こう',
@@ -63,6 +78,15 @@ export const PAGES = {
       modes: [['入門', '{basic} 個主要的國家與地區，適合第一次玩。'], ['各大洲', '亞洲・大洋洲、歐洲、非洲、美洲，一次只練一區。'], ['達人', '一次挑戰全世界 {expert} 個國家與地區。']],
       list: '題目裡的 {n} 個國家與地區（中英對照）',
     },
+    hk: {
+      title: '世界地圖遊戲：認識 {n} 個國家與地區的位置',
+      desc: '免費世界地圖遊戲：將國家同地區嘅名稱拖返上空白地圖。可以揀入門、亞洲、歐洲、非洲、美洲或者達人。用香港譯名，附中英文列表，唔使登記。',
+      h1: '世界地圖遊戲：國家與地區',
+      text: ['意大利個形狀似隻靴，人人都識。咁肯尼亞、哈薩克斯坦同厄瓜多爾呢？將名稱拖返上空白嘅世界地圖，睇下你識幾多個。', '手機、平板同電腦都玩得，免費，唔使登記。地圖可以放大，細細個嘅國家都放得到。地名用香港慣用嘅譯名。'],
+      play: '開始玩',
+      modes: [['入門', '{basic} 個主要嘅國家同地區，第一次玩最啱。'], ['各大洲', '亞洲・大洋洲、歐洲、非洲、美洲，逐區逐區練。'], ['達人', '一次過挑戰全世界 {expert} 個國家同地區。']],
+      list: '遊戲中的 {n} 個國家與地區列表（中英對照）',
+    },
     ja: {
       title: '世界地図クイズ：{n}の国と地域はどこ？',
       desc: '無料の世界地図クイズ。国と地域の名前を白地図にドラッグして覚えられます。入門、アジア、ヨーロッパ、アフリカ、南北アメリカ、達人から選択。英語名つき一覧、登録不要。',
@@ -81,7 +105,7 @@ export const PAGES = {
       modes: [['Starter', '{basic} well-known countries and regions: a good first game.'], ['One continent', 'Asia and Oceania, Europe, Africa or the Americas, one at a time.'], ['Expert', '{expert} countries and regions around the world in one go.']],
       list: 'The {n} countries and regions in the quiz',
     },
-    item: { zh: a => [[a.name, 'zh-Hant'], [a.en, 'en']], ja: a => [[a.ja, 'ja'], [a.en, 'en']], en: a => [[a.en, 'en']] },
+    item: { zh: a => [[a.name, 'zh-Hant'], [a.en, 'en']], hk: a => [[a.hk || a.name, 'zh-Hant'], [a.en, 'en']], ja: a => [[a.ja, 'ja'], [a.en, 'en']], en: a => [[a.en, 'en']] },
   },
 
   taiwan: {
@@ -93,6 +117,15 @@ export const PAGES = {
       play: '開始玩',
       modes: [['放名稱', '把 {n} 個縣市的名稱拖到正確的位置，可以選中文或英文。']],
       list: '台灣 {n} 縣市一覽（中英對照）',
+    },
+    hk: {
+      title: '台灣地圖遊戲：{n} 個縣市的位置',
+      desc: '免費台灣地圖遊戲：將 {n} 個縣市放返上空白地圖，連埋澎湖、金門同馬祖。附各地區縣市中英文列表，唔使登記，手機即刻玩得。',
+      h1: '台灣地圖遊戲：{n} 個縣市',
+      text: ['台北、台中、高雄你可能去過，但係苗栗、雲林同嘉義喺邊？台灣有 {n} 個縣市：6 個直轄市、13 個縣同 3 個市，睇下你放唔放得晒。', '手機、平板同電腦都玩得，免費，唔使登記。計劃緊去台灣環島嘅話，玩一局就知道沿途會經過邊度。金門同馬祖（連江縣）喺左上角個框入面。'],
+      play: '開始玩',
+      modes: [['放名稱', '將 {n} 個縣市嘅名稱拖去啱嘅位置，可以揀中文或者英文。']],
+      list: '台灣 {n} 個縣市列表（中英對照）',
     },
     ja: {
       title: '台湾地図クイズ：{n}の県と市はどこ？',
@@ -125,6 +158,15 @@ export const PAGES = {
       modes: [['選一條線', '從最熟的那條線開始，把站名拖到正確的車站。'], ['全部路線', '一次挑戰全部 {s} 站。站名可以選中文或英文。']],
       lines: '台北捷運各線車站一覽（中英對照）',
     },
+    hk: {
+      title: '台北捷運地圖遊戲：{s} 個車站的位置',
+      desc: '免費台北捷運遊戲：將站名拖返去地圖上嘅車站。可以淨係玩一條線，或者挑戰全部 {s} 個站。附 {l} 條路線嘅車站中英文列表，唔使登記。',
+      h1: '台北捷運地圖遊戲',
+      text: ['去台北玩，邊個站落車去士林夜市、邊個站去台北 101？地圖上面只有路線、河流同地標，站名要由你放返上去。', '一共有 {l} 條路線、{s} 個車站，包括環狀線；機場捷運、三鶯線同輕軌唔計在內。手機、平板同電腦都玩得，免費，唔使登記。'],
+      play: '開始玩',
+      modes: [['揀一條線', '由最熟嗰條線開始，將站名拖去啱嘅車站。'], ['全部路線', '一次過挑戰全部 {s} 個站。站名可以揀中文或者英文。']],
+      lines: '台北捷運各路線車站列表（中英對照）',
+    },
     ja: {
       title: '台北メトロ（MRT）駅名クイズ：全{s}駅はどこ？',
       desc: '無料の台北メトロ駅名クイズ。駅名を地図上の駅にドラッグして覚えられます。1路線だけでも、全{s}駅でも。{l}路線の駅名一覧（英語名つき）、登録不要。',
@@ -155,6 +197,15 @@ export const PAGES = {
       play: '開始玩',
       modes: [['放名稱', '把 {n} 區的名稱拖到正確的位置。'], ['港鐵站', '選一條綫或全部 {s} 站，把站名拖到車站上。可以顯示太平山頂、廟街等地標當提示。']],
       list: '香港 {n} 區一覽（中英對照）', lines: '港鐵各綫車站一覽（中英對照）',
+    },
+    hk: {
+      title: '香港地圖遊戲：{n} 區與 {s} 個港鐵站的位置',
+      desc: '免費香港地圖遊戲：將 {n} 區放返上空白地圖，或者將站名拖去 {s} 個港鐵站。附 {n} 區同港鐵各綫車站中英文列表，唔使登記，手機即刻玩得。',
+      h1: '香港地圖遊戲：{n} 區與港鐵站',
+      text: ['日日搭港鐵，但係冇咗站名，你仲認唔認得邊個站係邊個？{l} 條綫、{s} 個車站，睇下你放啱幾多個。', '想簡單啲，可以先玩 {n} 區：港島 4 區、九龍 5 區、新界 9 區。手機、平板同電腦都玩得，免費，唔使登記。輕鐵唔計在內。'],
+      play: '開始玩',
+      modes: [['放名稱', '將 {n} 區嘅名稱拖去啱嘅位置。'], ['港鐵站', '揀一條綫或者全部 {s} 個站，將站名拖去車站上面。可以顯示太平山頂、廟街呢啲地標做提示。']],
+      list: '香港 {n} 區列表（中英對照）', lines: '港鐵各綫車站列表（中英對照）',
     },
     ja: {
       title: '香港地図クイズ：{n}区とMTR {s}駅はどこ？',
@@ -187,6 +238,15 @@ export const PAGES = {
       modes: [['放名稱（入門）', '已經放好一部分，只要完成剩下的，適合第一次玩。'], ['放名稱', '把 {basic} 州的名稱全部拖到正確的位置。'], ['達人', '再加上華盛頓特區和 5 個領地，一共 {expert} 個。']],
       list: '美國各州與領地一覽（中英對照）',
     },
+    hk: {
+      title: '美國地圖遊戲：{basic} 州的位置',
+      desc: '免費美國地圖遊戲：將 {basic} 州嘅名稱拖返上空白地圖，達人仲有華盛頓特區同領地。用香港譯名，附各州中英文列表，唔使登記。',
+      h1: '美國地圖遊戲：{basic} 州',
+      text: ['加州同德州易認，但係俄勒岡州同俄克拉荷馬州你分唔分得清？將 {basic} 州放返上空白地圖，睇下你識幾多個。', '手機、平板同電腦都玩得，免費，唔使登記。阿拉斯加、夏威夷同領地喺地圖下面嘅框入面。州名用香港慣用嘅譯名。'],
+      play: '開始玩',
+      modes: [['放名稱（入門）', '已經放好咗一部分，淨係要放埋剩低嗰啲，第一次玩最啱。'], ['放名稱', '{basic} 州嘅名稱全部由你拖去啱嘅位置。'], ['達人', '加埋華盛頓特區同 5 個領地，一共 {expert} 個。']],
+      list: '美國各州與領地列表（中英對照）',
+    },
     ja: {
       title: 'アメリカの州クイズ：{basic}州を白地図に置こう',
       desc: '無料のアメリカ地図クイズ。{basic}州の名前を白地図にドラッグして覚えられます。達人はワシントンD.C.と海外領土も。地域別の州名一覧（英語名つき）、登録不要。',
@@ -205,6 +265,6 @@ export const PAGES = {
       modes: [['Place the names (starter)', 'Some names are already on the map. Place the rest: a good first game.'], ['Place the names', 'Drag all {basic} state names to the right place.'], ['Expert', 'Add Washington, D.C. and 5 territories, {expert} places in all.']],
       list: 'US states and territories by region',
     },
-    item: { zh: a => [[a.name, 'zh-Hant'], [a.en, 'en']], ja: a => [[a.ja, 'ja'], [a.en, 'en']], en: a => [[a.en, 'en']] },
+    item: { zh: a => [[a.name, 'zh-Hant'], [a.en, 'en']], hk: a => [[a.hk || a.name, 'zh-Hant'], [a.en, 'en']], ja: a => [[a.ja, 'ja'], [a.en, 'en']], en: a => [[a.en, 'en']] },
   },
 };

@@ -132,7 +132,7 @@ errors in the console. Saved languages, options and best scores are put back aft
   (its own preview, then a jump to `../#<map id>`; share links point there), and the 1200x630 JPEG
   images drawn by `og.html` and saved with headless Edge or Chrome (`BROWSER=path` to pick one).
 - A map with texts in `pages-text.mjs` gets real pages for search engines instead of the jump, one per language
-  (`../<map id>/`, `../ja/<map id>/`, `../en/<map id>/`), and they are listed in `../sitemap.xml`. Languages are the `LANGS` list there.
+  (`../<map id>/` for Taiwan, `../hk/<map id>/`, `../ja/<map id>/`, `../en/<map id>/`), and they are listed in `../sitemap.xml`. Languages are the `LANGS` list there.
 - `node build-pages.mjs --no-images` writes the pages only, without a browser.
 - The cover background is `cover-bg.jpg` (1200x630, AI-generated, see `../THIRD_PARTY_NOTICES.md`);
   keep the right third calm, because the logo and titles are drawn there.
@@ -151,4 +151,4 @@ errors in the console. Saved languages, options and best scores are put back aft
 2. Write `build-<region>.mjs` producing `{ id, w, h, insets, areas: [{ id, name, en, group,
    lx, ly, w, h, d }] }` (see the existing files), output `../<region>.json`.
 3. Add it to `build-thumbs.mjs` and to `MAPS` in `index.html` (titles, lead, noun, credit,
-   modes) in zh / ja / en, then run `npm run thumbs` and `npm run pages`.
+   modes) in zh / hk / ja / en (hk may be left out in `MAPS` where it is the same as zh), then run `npm run thumbs` and `npm run pages`.

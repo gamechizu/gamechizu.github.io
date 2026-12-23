@@ -192,7 +192,7 @@ async function shareLinks(){
   const sel = q('#lang'), was = sel.value, links = [];
   for (const l of ['zh', 'hk', 'ja', 'en']){ sel.value = l; sel.dispatchEvent(new win.Event('change', { bubbles: true })); await sleep(50); q('[data-share="1"]').click(); await sleep(50); links.push(copied.split('\n').pop().replace(/^https?:\/\/[^/]+/, '')); }
   sel.value = was; sel.dispatchEvent(new win.Event('change', { bubbles: true }));
-  check(links.join() === '/world/,/world/,/ja/world/,/en/world/', 'copy result: the link goes to the page in the player\'s language: ' + links.join(' '));
+  check(links.join() === '/world/,/hk/world/,/ja/world/,/en/world/', 'copy result: the link goes to the page in the player\'s language: ' + links.join(' '));
   win.location.hash = '';
   await waitFor(() => q('#start .shareRow [data-share]'), 'home copy button');
   copied = '';
@@ -341,7 +341,7 @@ async function newMap(){
 // link preview pages and images made by build-pages.mjs
 async function previewPages(){
   const SITE_URL = (await fetch('../index.html').then(r => r.text())).match(/const SITE = '([^']+)'/)[1];
-  const real = ['world', 'japan', 'taiwan', 'taipei', 'hongkong', 'usa'], langs = [['', 'zh-Hant'], ['ja/', 'ja'], ['en/', 'en']], seen = new Set();
+  const real = ['world', 'japan', 'taiwan', 'taipei', 'hongkong', 'usa'], langs = [['', 'zh-TW'], ['hk/', 'zh-HK'], ['ja/', 'ja'], ['en/', 'en']], seen = new Set();
   const sitemap = await fetch('../sitemap.xml').then(r => r.ok ? r.text() : '');
   for (const id of real) for (const [dir, code] of langs){
     const url = `../${dir}${id}/`, html = await fetch(url).then(r => r.ok ? r.text() : ''), p = new DOMParser().parseFromString(html, 'text/html');
@@ -350,10 +350,12 @@ async function previewPages(){
     const files = await Promise.all([...p.querySelectorAll('img, link[rel=stylesheet], link[rel=icon], main a:not(.play), header a')].map(e => fetch(new URL(e.getAttribute('src') || e.getAttribute('href'), base)).then(r => r.ok)));
     const text = p.title + attr('meta[name=description]', 'content');
     check(p.documentElement.lang === code && !/http-equiv|<script/.test(html) && p.querySelectorAll('h1').length === 1 && p.title && !seen.has(text) && !/undefined|\{\w+\}(?!<)/.test(html), `page ${dir}${id}/: a real page in ${code} with its own title`);
-    check(attr('link[rel=canonical]', 'href') === own && alt === [...langs.map(([d, c]) => `${c} ${SITE_URL}${d}${id}/`), `x-default ${SITE_URL}en/${id}/`].join() && sitemap.includes(`<loc>${own}</loc>`), `page ${dir}${id}/: canonical, hreflang and sitemap`);
+    check(attr('link[rel=canonical]', 'href') === own && alt === [...langs.flatMap(([d, c]) => (d ? [c] : [c, 'zh']).map(c => `${c} ${SITE_URL}${d}${id}/`)), `x-default ${SITE_URL}en/${id}/`].join() && sitemap.includes(`<loc>${own}</loc>`), `page ${dir}${id}/: canonical, hreflang and sitemap`);
     check(new URL(attr('.play', 'href'), base).href === new URL(`../#${id}`, location.href).href && attr('meta[property="og:image"]', 'content') === `${SITE_URL}og/${id}.jpg` && files.every(Boolean), `page ${dir}${id}/: Play opens #${id}, preview image, no broken links`);
     seen.add(text);
   }
+  const page = async u => fetch(u).then(r => r.text()), [tw, hk] = [await page('../world/'), await page('../hk/world/')];
+  check(/義大利/.test(tw) && !/意大利/.test(tw) && /意大利/.test(hk) && !/義大利/.test(hk), 'pages: Taiwan and Hong Kong country names');
   const home = await fetch('../index.html').then(r => r.text());
   check(/og:image" content="[^"]+og-image\.jpg"/.test(home) && /og:image:width" content="1200"/.test(home), 'home page has preview tags');
 }

@@ -1,7 +1,7 @@
 // Run from tools/: node build-pages.mjs          (add --no-images to leave the pictures as they are)
 // Writes everything a link preview needs, all from the site address SITE in ../index.html:
 //   - the preview tags in the <head> of ../index.html (between the "preview tags" comments)
-//   - for each map with texts in pages-text.mjs: a real page per language, ../<map id>/, ../ja/<map id>/, ../en/<map id>/
+//   - for each map with texts in pages-text.mjs: a real page per language, ../<map id>/, ../hk/<map id>/, ../ja/<map id>/, ../en/<map id>/
 //   - for the other maps: ../<map id>/index.html, that map's preview, then a jump to ../#<map id>
 //   - ../sitemap.xml: the home page and the real pages
 //   - the preview images ../og-image.jpg and ../og/<map id>.jpg (1200x630 JPEG, small enough for WhatsApp),
@@ -20,6 +20,8 @@ let src = fs.readFileSync(indexFile, 'utf8');
 const SITE = src.match(/const SITE = '([^']+)';/)[1];
 // MAPS is a plain object literal in the game script
 const MAPS = new Function('return ' + src.match(/const MAPS = (\[[\s\S]*?\r?\n\]);/)[1])();
+// as in the game: texts that are the same in both Chinese versions are written once, as zh
+for (const o of MAPS) for (const k in o) if (o[k].zh) o[k].hk ??= o[k].zh;
 const home = {};
 for (const [, lang, name, lead] of src.matchAll(/(zh|ja|en):\{home:'([^']*)',homeLead:'([^']*)'/g)) home[lang] = { name, lead };
 
@@ -57,6 +59,7 @@ header{background:#16324f}
 header div{max-width:760px;margin:auto;padding:8px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}
 header a{color:#fff;text-decoration:none;display:inline-block;padding:8px 6px}
 header .logo{font-weight:800;font-size:20px}
+@media (max-width:480px){header nav{margin:0 -6px}header nav a{font-size:14px;padding:8px 6px}}
 header [aria-current]{font-weight:800;text-decoration:underline;text-underline-offset:5px}
 main{max-width:760px;margin:20px auto;background:var(--panel);border-radius:18px;overflow:hidden;padding:0 20px 24px}
 .pic{display:block;width:calc(100% + 40px);height:auto;margin:0 -20px;aspect-ratio:5/2;object-fit:cover}
@@ -77,10 +80,11 @@ function realPage(m, l) {
   const sets = data.sets || {}, inSet = new Set(Object.values(sets).flatMap(s => s.ids)), asked = data.areas.filter(a => !data.sets || inSet.has(a.id));
   const num = { n: asked.length, s: data.points?.length, l: data.lines?.length, basic: sets.basic?.ids.length, expert: sets.expert?.ids.length };
   const fill = t => t.replace(/\{(\w+)\}/g, (_, k) => { if (!num[k]) throw new Error(`${m.id}: no number for {${k}}`); return num[k]; });
-  const x = PAGES[m.id][l.key], ui = UI[l.key], item = PAGES[m.id].item[l.key];
+  const x = PAGES[m.id][l.key], ui = UI[l.key], item = PAGES[m.id].item[l.key] || PAGES[m.id].item.zh;
   // names in another language than the page are marked, so that the right glyphs and voice are used
-  const mark = (tag, [text, code]) => `<${tag}${code === l.code ? '' : ` lang="${code}"`}>${esc(text)}</${tag}>`;
-  const names = list => `<ul class="names">${list.map(a => { const [p, q] = item(a); return `<li>${p[1] === l.code ? esc(p[0]) : mark('span', p)}${q ? mark('small', q) : ''}</li>`; }).join('')}</ul>`;
+  const same = code => code === l.code || code === 'zh-Hant' && l.code.startsWith('zh');
+  const mark = (tag, [text, code]) => `<${tag}${same(code) ? '' : ` lang="${code}"`}>${esc(text)}</${tag}>`;
+  const names = list => `<ul class="names">${list.map(a => { const [p, q] = item(a); return `<li>${same(p[1]) ? esc(p[0]) : mark('span', p)}${q ? mark('small', q) : ''}</li>`; }).join('')}</ul>`;
   // the page at the old address keeps its preview in two languages, because links shared before point there
   const og = l.dir ? { title: `${m.title[l.key]} | Chizu`, desc: m.lead[l.key] } : { title: `${m.title.zh} / ${m.title.en} | Chizu`, desc: `${m.lead.zh} ${m.lead.en}` };
   const others = MAPS.filter(o => o !== m).map(o => `<li><a href="${up}${PAGES[o.id] ? pageDir(o, l) : o.id + '/'}">${esc(o.title[l.key])}</a></li>`);
@@ -88,7 +92,7 @@ function realPage(m, l) {
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     `<title>${esc(fill(x.title))} | Chizu</title>`,
     `<link rel="canonical" href="${esc(pageUrl(m, l))}">`,
-    ...LANGS.map(o => `<link rel="alternate" hreflang="${o.code}" href="${esc(pageUrl(m, o))}">`),
+    ...LANGS.flatMap(o => [o.code, o.also].filter(Boolean).map(c => `<link rel="alternate" hreflang="${c}" href="${esc(pageUrl(m, o))}">`)),
     `<link rel="alternate" hreflang="x-default" href="${esc(pageUrl(m, LANGS.find(o => o.key === DEFAULT_LANG)))}">`,
     ...tags({ ...og, url: pageUrl(m, l), image: SITE + 'og/' + m.id + '.jpg' }, fill(x.desc)),
     `<link rel="icon" href="${up}favicon.svg" type="image/svg+xml">`,
@@ -104,7 +108,7 @@ function realPage(m, l) {
     `<a class="play" href="${up}#${m.id}">${esc(x.play)}</a>`,
     `<h2>${esc(ui.modes)}</h2>`,
     '<dl>', ...x.modes.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(fill(b))}</dd>`), '</dl>',
-    ...(x.list ? [`<h2>${esc(fill(x.list))}</h2>`, ...data.groups.flatMap((g, i) => [`<h3>${esc(g[l.key])}</h3>`, names(asked.filter(a => a.group === i))])] : []),
+    ...(x.list ? [`<h2>${esc(fill(x.list))}</h2>`, ...data.groups.flatMap((g, i) => [`<h3>${esc(g[l.key] || g.zh)}</h3>`, names(asked.filter(a => a.group === i))])] : []),
     ...(x.lines ? [`<h2>${esc(fill(x.lines))}</h2>`, ...data.lines.flatMap(n => [`<h3>${l.key === 'en' ? esc(n.en) : esc(n.name)}</h3>`,
       names([...new Set(n.segs.flat())].map(id => data.points.find(p => p.id === id)))])] : []),
     `<h2>${esc(ui.others)}</h2>`, '<ul>', ...others, '</ul>',
