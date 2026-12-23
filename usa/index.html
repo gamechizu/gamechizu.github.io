@@ -1,10 +1,16 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+<!-- written by tools/build-pages.mjs, do not edit by hand -->
 <meta charset="utf-8">
-<title>美國 50 州與領地 · USA · 50 states &amp; territories | Chizu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>美國地圖測驗：50 州在哪裡？ | Chizu</title>
 <link rel="canonical" href="https://gamechizu.github.io/usa/">
-<meta name="description" content="美國各州在哪裡？阿拉斯加、夏威夷和領地在下方的框裡。地圖上不會顯示名稱。 Where is each state? Alaska, Hawaii and the territories are in the boxes at the bottom. The map shows no names.">
+<link rel="alternate" hreflang="zh-Hant" href="https://gamechizu.github.io/usa/">
+<link rel="alternate" hreflang="ja" href="https://gamechizu.github.io/ja/usa/">
+<link rel="alternate" hreflang="en" href="https://gamechizu.github.io/en/usa/">
+<link rel="alternate" hreflang="x-default" href="https://gamechizu.github.io/en/usa/">
+<meta name="description" content="免費的美國地圖遊戲：把 50 州的名稱拖回空白地圖，達人可以再加上華盛頓特區和領地。附各地區州名中英文對照，不用註冊。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chizu">
 <meta property="og:title" content="美國 50 州與領地 / USA · 50 states &amp; territories | Chizu">
@@ -14,10 +20,67 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="refresh" content="0; url=../#usa">
-<script>location.replace('../#usa');</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#cfe2ee,#0c1f31);--panel:light-dark(#fffdf8,#132a40);--ink:light-dark(#13263a,#e9f0f6);--muted:light-dark(#566879,#a2b5c8);--line:light-dark(#d6dfe7,#28445f);--link:light-dark(#b5301c,#ff9a85)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Noto Sans JP",system-ui,sans-serif}
+header{background:#16324f}
+header div{max-width:760px;margin:auto;padding:8px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}
+header a{color:#fff;text-decoration:none;display:inline-block;padding:8px 6px}
+header .logo{font-weight:800;font-size:20px}
+header [aria-current]{font-weight:800;text-decoration:underline;text-underline-offset:5px}
+main{max-width:760px;margin:20px auto;background:var(--panel);border-radius:18px;overflow:hidden;padding:0 20px 24px}
+.pic{display:block;width:calc(100% + 40px);height:auto;margin:0 -20px;aspect-ratio:5/2;object-fit:cover}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.3;margin:20px 0 8px}
+h2{font-size:20px;margin:28px 0 8px}
+h3{font-size:16px;margin:16px 0 4px}
+p{margin:0 0 12px}
+.play{display:inline-block;margin:8px 0;padding:14px 44px;border-radius:14px;background:#d93d26;color:#fff;font-size:20px;font-weight:800;text-decoration:none}
+dt{font-weight:800}dd{margin:0 0 10px;color:var(--muted)}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px}
+.names li{border:1px solid var(--line);border-radius:10px;padding:4px 10px}
+.names small{color:var(--muted);margin-inline-start:6px}
+main a:not(.play){color:var(--link);display:inline-block;padding:6px 8px 6px 0}
+footer{margin-top:24px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+</style>
 </head>
 <body>
-<p><a href="../#usa">美國 50 州與領地 · アメリカ 50州と領土 · USA · 50 states &amp; territories</a></p>
+<header><div><a class="logo" href="../" aria-label="Chizu 首頁">Chizu</a>
+<nav aria-label="語言"><a href="../usa/" hreflang="zh-Hant" lang="zh-Hant" aria-current="page">中文</a><a href="../ja/usa/" hreflang="ja" lang="ja">日本語</a><a href="../en/usa/" hreflang="en" lang="en">English</a></nav></div></header>
+<main>
+<img class="pic" src="../img/usa.webp" alt="" width="800" height="600" style="object-position:50% 28%">
+<h1>美國 50 州地圖測驗</h1>
+<p>美國有 50 個州，加州、德州和佛州很好找，中間那些方方正正的州呢？把名稱放回空白地圖，看看你認得幾個。</p>
+<p>手機、平板和電腦都能玩，免費，不用註冊。阿拉斯加、夏威夷和領地放在地圖下方的框裡。</p>
+<a class="play" href="../#usa">開始玩</a>
+<h2>玩法</h2>
+<dl>
+<dt>放名稱（入門）</dt><dd>已經放好一部分，只要完成剩下的，適合第一次玩。</dd>
+<dt>放名稱</dt><dd>把 50 州的名稱全部拖到正確的位置。</dd>
+<dt>達人</dt><dd>再加上華盛頓特區和 5 個領地，一共 56 個。</dd>
+</dl>
+<h2>美國各州與領地一覽（中英對照）</h2>
+<h3>東北部</h3>
+<ul class="names"><li>康乃狄克州<small lang="en">Connecticut</small></li><li>麻薩諸塞州<small lang="en">Massachusetts</small></li><li>緬因州<small lang="en">Maine</small></li><li>新罕布夏州<small lang="en">New Hampshire</small></li><li>紐澤西州<small lang="en">New Jersey</small></li><li>紐約州<small lang="en">New York</small></li><li>賓夕法尼亞州<small lang="en">Pennsylvania</small></li><li>羅德島州<small lang="en">Rhode Island</small></li><li>佛蒙特州<small lang="en">Vermont</small></li></ul>
+<h3>中西部</h3>
+<ul class="names"><li>愛荷華州<small lang="en">Iowa</small></li><li>伊利諾州<small lang="en">Illinois</small></li><li>印第安納州<small lang="en">Indiana</small></li><li>堪薩斯州<small lang="en">Kansas</small></li><li>密西根州<small lang="en">Michigan</small></li><li>明尼蘇達州<small lang="en">Minnesota</small></li><li>密蘇里州<small lang="en">Missouri</small></li><li>北達科他州<small lang="en">North Dakota</small></li><li>內布拉斯加州<small lang="en">Nebraska</small></li><li>俄亥俄州<small lang="en">Ohio</small></li><li>南達科他州<small lang="en">South Dakota</small></li><li>威斯康辛州<small lang="en">Wisconsin</small></li></ul>
+<h3>南部</h3>
+<ul class="names"><li>阿拉巴馬州<small lang="en">Alabama</small></li><li>阿肯色州<small lang="en">Arkansas</small></li><li>華盛頓特區<small lang="en">Washington, D.C.</small></li><li>德拉瓦州<small lang="en">Delaware</small></li><li>佛羅里達州<small lang="en">Florida</small></li><li>喬治亞州<small lang="en">Georgia</small></li><li>肯塔基州<small lang="en">Kentucky</small></li><li>路易斯安那州<small lang="en">Louisiana</small></li><li>馬里蘭州<small lang="en">Maryland</small></li><li>密西西比州<small lang="en">Mississippi</small></li><li>北卡羅來納州<small lang="en">North Carolina</small></li><li>奧克拉荷馬州<small lang="en">Oklahoma</small></li><li>南卡羅來納州<small lang="en">South Carolina</small></li><li>田納西州<small lang="en">Tennessee</small></li><li>德州<small lang="en">Texas</small></li><li>維吉尼亞州<small lang="en">Virginia</small></li><li>西維吉尼亞州<small lang="en">West Virginia</small></li></ul>
+<h3>西部</h3>
+<ul class="names"><li>阿拉斯加州<small lang="en">Alaska</small></li><li>亞利桑那州<small lang="en">Arizona</small></li><li>加州<small lang="en">California</small></li><li>科羅拉多州<small lang="en">Colorado</small></li><li>夏威夷州<small lang="en">Hawaii</small></li><li>愛達荷州<small lang="en">Idaho</small></li><li>蒙大拿州<small lang="en">Montana</small></li><li>新墨西哥州<small lang="en">New Mexico</small></li><li>內華達州<small lang="en">Nevada</small></li><li>奧勒岡州<small lang="en">Oregon</small></li><li>猶他州<small lang="en">Utah</small></li><li>華盛頓州<small lang="en">Washington</small></li><li>懷俄明州<small lang="en">Wyoming</small></li></ul>
+<h3>領地</h3>
+<ul class="names"><li>美屬薩摩亞<small lang="en">American Samoa</small></li><li>關島<small lang="en">Guam</small></li><li>北馬里亞納群島<small lang="en">Northern Mariana Islands</small></li><li>波多黎各<small lang="en">Puerto Rico</small></li><li>美屬維京群島<small lang="en">U.S. Virgin Islands</small></li></ul>
+<h2>其他地圖</h2>
+<ul>
+<li><a href="../world/">世界各國與地區</a></li>
+<li><a href="../japan/">日本 47 都道府縣</a></li>
+<li><a href="../taiwan/">台灣 22 縣市</a></li>
+<li><a href="../taipei/">台北捷運</a></li>
+<li><a href="../hongkong/">香港 18 區與港鐵</a></li>
+</ul>
+<footer>地圖資料：美國人口普查局（公有領域）</footer>
+</main>
 </body>
 </html>

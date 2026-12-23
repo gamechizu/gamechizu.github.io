@@ -1283,7 +1283,7 @@ $('#res').addEventListener('click', e => {
 $('#resVeil').addEventListener('click', e => { if (e.target.id === 'resVeil') $('#resVeil').hidden = true; });
 // Sharing (home page and results) is copy only: the player pastes the text into Facebook, LINE and so on
 // themselves, because Facebook and Instagram drop any text a site passes to them.
-// A map's text links to SITE/<id>/, a small page with that map's link preview that opens the game.
+// A map's text links to its page in the player's language (SITE/<id>/, SITE/ja/<id>/, SITE/en/<id>/: LANGS in tools/pages-text.mjs), which has the link preview.
 const COPY_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>';
 // the joke line in the result text follows the results picture of each map (gen* for maps without one)
 const SHARE_PRE = { japan: 'jp', hongkong: 'hk', taiwan: 'tw', taipei: 'tw', world: 'wd', usa: 'us' };
@@ -1297,7 +1297,7 @@ function shareText(){
   return [`Chizu｜${M.title[lang]} · ${modeTitle()}`,
     `${'🟩'.repeat(on)}${'⬜'.repeat(10 - on)} ${pts}/${max} ⏱ ${fmt(time)}`,
     t(`${SHARE_PRE[R.id] || 'gen'}S${lvl}`, { n: pts, left: max - pts }),
-    SITE + R.id + '/'].join('\n');
+    SITE + (lang === 'zh' ? '' : lang + '/') + R.id + '/'].join('\n');
 }
 // data-share="1": this page's text; data-share="2026-12-14": that day's daily challenge
 function share(btn){

@@ -1,6 +1,7 @@
 // Texts of the static map pages written by build-pages.mjs: one entry per map id, one text per language key of LANGS.
 // A map without an entry keeps a small page that jumps straight to the game.
-// {n} = number of places on the map.
+// Numbers are filled in from the map data: {n} = places asked, {s} = stations, {l} = lines, {basic} / {expert} = places in that set.
+// list = title of the list of places by region; lines = title of the list of stations by line.
 
 // dir: folder of the language ('' = the site root); code: for <html lang> and hreflang.
 // A new language (for example Hong Kong Chinese) is one more line here plus its texts below.
@@ -48,7 +49,162 @@ export const PAGES = {
       modes: [['Place the names (starter)', 'Some names are already on the map. Place the rest: a good first game.'], ['Place the names', 'Drag all {n} names to the right place, in kanji or in English.'], ['Match the readings', 'The map shows the kanji. Drag the hiragana or romaji onto each prefecture, and watch out for trick readings.'], ['Type the answers (expert)', 'Type the name and the reading of each prefecture yourself.']],
       list: 'All {n} prefectures of Japan by region',
     },
-    // the list under the text: the main name, then a second one in another script
-    item: { zh: a => [a.name, a.kana], ja: a => [a.name, a.kana], en: a => [a.romaji, `${a.name} ${a.kana}`] },
+    // the names in the list: [text, language] each; the first is the main one
+    item: { zh: a => [[a.name, 'ja'], [a.kana, 'ja']], ja: a => [[a.name, 'ja'], [a.kana, 'ja']], en: a => [[a.romaji, 'en'], [`${a.name} ${a.kana}`, 'ja']] },
+  },
+
+  world: {
+    zh: {
+      title: '世界地圖測驗：{n} 個國家與地區在哪裡？',
+      desc: '免費的世界地圖遊戲：把國家與地區的名稱拖回空白地圖。可選入門、亞洲、歐洲、非洲、美洲或達人。附各大洲國家與地區中英文對照，不用註冊。',
+      h1: '世界地圖測驗：國家與地區',
+      text: ['看新聞常聽到的國家，你能在地圖上指出來嗎？把名稱拖回空白的世界地圖，從熟悉的地方開始，再慢慢挑戰沒那麼熟的。', '手機、平板和電腦都能玩，免費，不用註冊。地圖可以放大，小國家也放得到。'],
+      play: '開始玩',
+      modes: [['入門', '{basic} 個主要的國家與地區，適合第一次玩。'], ['各大洲', '亞洲・大洋洲、歐洲、非洲、美洲，一次只練一區。'], ['達人', '一次挑戰全世界 {expert} 個國家與地區。']],
+      list: '題目裡的 {n} 個國家與地區（中英對照）',
+    },
+    ja: {
+      title: '世界地図クイズ：{n}の国と地域はどこ？',
+      desc: '無料の世界地図クイズ。国と地域の名前を白地図にドラッグして覚えられます。入門、アジア、ヨーロッパ、アフリカ、南北アメリカ、達人から選択。英語名つき一覧、登録不要。',
+      h1: '世界地図クイズ（国と地域）',
+      text: ['ニュースでよく聞く国、地図のどこにあるか分かりますか？名前を世界の白地図にドラッグして戻しましょう。', 'スマホ、タブレット、パソコンですぐに遊べます。無料、登録不要。地図は拡大できるので、小さな国も置けます。'],
+      play: 'あそぶ',
+      modes: [['入門', '主な{basic}の国と地域。はじめての人におすすめ。'], ['大陸別', 'アジア・オセアニア、ヨーロッパ、アフリカ、南北アメリカから、ひとつずつ練習。'], ['達人', '世界の{expert}の国と地域に一度に挑戦。']],
+      list: '出題される{n}の国と地域（英語名つき）',
+    },
+    en: {
+      title: 'World Map Quiz: find {n} countries and regions',
+      desc: 'Free world map quiz: drag the names of countries and regions onto a blank map. Pick a starter set, one continent or expert. No sign-up, works on phones.',
+      h1: 'World map quiz: countries and regions',
+      text: ['You hear these countries in the news, but can you find them on a blank map? Start with the ones you know and work your way up.', 'Play on a phone, tablet or computer. It is free and needs no sign-up. You can zoom in, so small countries are easy to hit too.'],
+      play: 'Play',
+      modes: [['Starter', '{basic} well-known countries and regions: a good first game.'], ['One continent', 'Asia and Oceania, Europe, Africa or the Americas, one at a time.'], ['Expert', '{expert} countries and regions around the world in one go.']],
+      list: 'The {n} countries and regions in the quiz',
+    },
+    item: { zh: a => [[a.name, 'zh-Hant'], [a.en, 'en']], ja: a => [[a.ja, 'ja'], [a.en, 'en']], en: a => [[a.en, 'en']] },
+  },
+
+  taiwan: {
+    zh: {
+      title: '台灣縣市地圖測驗：{n} 個縣市在哪裡？',
+      desc: '免費的台灣地圖遊戲：把 {n} 個縣市的名稱拖回空白地圖，包含澎湖、金門和馬祖。附各地區縣市一覽與英文名稱，不用註冊。',
+      h1: '台灣 {n} 縣市地圖測驗',
+      text: ['台灣有 {n} 個縣市：6 個直轄市、13 個縣、3 個市。嘉義縣和嘉義市、新竹縣和新竹市，你分得出來嗎？', '手機、平板和電腦都能玩，免費，不用註冊。金門和馬祖（連江縣）放在地圖左上角的框裡。'],
+      play: '開始玩',
+      modes: [['放名稱', '把 {n} 個縣市的名稱拖到正確的位置，可以選中文或英文。']],
+      list: '台灣 {n} 縣市一覽（中英對照）',
+    },
+    ja: {
+      title: '台湾地図クイズ：{n}の県と市はどこ？',
+      desc: '無料の台湾地図クイズ。{n}の県・市の名前を白地図にドラッグして覚えられます。澎湖、金門、馬祖も。地方別の一覧と英語名つき、登録不要。',
+      h1: '台湾地図クイズ（{n}県市）',
+      text: ['台湾には6つの直轄市、13の県、3つの市、あわせて{n}の県市があります。台北や高雄のほかに、いくつ場所が分かりますか？', 'スマホ、タブレット、パソコンですぐに遊べます。無料、登録不要。台湾旅行の前の予習にもどうぞ。'],
+      play: 'あそぶ',
+      modes: [['名前を置く', '{n}の県・市の名前を正しい場所にドラッグ。中国語か英語を選べます。']],
+      list: '台湾の{n}県市の一覧（英語名つき）',
+    },
+    en: {
+      title: 'Taiwan Map Quiz: place all {n} counties and cities',
+      desc: 'Free Taiwan map quiz: drag the names of all {n} counties and cities onto a blank map, including Penghu, Kinmen and Matsu. With a list by region in English and Chinese.',
+      h1: 'Taiwan map quiz: counties and cities',
+      text: ['Taiwan has {n} counties and cities: 6 special municipalities, 13 counties and 3 cities. Beyond Taipei and Kaohsiung, how many can you place?', 'Play on a phone, tablet or computer. It is free and needs no sign-up. Good for planning a trip or learning the names in Chinese.'],
+      play: 'Play',
+      modes: [['Place the names', 'Drag all {n} names to the right place, in Chinese or in English.']],
+      list: 'All {n} counties and cities of Taiwan by region',
+    },
+    item: { zh: a => [[a.name, 'zh-Hant'], [a.en, 'en']], ja: a => [[a.name, 'zh-Hant'], [a.en, 'en']], en: a => [[a.en, 'en'], [a.name, 'zh-Hant']] },
+  },
+
+  taipei: {
+    zh: {
+      title: '台北捷運站名測驗：{s} 站在哪裡？',
+      desc: '免費的台北捷運遊戲：把站名拖回地圖上的車站。可以選一條線，或挑戰全部 {s} 站。附 {l} 條路線的車站一覽與英文站名，不用註冊。',
+      h1: '台北捷運站名測驗',
+      text: ['每天搭的捷運，你記得每一站的位置嗎？地圖上只有路線、河流和地標，站名要靠你放回去。', '收錄 {l} 條路線、{s} 個車站，包含環狀線；機場捷運、三鶯線和輕軌不在內。手機、平板和電腦都能玩，免費，不用註冊。'],
+      play: '開始玩',
+      modes: [['選一條線', '從最熟的那條線開始，把站名拖到正確的車站。'], ['全部路線', '一次挑戰全部 {s} 站。站名可以選中文或英文。']],
+      lines: '台北捷運各線車站一覽（中英對照）',
+    },
+    ja: {
+      title: '台北メトロ（MRT）駅名クイズ：全{s}駅はどこ？',
+      desc: '無料の台北メトロ駅名クイズ。駅名を地図上の駅にドラッグして覚えられます。1路線だけでも、全{s}駅でも。{l}路線の駅名一覧（英語名つき）、登録不要。',
+      h1: '台北メトロ（MRT）駅名クイズ',
+      text: ['台北メトロの駅、どこにあるか分かりますか？地図にあるのは路線と川とランドマークだけ。駅名を正しい場所に戻しましょう。', '環状線を含む{l}路線、{s}駅を収録（空港MRT、三鶯線、ライトレールは含みません）。スマホでもパソコンでも、無料、登録不要。台湾旅行の予習にもどうぞ。'],
+      play: 'あそぶ',
+      modes: [['路線を選ぶ', '1路線だけ選んで、駅名を正しい駅にドラッグ。'], ['全路線', '全{s}駅に一度に挑戦。駅名は中国語か英語を選べます。']],
+      lines: '台北メトロの路線別駅名一覧（英語名つき）',
+    },
+    en: {
+      title: 'Taipei Metro Quiz: can you place all {s} stations?',
+      desc: 'Free Taipei Metro (MRT) quiz: drag station names onto the map. Play one line or all {s} stations. With a list of stations on {l} lines in English and Chinese.',
+      h1: 'Taipei Metro station quiz',
+      text: ['The map shows only the lines, the rivers and some landmarks. Can you put the station names back where they belong?', 'It covers {l} lines and {s} stations, including the Circular Line, but not the Airport MRT, the Sanying Line or light rail. Free, no sign-up, on phones, tablets and computers.'],
+      play: 'Play',
+      modes: [['One line', 'Start with the line you know best and drag each name to its station.'], ['All lines', 'All {s} stations in one go, with names in Chinese or in English.']],
+      lines: 'Taipei Metro stations by line',
+    },
+    item: { zh: a => [[a.name, 'zh-Hant'], [a.en, 'en']], ja: a => [[a.name, 'zh-Hant'], [a.en, 'en']], en: a => [[a.en, 'en'], [a.name, 'zh-Hant']] },
+  },
+
+  hongkong: {
+    zh: {
+      title: '香港地圖測驗：{n} 區與 {s} 個港鐵站在哪裡？',
+      desc: '免費的香港地圖遊戲：把 {n} 區的名稱放回空白地圖，或把站名拖到 {s} 個港鐵站。附 {n} 區與各線車站一覽、英文名稱，不用註冊。',
+      h1: '香港 {n} 區與港鐵站測驗',
+      text: ['香港分為 {n} 個區：港島 4 區、九龍 5 區、新界 9 區。除了地區，也可以挑戰港鐵 {l} 條綫的 {s} 個車站。', '手機、平板和電腦都能玩，免費，不用註冊。港鐵不包含輕鐵。'],
+      play: '開始玩',
+      modes: [['放名稱', '把 {n} 區的名稱拖到正確的位置。'], ['港鐵站', '選一條綫或全部 {s} 站，把站名拖到車站上。可以顯示太平山頂、廟街等地標當提示。']],
+      list: '香港 {n} 區一覽（中英對照）', lines: '港鐵各綫車站一覽（中英對照）',
+    },
+    ja: {
+      title: '香港地図クイズ：{n}区とMTR {s}駅はどこ？',
+      desc: '無料の香港地図クイズ。{n}区の名前を白地図に、またはMTR{s}駅の駅名を地図にドラッグして覚えられます。区と路線別の駅名一覧（英語名つき）、登録不要。',
+      h1: '香港地図クイズ（{n}区とMTR）',
+      text: ['香港は香港島4区、九龍5区、新界9区の、あわせて{n}区に分かれています。区のほかに、MTR {l}路線{s}駅のクイズもあります。', 'スマホ、タブレット、パソコンですぐに遊べます。無料、登録不要。香港旅行の予習にもどうぞ。ライトレールは含みません。'],
+      play: 'あそぶ',
+      modes: [['名前を置く', '{n}区の名前を正しい場所にドラッグ。'], ['MTRの駅', '1路線または全{s}駅を選んで、駅名を駅にドラッグ。ランドマークをヒントに表示できます。']],
+      list: '香港{n}区の一覧（英語名つき）', lines: 'MTRの路線別駅名一覧（英語名つき）',
+    },
+    en: {
+      title: 'Hong Kong Map Quiz: {n} districts and {s} MTR stations',
+      desc: 'Free Hong Kong map quiz: place the {n} districts on a blank map, or drag names onto {s} MTR stations. With lists of districts and stations by line in English and Chinese.',
+      h1: 'Hong Kong map quiz: districts and MTR stations',
+      text: ['Hong Kong has {n} districts: 4 on Hong Kong Island, 5 in Kowloon and 9 in the New Territories. You can also try the {s} stations on {l} MTR lines.', 'Play on a phone, tablet or computer. It is free and needs no sign-up. Light Rail is not included.'],
+      play: 'Play',
+      modes: [['Place the names', 'Drag the names of the {n} districts to the right place.'], ['MTR stations', 'Pick one line or all {s} stations and drag each name to its station. Landmarks such as The Peak can be shown as hints.']],
+      list: 'The {n} districts of Hong Kong', lines: 'MTR stations by line',
+    },
+    item: { zh: a => [[a.name, 'zh-Hant'], [a.en, 'en']], ja: a => [[a.name, 'zh-Hant'], [a.en, 'en']], en: a => [[a.en, 'en'], [a.name, 'zh-Hant']] },
+  },
+
+  usa: {
+    zh: {
+      title: '美國地圖測驗：{basic} 州在哪裡？',
+      desc: '免費的美國地圖遊戲：把 {basic} 州的名稱拖回空白地圖，達人可以再加上華盛頓特區和領地。附各地區州名中英文對照，不用註冊。',
+      h1: '美國 {basic} 州地圖測驗',
+      text: ['美國有 {basic} 個州，加州、德州和佛州很好找，中間那些方方正正的州呢？把名稱放回空白地圖，看看你認得幾個。', '手機、平板和電腦都能玩，免費，不用註冊。阿拉斯加、夏威夷和領地放在地圖下方的框裡。'],
+      play: '開始玩',
+      modes: [['放名稱（入門）', '已經放好一部分，只要完成剩下的，適合第一次玩。'], ['放名稱', '把 {basic} 州的名稱全部拖到正確的位置。'], ['達人', '再加上華盛頓特區和 5 個領地，一共 {expert} 個。']],
+      list: '美國各州與領地一覽（中英對照）',
+    },
+    ja: {
+      title: 'アメリカの州クイズ：{basic}州を白地図に置こう',
+      desc: '無料のアメリカ地図クイズ。{basic}州の名前を白地図にドラッグして覚えられます。達人はワシントンD.C.と海外領土も。地域別の州名一覧（英語名つき）、登録不要。',
+      h1: 'アメリカの州クイズ（{basic}州）',
+      text: ['アメリカには{basic}の州があります。カリフォルニアやテキサスは分かっても、真ん中の四角い州はどうでしょう？', 'スマホ、タブレット、パソコンですぐに遊べます。無料、登録不要。アラスカ、ハワイ、海外領土は地図の下の枠の中にあります。'],
+      play: 'あそぶ',
+      modes: [['名前を置く（入門）', '一部はもう置いてあります。残りを置くだけなので、はじめての人におすすめ。'], ['名前を置く', '{basic}州の名前をすべて正しい場所にドラッグ。'], ['達人', 'ワシントンD.C.と5つの海外領土を加えた、全{expert}か所。']],
+      list: 'アメリカの州と領土の一覧（英語名つき）',
+    },
+    en: {
+      title: 'US States Map Quiz: place all {basic} states',
+      desc: 'Free US map quiz: drag the names of all {basic} states onto a blank map. Expert adds Washington, D.C. and the territories. With a list of states by region.',
+      h1: 'US states map quiz',
+      text: ['California, Texas and Florida are easy. How about the square ones in the middle? Put all {basic} states back on a blank map.', 'Play on a phone, tablet or computer. It is free and needs no sign-up. Alaska, Hawaii and the territories are in boxes at the bottom of the map.'],
+      play: 'Play',
+      modes: [['Place the names (starter)', 'Some names are already on the map. Place the rest: a good first game.'], ['Place the names', 'Drag all {basic} state names to the right place.'], ['Expert', 'Add Washington, D.C. and 5 territories, {expert} places in all.']],
+      list: 'US states and territories by region',
+    },
+    item: { zh: a => [[a.name, 'zh-Hant'], [a.en, 'en']], ja: a => [[a.ja, 'ja'], [a.en, 'en']], en: a => [[a.en, 'en']] },
   },
 };

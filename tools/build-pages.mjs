@@ -73,8 +73,15 @@ main a:not(.play){color:var(--link);display:inline-block;padding:6px 8px 6px 0}
 footer{margin-top:24px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}`;
 function realPage(m, l) {
   const up = '../'.repeat(pageDir(m, l).split('/').length - 1), data = JSON.parse(fs.readFileSync(path.join(ROOT, m.file), 'utf8'));
-  const fill = x => x.replace(/\{n\}/g, data.areas.length), x = PAGES[m.id][l.key], ui = UI[l.key], item = PAGES[m.id].item[l.key];
-  // the page at the old address keeps its preview in two languages, because every shared link points there
+  // maps with sets (world, usa) also draw places that are never asked
+  const sets = data.sets || {}, inSet = new Set(Object.values(sets).flatMap(s => s.ids)), asked = data.areas.filter(a => !data.sets || inSet.has(a.id));
+  const num = { n: asked.length, s: data.points?.length, l: data.lines?.length, basic: sets.basic?.ids.length, expert: sets.expert?.ids.length };
+  const fill = t => t.replace(/\{(\w+)\}/g, (_, k) => { if (!num[k]) throw new Error(`${m.id}: no number for {${k}}`); return num[k]; });
+  const x = PAGES[m.id][l.key], ui = UI[l.key], item = PAGES[m.id].item[l.key];
+  // names in another language than the page are marked, so that the right glyphs and voice are used
+  const mark = (tag, [text, code]) => `<${tag}${code === l.code ? '' : ` lang="${code}"`}>${esc(text)}</${tag}>`;
+  const names = list => `<ul class="names">${list.map(a => { const [p, q] = item(a); return `<li>${p[1] === l.code ? esc(p[0]) : mark('span', p)}${q ? mark('small', q) : ''}</li>`; }).join('')}</ul>`;
+  // the page at the old address keeps its preview in two languages, because links shared before point there
   const og = l.dir ? { title: `${m.title[l.key]} | Chizu`, desc: m.lead[l.key] } : { title: `${m.title.zh} / ${m.title.en} | Chizu`, desc: `${m.lead.zh} ${m.lead.en}` };
   const others = MAPS.filter(o => o !== m).map(o => `<li><a href="${up}${PAGES[o.id] ? pageDir(o, l) : o.id + '/'}">${esc(o.title[l.key])}</a></li>`);
   return ['<!DOCTYPE html>', `<html lang="${l.code}">`, '<head>', '<!-- written by tools/build-pages.mjs, do not edit by hand -->', '<meta charset="utf-8">',
@@ -97,10 +104,9 @@ function realPage(m, l) {
     `<a class="play" href="${up}#${m.id}">${esc(x.play)}</a>`,
     `<h2>${esc(ui.modes)}</h2>`,
     '<dl>', ...x.modes.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(fill(b))}</dd>`), '</dl>',
-    `<h2>${esc(fill(x.list))}</h2>`,
-    // names in another script than the page are marked as Japanese, so that the right glyphs and voice are used
-    ...data.groups.flatMap((g, i) => [`<h3>${esc(g[l.key])}</h3>`,
-      `<ul class="names">${data.areas.filter(a => a.group === i).map(a => { const [p, q] = item(a); return `<li>${l.key === 'zh' ? `<span lang="ja">${esc(p)}</span>` : esc(p)}<small${l.key === 'ja' ? '' : ' lang="ja"'}>${esc(q)}</small></li>`; }).join('')}</ul>`]),
+    ...(x.list ? [`<h2>${esc(fill(x.list))}</h2>`, ...data.groups.flatMap((g, i) => [`<h3>${esc(g[l.key])}</h3>`, names(asked.filter(a => a.group === i))])] : []),
+    ...(x.lines ? [`<h2>${esc(fill(x.lines))}</h2>`, ...data.lines.flatMap(n => [`<h3>${l.key === 'en' ? esc(n.en) : esc(n.name)}</h3>`,
+      names([...new Set(n.segs.flat())].map(id => data.points.find(p => p.id === id)))])] : []),
     `<h2>${esc(ui.others)}</h2>`, '<ul>', ...others, '</ul>',
     `<footer>${esc(m.credit[l.key])}</footer>`,
     '</main>', '</body>', '</html>', ''].join('\r\n');
