@@ -1,10 +1,16 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+<!-- written by tools/build-pages.mjs, do not edit by hand -->
 <meta charset="utf-8">
-<title>日本 47 都道府縣 · Japan · 47 prefectures | Chizu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日本都道府縣地圖測驗：47 個都道府縣在哪裡？ | Chizu</title>
 <link rel="canonical" href="https://gamechizu.github.io/japan/">
-<meta name="description" content="把日本 47 個都道府縣放回地圖上。地圖上不會顯示名稱。 Put Japan's 47 prefectures back on the map. The map shows no names.">
+<link rel="alternate" hreflang="zh-Hant" href="https://gamechizu.github.io/japan/">
+<link rel="alternate" hreflang="ja" href="https://gamechizu.github.io/ja/japan/">
+<link rel="alternate" hreflang="en" href="https://gamechizu.github.io/en/japan/">
+<link rel="alternate" hreflang="x-default" href="https://gamechizu.github.io/en/japan/">
+<meta name="description" content="免費的日本地圖遊戲：把 47 個都道府縣的名稱拖回空白地圖，也可以練習讀音。附各地區都道府縣一覽與平假名讀音，不用註冊。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chizu">
 <meta property="og:title" content="日本 47 都道府縣 / Japan · 47 prefectures | Chizu">
@@ -14,10 +20,74 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="refresh" content="0; url=../#japan">
-<script>location.replace('../#japan');</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#cfe2ee,#0c1f31);--panel:light-dark(#fffdf8,#132a40);--ink:light-dark(#13263a,#e9f0f6);--muted:light-dark(#566879,#a2b5c8);--line:light-dark(#d6dfe7,#28445f);--link:light-dark(#b5301c,#ff9a85)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Noto Sans JP",system-ui,sans-serif}
+header{background:#16324f}
+header div{max-width:760px;margin:auto;padding:8px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}
+header a{color:#fff;text-decoration:none;display:inline-block;padding:8px 6px}
+header .logo{font-weight:800;font-size:20px}
+header [aria-current]{font-weight:800;text-decoration:underline;text-underline-offset:5px}
+main{max-width:760px;margin:20px auto;background:var(--panel);border-radius:18px;overflow:hidden;padding:0 20px 24px}
+.pic{display:block;width:calc(100% + 40px);height:auto;margin:0 -20px;aspect-ratio:5/2;object-fit:cover}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.3;margin:20px 0 8px}
+h2{font-size:20px;margin:28px 0 8px}
+h3{font-size:16px;margin:16px 0 4px}
+p{margin:0 0 12px}
+.play{display:inline-block;margin:8px 0;padding:14px 44px;border-radius:14px;background:#d93d26;color:#fff;font-size:20px;font-weight:800;text-decoration:none}
+dt{font-weight:800}dd{margin:0 0 10px;color:var(--muted)}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px}
+.names li{border:1px solid var(--line);border-radius:10px;padding:4px 10px}
+.names small{color:var(--muted);margin-inline-start:6px}
+main a:not(.play){color:var(--link);display:inline-block;padding:6px 8px 6px 0}
+footer{margin-top:24px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+</style>
 </head>
 <body>
-<p><a href="../#japan">日本 47 都道府縣 · 日本の都道府県 · Japan · 47 prefectures</a></p>
+<header><div><a class="logo" href="../" aria-label="Chizu 首頁">Chizu</a>
+<nav aria-label="語言"><a href="../japan/" hreflang="zh-Hant" lang="zh-Hant" aria-current="page">中文</a><a href="../ja/japan/" hreflang="ja" lang="ja">日本語</a><a href="../en/japan/" hreflang="en" lang="en">English</a></nav></div></header>
+<main>
+<img class="pic" src="../img/japan.webp" alt="" width="800" height="600" style="object-position:50% 62%">
+<h1>日本 47 都道府縣地圖測驗</h1>
+<p>日本有 47 個都道府縣：1 都、1 道、2 府、43 縣。你能把它們全部放回空白地圖嗎？</p>
+<p>手機、平板和電腦都能玩，免費，不用註冊。準備去日本旅行、正在學日文，或是想重新認識日本地理，都可以從這裡開始。</p>
+<a class="play" href="../#japan">開始玩</a>
+<h2>玩法</h2>
+<dl>
+<dt>放名稱（入門）</dt><dd>已經放好一部分，只要完成剩下的，適合第一次玩。</dd>
+<dt>放名稱</dt><dd>把 47 個名稱全部拖到正確的位置。</dd>
+<dt>配讀音</dt><dd>地圖上會顯示漢字，把平假名或羅馬拼音拖上去。小心混進來的陷阱讀音！</dd>
+<dt>打字作答（達人）</dt><dd>自己輸入每個都道府縣的名稱和讀音。</dd>
+</dl>
+<h2>日本 47 都道府縣一覽（附讀音）</h2>
+<h3>北海道</h3>
+<ul class="names"><li><span lang="ja">北海道</span><small lang="ja">ほっかいどう</small></li></ul>
+<h3>東北</h3>
+<ul class="names"><li><span lang="ja">青森県</span><small lang="ja">あおもりけん</small></li><li><span lang="ja">岩手県</span><small lang="ja">いわてけん</small></li><li><span lang="ja">宮城県</span><small lang="ja">みやぎけん</small></li><li><span lang="ja">秋田県</span><small lang="ja">あきたけん</small></li><li><span lang="ja">山形県</span><small lang="ja">やまがたけん</small></li><li><span lang="ja">福島県</span><small lang="ja">ふくしまけん</small></li></ul>
+<h3>關東</h3>
+<ul class="names"><li><span lang="ja">茨城県</span><small lang="ja">いばらきけん</small></li><li><span lang="ja">栃木県</span><small lang="ja">とちぎけん</small></li><li><span lang="ja">群馬県</span><small lang="ja">ぐんまけん</small></li><li><span lang="ja">埼玉県</span><small lang="ja">さいたまけん</small></li><li><span lang="ja">千葉県</span><small lang="ja">ちばけん</small></li><li><span lang="ja">東京都</span><small lang="ja">とうきょうと</small></li><li><span lang="ja">神奈川県</span><small lang="ja">かながわけん</small></li></ul>
+<h3>中部</h3>
+<ul class="names"><li><span lang="ja">新潟県</span><small lang="ja">にいがたけん</small></li><li><span lang="ja">富山県</span><small lang="ja">とやまけん</small></li><li><span lang="ja">石川県</span><small lang="ja">いしかわけん</small></li><li><span lang="ja">福井県</span><small lang="ja">ふくいけん</small></li><li><span lang="ja">山梨県</span><small lang="ja">やまなしけん</small></li><li><span lang="ja">長野県</span><small lang="ja">ながのけん</small></li><li><span lang="ja">岐阜県</span><small lang="ja">ぎふけん</small></li><li><span lang="ja">静岡県</span><small lang="ja">しずおかけん</small></li><li><span lang="ja">愛知県</span><small lang="ja">あいちけん</small></li></ul>
+<h3>近畿</h3>
+<ul class="names"><li><span lang="ja">三重県</span><small lang="ja">みえけん</small></li><li><span lang="ja">滋賀県</span><small lang="ja">しがけん</small></li><li><span lang="ja">京都府</span><small lang="ja">きょうとふ</small></li><li><span lang="ja">大阪府</span><small lang="ja">おおさかふ</small></li><li><span lang="ja">兵庫県</span><small lang="ja">ひょうごけん</small></li><li><span lang="ja">奈良県</span><small lang="ja">ならけん</small></li><li><span lang="ja">和歌山県</span><small lang="ja">わかやまけん</small></li></ul>
+<h3>中國</h3>
+<ul class="names"><li><span lang="ja">鳥取県</span><small lang="ja">とっとりけん</small></li><li><span lang="ja">島根県</span><small lang="ja">しまねけん</small></li><li><span lang="ja">岡山県</span><small lang="ja">おかやまけん</small></li><li><span lang="ja">広島県</span><small lang="ja">ひろしまけん</small></li><li><span lang="ja">山口県</span><small lang="ja">やまぐちけん</small></li></ul>
+<h3>四國</h3>
+<ul class="names"><li><span lang="ja">徳島県</span><small lang="ja">とくしまけん</small></li><li><span lang="ja">香川県</span><small lang="ja">かがわけん</small></li><li><span lang="ja">愛媛県</span><small lang="ja">えひめけん</small></li><li><span lang="ja">高知県</span><small lang="ja">こうちけん</small></li></ul>
+<h3>九州・沖繩</h3>
+<ul class="names"><li><span lang="ja">福岡県</span><small lang="ja">ふくおかけん</small></li><li><span lang="ja">佐賀県</span><small lang="ja">さがけん</small></li><li><span lang="ja">長崎県</span><small lang="ja">ながさきけん</small></li><li><span lang="ja">熊本県</span><small lang="ja">くまもとけん</small></li><li><span lang="ja">大分県</span><small lang="ja">おおいたけん</small></li><li><span lang="ja">宮崎県</span><small lang="ja">みやざきけん</small></li><li><span lang="ja">鹿児島県</span><small lang="ja">かごしまけん</small></li><li><span lang="ja">沖縄県</span><small lang="ja">おきなわけん</small></li></ul>
+<h2>其他地圖</h2>
+<ul>
+<li><a href="../world/">世界各國與地區</a></li>
+<li><a href="../taiwan/">台灣 22 縣市</a></li>
+<li><a href="../taipei/">台北捷運</a></li>
+<li><a href="../hongkong/">香港 18 區與港鐵</a></li>
+<li><a href="../usa/">美國 50 州與領地</a></li>
+</ul>
+<footer>地圖資料：國土地理院「地球地圖日本」</footer>
+</main>
 </body>
 </html>

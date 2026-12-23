@@ -131,6 +131,9 @@ errors in the console. Saved languages, options and best scores are put back aft
   the preview tags in the <head> of `index.html`, a small page `../<map id>/index.html` per map
   (its own preview, then a jump to `../#<map id>`; share links point there), and the 1200x630 JPEG
   images drawn by `og.html` and saved with headless Edge or Chrome (`BROWSER=path` to pick one).
+- A map with texts in `pages-text.mjs` gets real pages for search engines instead of the jump, one per language
+  (`../<map id>/`, `../ja/<map id>/`, `../en/<map id>/`), and they are listed in `../sitemap.xml`. Languages are the `LANGS` list there.
+- `node build-pages.mjs --no-images` writes the pages only, without a browser.
 - The cover background is `cover-bg.jpg` (1200x630, AI-generated, see `../THIRD_PARTY_NOTICES.md`);
   keep the right third calm, because the logo and titles are drawn there.
 - It also saves the pictures of the game itself: `../img/hero.webp` (home banner, from `cover-bg.jpg`) and
@@ -139,7 +142,7 @@ errors in the console. Saved languages, options and best scores are put back aft
 
 ## Moving the site to another address
 1. Change `SITE` in `index.html` (it also decides where visitor counts and feedback are sent from).
-2. `npm run pages`, then commit `index.html`, the map folders, `og/` and `og-image.jpg`.
+2. `npm run pages`, then commit `index.html`, the map folders (also in `ja/` and `en/`), `sitemap.xml`, `og/` and `og-image.jpg`.
 3. If the GoatCounter site or the feedback form should change too, they are `GC_ON` / `FORM` in `index.html`.
 
 ## Adding a new region

@@ -336,7 +336,21 @@ async function newMap(){
 
 // link preview pages and images made by build-pages.mjs
 async function previewPages(){
-  for (const id of ['world', 'japan', 'taiwan', 'taipei', 'hongkong', 'usa']){
+  const SITE_URL = (await fetch('../index.html').then(r => r.text())).match(/const SITE = '([^']+)'/)[1];
+  const real = ['japan'], langs = [['', 'zh-Hant'], ['ja/', 'ja'], ['en/', 'en']], seen = new Set();
+  const sitemap = await fetch('../sitemap.xml').then(r => r.ok ? r.text() : '');
+  for (const id of real) for (const [dir, code] of langs){
+    const url = `../${dir}${id}/`, html = await fetch(url).then(r => r.ok ? r.text() : ''), p = new DOMParser().parseFromString(html, 'text/html');
+    const own = SITE_URL + dir + id + '/', attr = (sel, a) => (p.querySelector(sel) || p.body).getAttribute(a), base = new URL(url, location.href);
+    const alt = [...p.querySelectorAll('link[hreflang]')].map(l => l.hreflang + ' ' + l.getAttribute('href')).join();
+    const files = await Promise.all([...p.querySelectorAll('img, link[rel=stylesheet], link[rel=icon], main a:not(.play), header a')].map(e => fetch(new URL(e.getAttribute('src') || e.getAttribute('href'), base)).then(r => r.ok)));
+    const text = p.title + attr('meta[name=description]', 'content');
+    check(p.documentElement.lang === code && !/http-equiv|<script/.test(html) && p.querySelectorAll('h1').length === 1 && p.title && !seen.has(text) && !/undefined|\{n\}/.test(html), `page ${dir}${id}/: a real page in ${code} with its own title`);
+    check(attr('link[rel=canonical]', 'href') === own && alt === [...langs.map(([d, c]) => `${c} ${SITE_URL}${d}${id}/`), `x-default ${SITE_URL}en/${id}/`].join() && sitemap.includes(`<loc>${own}</loc>`), `page ${dir}${id}/: canonical, hreflang and sitemap`);
+    check(new URL(attr('.play', 'href'), base).href === new URL(`../#${id}`, location.href).href && attr('meta[property="og:image"]', 'content') === `${SITE_URL}og/${id}.jpg` && files.every(Boolean), `page ${dir}${id}/: Play opens #${id}, preview image, no broken links`);
+    seen.add(text);
+  }
+  for (const id of ['world', 'taiwan', 'taipei', 'hongkong', 'usa']){
     const html = await fetch(`../${id}/index.html`).then(r => r.ok ? r.text() : '');
     const img = await fetch(`../og/${id}.jpg`).then(r => r.ok && r.headers.get('content-type').includes('jpeg'));
     check(html.includes(`og/${id}.jpg`) && html.includes(`location.replace('../#${id}')`) && img, `preview page ${id}/: image tag, jump to #${id}, image file`);
