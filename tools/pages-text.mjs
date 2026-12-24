@@ -115,7 +115,7 @@ export const PAGES = {
       h1: '台灣 {n} 縣市地圖測驗',
       text: ['台灣有 {n} 個縣市：6 個直轄市、13 個縣、3 個市。嘉義縣和嘉義市、新竹縣和新竹市，你分得出來嗎？', '手機、平板和電腦都能玩，免費，不用註冊。金門和馬祖（連江縣）放在地圖左上角的框裡。'],
       play: '開始玩',
-      modes: [['快問快答', '題目問一個縣市，在地圖上點出來。共 {q} 題，馬上知道對錯，第一次玩也很輕鬆。'], ['放名稱', '把 {n} 個縣市的名稱拖到正確的位置，可以選中文或英文。']],
+      modes: [['快問快答', '題目問景點、美食、節慶或歷史，例如「日月潭在哪個縣市？」，在地圖上點出來。每次 {q} 題，馬上知道對錯。'], ['放名稱', '把 {n} 個縣市的名稱拖到正確的位置，可以選中文或英文。']],
       list: '台灣 {n} 縣市一覽（中英對照）',
     },
     hk: {
@@ -124,7 +124,7 @@ export const PAGES = {
       h1: '台灣地圖遊戲：{n} 個縣市',
       text: ['台北、台中、高雄你可能去過，但係苗栗、雲林同嘉義喺邊？台灣有 {n} 個縣市：6 個直轄市、13 個縣同 3 個市，睇下你放唔放得晒。', '手機、平板同電腦都玩得，免費，唔使登記。計劃緊去台灣環島嘅話，玩一局就知道沿途會經過邊度。金門同馬祖（連江縣）喺左上角個框入面。'],
       play: '開始玩',
-      modes: [['快問快答', '題目問一個縣市，喺地圖上撳返出嚟。一共 {q} 題，即刻知啱定錯，第一次玩都好易上手。'], ['放名稱', '將 {n} 個縣市嘅名稱拖去啱嘅位置，可以揀中文或者英文。']],
+      modes: [['快問快答', '題目問景點、美食、節慶或者歷史，例如「日月潭喺邊個縣市？」，喺地圖上撳返出嚟。每次 {q} 題，即刻知啱定錯。'], ['放名稱', '將 {n} 個縣市嘅名稱拖去啱嘅位置，可以揀中文或者英文。']],
       list: '台灣 {n} 個縣市列表（中英對照）',
     },
     ja: {
@@ -133,7 +133,7 @@ export const PAGES = {
       h1: '台湾地図クイズ（{n}県市）',
       text: ['台湾には6つの直轄市、13の県、3つの市、あわせて{n}の県市があります。台北や高雄のほかに、いくつ場所が分かりますか？', 'スマホ、タブレット、パソコンですぐに遊べます。無料、登録不要。台湾旅行の前の予習にもどうぞ。'],
       play: 'あそぶ',
-      modes: [['一問一答', '聞かれた県・市を地図でタップ。全{q}問、すぐに答えがわかるので、はじめてでも気軽に遊べます。'], ['名前を置く', '{n}の県・市の名前を正しい場所にドラッグ。中国語か英語を選べます。']],
+      modes: [['一問一答', '「日月潭はどの県・市？」のような、名所やグルメ、祭り、歴史の問題に地図をタップして答えます。1回{q}問、すぐに答えがわかります。'], ['名前を置く', '{n}の県・市の名前を正しい場所にドラッグ。中国語か英語を選べます。']],
       list: '台湾の{n}県市の一覧（英語名つき）',
     },
     en: {
@@ -142,7 +142,7 @@ export const PAGES = {
       h1: 'Taiwan map quiz: counties and cities',
       text: ['Taiwan has {n} counties and cities: 6 special municipalities, 13 counties and 3 cities. Beyond Taipei and Kaohsiung, how many can you place?', 'Play on a phone, tablet or computer. It is free and needs no sign-up. Good for planning a trip or learning the names in Chinese.'],
       play: 'Play',
-      modes: [['Quick quiz', 'Tap the county or city you are asked for. {q} questions, and you see at once if you are right.'], ['Place the names', 'Drag all {n} names to the right place, in Chinese or in English.']],
+      modes: [['Quick quiz', 'Questions about sights, food, festivals and history, such as "Where is Sun Moon Lake?": tap the right county or city. {q} questions a game, and you see at once if you are right.'], ['Place the names', 'Drag all {n} names to the right place, in Chinese or in English.']],
       list: 'All {n} counties and cities of Taiwan by region',
     },
     item: { zh: a => [[a.name, 'zh-Hant'], [a.en, 'en']], ja: a => [[a.name, 'zh-Hant'], [a.en, 'en']], en: a => [[a.en, 'en'], [a.name, 'zh-Hant']] },

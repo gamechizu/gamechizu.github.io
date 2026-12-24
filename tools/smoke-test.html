@@ -318,7 +318,7 @@ async function newMap(){
   const src = await fetch('../index.html').then(r => r.text()), [, date, id] = src.match(/const NEW_MAP = \{ date: '([\d/]+)', map: '(\w+)'/);
   const day0 = Date.parse(date.replace(/\//g, '-') + 'T12:00+08:00'), real = win.Date.now;
   const home = async day => { win.Date.now = () => day0 + day * 864e5; win.location.hash = 'world'; await waitFor(() => q('#start .art'), 'menu'); win.location.hash = ''; await waitFor(() => q('#start .maps'), 'home page'); };
-  win.localStorage.removeItem('chizu-seen');
+  win.localStorage.removeItem('chizu-seen'); win.localStorage.setItem('chizu-seenQuiz', JSON.stringify(src.match(/const NEW_QUIZ = \{ date: '[\d/]+', map: '(\w+)'/)[1])); // its message comes first
   await home(0);
   const first = q('#start .mapcard');
   check(q('#start .flash') && q('#start .flash').getAttribute('href') === '#' + id && first.querySelector('.new') && doc.querySelectorAll('#start .mapcard .new').length === 1, 'new map: message at the top, NEW badge on the first card');
@@ -338,7 +338,7 @@ async function newMap(){
   win.Date.now = real; win.location.hash = 'world'; await waitFor(() => q('#start .art'), 'menu'); win.location.hash = ''; await waitFor(() => q('#start .maps'), 'home page');
 }
 
-// the quick quiz as something new: a message on the home page until a menu was opened, and a badge in the menus, for 14 days
+// the new questions: a message on the home page until the menu of their map was opened, and a badge in that menu, for 14 days
 async function newQuiz(){
   const src = await fetch('../index.html').then(r => r.text()), day0 = Date.parse(src.match(/const NEW_QUIZ = \{ date: '([\d/]+)'/)[1].replace(/\//g, '-') + 'T12:00+08:00'), real = win.Date.now, was = q('#lang').value;
   const map = src.match(/const NEW_MAP = \{ date: '([\d/]+)', map: '(\w+)'/), mapNew = day0 - Date.parse(map[1].replace(/\//g, '-') + 'T00:00+08:00') < 14 * 864e5;
@@ -346,20 +346,20 @@ async function newQuiz(){
   const home = async (day, seen) => { win.Date.now = () => day0 + day * 864e5; win.location.hash = ''; await waitFor(() => q('#start .maps'), 'home page'); if (!seen) for (const k of ['seen', 'seenQuiz']) win.localStorage.removeItem('chizu-' + k); setLang(was); };
   const badges = async m => { await openMenu(m); return [...doc.querySelectorAll('#start .lv')].filter(x => x.querySelector('h3 .new') && x.querySelector('[data-start]')).map(x => x.querySelector('[data-start]').dataset.start).join(); };
   await home(0); const f = q('#start .flash');
-  const first = f && f.getAttribute('href') === '#japan' && doc.querySelectorAll('#start .flash').length === 1 && q('#start .news').textContent.includes(f.children[1].textContent);
+  const first = f && f.getAttribute('href') === '#taiwan' && doc.querySelectorAll('#start .flash').length === 1 && q('#start .news').textContent.includes(f.children[1].textContent);
   f.click(); await waitFor(() => q('#start [data-start="quick"]:not([disabled])'), 'menu');
   const inMenu = !!q('#start .lv h3 .new') && q('#start .lv').contains(q('#start .lv h3 .new'));
   await home(0, true); const next = q('#start .flash');
   check(first && inMenu && (mapNew ? next && next.getAttribute('href') === '#' + map[2] : !next), 'new quiz: its message comes first and leads to a menu; once opened, only the message of the new map is left');
-  const got = [await badges('japan'), await badges('hongkong'), await badges('taipei')].join(' ');
-  check(got === 'quick quick,quickmtr quickmtr', 'new quiz: NEW badge on the quick quizzes in the menus, and on nothing else (' + got + ')');
+  const got = [await badges('japan'), await badges('taiwan'), await badges('taipei')].join('|');
+  check(got === '|quick|', 'new quiz: NEW badge on the quick quiz of Taiwan, and on no other game (' + got + ')');
   const wide = []; frame.style.width = '360px';
   for (const l of ['zh', 'hk', 'ja', 'en']){
     await home(0); setLang(l); const tag = q('#start .flash .new'); if (!tag || tag.scrollWidth > tag.clientWidth || q('#start').scrollWidth > q('#start').clientWidth) wide.push(l + ' home');
-    await openMenu('hongkong'); setLang(l); if (q('#start').scrollWidth > q('#start').clientWidth) wide.push(l + ' menu');
+    await openMenu('taiwan'); setLang(l); if (q('#start').scrollWidth > q('#start').clientWidth) wide.push(l + ' menu');
   }
   frame.style.width = '1024px'; check(!wide.length, 'new quiz: message and badges fit a phone in every language' + (wide.length ? ', but not ' + wide.join(', ') : ''));
-  await home(14); const gone = !q('#start .flash'); check(gone && !(await badges('japan')), 'new quiz: after 14 days no message, no badge');
+  await home(14); const gone = !q('#start .flash'); check(gone && !(await badges('taiwan')), 'new quiz: after 14 days no message, no badge');
   win.Date.now = real; setLang(was); win.location.hash = ''; await waitFor(() => q('#start .maps'), 'home page'); setLang(was);
 }
 
@@ -539,22 +539,24 @@ async function quickStart(map, set, mode = 'quick'){
   const data = await fetch(`../${map}.json`).then(r => r.json()), all = mode === 'quickmtr' ? data.points : data.areas;
   const pool = mode === 'quickmtr' ? [...new Set(data.lines.filter(l => set === 'all' || l.id === set).flatMap(l => l.segs.flat()))] : data.sets ? data.sets[set].ids : all.map(a => a.id);
   await openMenu(map, set); q(`[data-start="${mode}"]`).click(); await waitFor(() => q('#tray .ask'), map + ' quick quiz');
+  const quiz = map === 'taiwan' && await fetch('../taiwan-quiz.json').then(r => r.json()), item = () => { const x = q('#tray .ask').textContent; return quiz.find(o => [o.zh, o.hk, o.ja, o.en].includes(x)); };
   // the place asked now: the question holds its name in one of the languages
-  const asked = () => { const x = q('#tray .ask').textContent; return pool.filter(id => { const a = all.find(o => o.id === id); return [a.name, a.hk, a.ja, a.en, a.romaji].some(n => n && x.replace(/(はどこ？|喺邊？|在哪裡？)$|^Find: /, '') === n); }); };
-  return { pool, asked, next: n => waitFor(() => q('#prog').textContent.startsWith(n + '/') && (!q('#tray .ans') || !q('#tray .ans').textContent), 'question ' + (n + 1)) };
+  const asked = () => { const x = q('#tray .ask').textContent; if (quiz && item()) return [item().a]; return pool.filter(id => { const a = all.find(o => o.id === id); return [a.name, a.hk, a.ja, a.en, a.romaji].some(n => n && x.replace(/(はどこ？|喺邊？|在哪裡？)$|^Find: /, '') === n); }); };
+  return { pool, asked, item: quiz && item, next: n => waitFor(() => q('#prog').textContent.startsWith(n + '/') && (!q('#tray .ans') || !q('#tray .ans').textContent), 'question ' + (n + 1)) };
 }
 const shape = id => { const h = target(id); return h && h.matches('.hit') ? [...doc.querySelectorAll('#map circle.st')].find(c => c.getAttribute('cx') === h.getAttribute('cx') && c.getAttribute('cy') === h.getAttribute('cy')) : h; };
 const isTarget = id => shape(id) && !shape(id).matches('.off, .dim');
 async function quickQuiz(map, set, mode = 'quick'){
   const name = ['quick quiz', map, set].filter(Boolean).join(' / '), store = () => JSON.parse(win.localStorage.getItem('chizu-best') || '{}'), runs = Object.keys(api.runs).length;
-  const has = (id, c) => shape(id).classList.contains(c), count = x => doc.querySelectorAll(x).length, key = map + '-' + mode + (set ? '-' + set : '');
+  const has = (id, c) => shape(id).classList.contains(c), count = x => doc.querySelectorAll(x).length, key = map + '-' + (map === 'taiwan' ? 'quiz' : mode) + (set ? '-' + set : '');
   // a best score of a time when the quiz had another length does not count any more
   win.localStorage.setItem('chizu-best', JSON.stringify({ [key]: { pts: 99, max: 99, time: 1 } })); hurry(true);
   const g = await quickStart(map, set, mode), open = () => g.pool.filter(isTarget), r = {}, total = Math.min(QN, g.pool.length);
   r.start = q('#prog').textContent === '0/' + total && q('#check').hidden && !count('#tray .chip') && ![...doc.querySelectorAll('#map > g:not(#mapg) text')].some(x => x.textContent) && open().length === g.pool.length;
-  r.one = r.grey = r.wrong = true;
+  r.one = r.grey = r.wrong = true; let lv = 0, missed = '';
   for (let i = 0; i < total; i++){
     const [id, twice] = g.asked(); if (!id || twice) r.one = false;
+    if (g.item){ if (!g.item() || g.item().lv < lv) r.easyFirst = false; else lv = g.item().lv; if (i === 3) missed = q('#tray .ask').textContent; }
     if (i === 3){
       const no = open().find(x => x !== id); tap(target(no));
       r.wrong = has(no, 'bad') && has(id, 'ok') && !q('#tray .ans').matches('.y') && q('#tray .ans').textContent.length > 2;
@@ -565,15 +567,46 @@ async function quickQuiz(map, set, mode = 'quick'){
   await waitFor(() => !q('#check').hidden, name + ' end'); if (q('#resVeil').hidden) q('#check').click(); await waitFor(() => q('#res .big'), name + ' results');
   const best = store()[key];
   r.result = q('#res .big').textContent.replace(/\s/g, '') === `${total - 1}/${total}` && count('#res .sq i') === total && count('#res .sq i.x') === 1 && count('#res .wrong li') === 1 && best && best.pts === total - 1 && best.max === total;
+  if (g.item) r.question = q('#res .wrong li').textContent.startsWith(missed);
   r.unranked = !q('#res .lb') && Object.keys(api.runs).length === runs;
   q('#res [data-a="fix"].pri').click(); await waitFor(() => q('#prog').textContent === '0/4', name + ' practice');
   r.practice = count('#map text.giv') === g.pool.length - 4 && open().length === 4;
-  for (let i = 0; i < 4; i++){ tap(target(g.asked()[0])); if (i < 3){ await g.next(i + 1); if (open().length !== 4) r.practice = false; } }
+  let again = !g.item;
+  for (let i = 0; i < 4; i++){ if (g.item && q('#tray .ask').textContent === missed) again = true; tap(target(g.asked()[0])); if (i < 3){ await g.next(i + 1); if (open().length !== 4) r.practice = false; } }
   await waitFor(() => !q('#check').hidden, name + ' practice end'); if (q('#resVeil').hidden) q('#check').click(); await waitFor(() => q('#res .big'), name + ' practice results');
+  r.again = again; // practising asks the missed question again
   r.kept = !q('#res [data-a="fix"]') && store()[key].pts === total - 1 && Object.keys(api.runs).length === runs;
   hurry(false);
   const bad = Object.keys(r).filter(k => !r[k]);
   check(!bad.length, name + `: ${total} questions, one wrong,` + ' then practice; best score kept, no leaderboard' + (bad.length ? ', but not: ' + bad.join(', ') : ''));
+}
+// the questions about Taiwan: the file, how they are drawn, the size on a phone, and the game without the file
+async function taiwanQuiz(){
+  const Q = await fetch('../taiwan-quiz.json').then(r => r.json()), areas = (await fetch('../taiwan.json').then(r => r.json())).areas, L = ['zh', 'hk', 'ja', 'en'], bad = [];
+  for (const x of Q){
+    const a = areas.find(o => o.id === x.a), zh = a && a.name.slice(0, 2), en = a && a.en.replace(/ (City|County)$/, '');
+    if (!a || ![1, 2, 3].includes(x.lv) || L.some(l => !/[？?]$/.test(x[l] || ''))) bad.push(x.id);
+    else if (['zh', 'hk', 'ja'].some(l => x[l].replace(/臺/g, '台').includes(zh)) || x.en.includes(en)) bad.push(x.id + ' gives the answer away');
+  }
+  const few = areas.filter(a => Q.filter(x => x.a === a.id).length < 2).map(a => a.name);
+  check(!bad.length && !few.length && Q.length > 100 && new Set(Q.map(x => x.id)).size === Q.length && L.every(l => new Set(Q.map(x => x[l])).size === Q.length), `Taiwan quiz: ${Q.length} questions in four languages, every place has some, none gives its answer away` + (bad.length || few.length ? ', but not ' + [...bad, ...few].join(', ') : ''));
+  // drawing: a question comes back only when all of its place were asked, and never twice in a row
+  const KEY = 'chizu-asked-taiwan', set = a => win.localStorage.setItem(KEY, JSON.stringify(a)), get = () => JSON.parse(win.localStorage.getItem(KEY)), of = a => Q.filter(x => x.a === a).map(x => x.id), at = id => Q.find(x => x.id === id).a;
+  const last = new Set(areas.map(a => of(a.id).at(-1))), seen = Q.map(x => x.id).filter(id => !last.has(id));
+  set(seen); await quickStart('taiwan'); const one = get().slice(seen.length);
+  const left = one.length === QN && one.every(id => last.has(id)) && new Set(one.map(at)).size === QN;
+  const all = [...seen, ...last]; let repeat = false;
+  for (let i = 0; i < 6; i++){ set(all); await quickStart('taiwan'); const two = get().slice(-QN); if (two.length !== QN || new Set(two.map(at)).size !== QN || two.some(id => last.has(id)) || two.some(a => get().filter(id => at(id) === at(a)).length !== 2)) repeat = true; }
+  check(left && !repeat, 'Taiwan quiz: 5 different places a game, and a question comes back only after all others of its place');
+  // on a narrow phone every question fits its two lines, so that the map keeps its size
+  frame.style.width = '360px'; win.localStorage.removeItem(KEY); await quickStart('taiwan'); await sleep(100);
+  const ask = q('#tray .ask'), was = ask.textContent, h = q('#map').clientHeight, tall = [];
+  const two = ask.clientHeight; for (const x of Q) for (const l of L){ ask.textContent = x[l]; if (ask.clientHeight > two || ask.scrollWidth > ask.clientWidth) tall.push(x.id + ' ' + l); }
+  ask.textContent = was; check(!tall.length && h > 380 && q('#map').clientHeight === h, `Taiwan quiz: every question fits two lines on a phone (map ${h}px)` + (tall.length ? ', but not ' + tall.join(', ') : ''));
+  // the file is missing: the quiz asks for the names, as on the other maps
+  await load(1024); const f = win.fetch; win.fetch = (u, o) => String(u).includes('taiwan-quiz') ? Promise.reject(new TypeError('offline')) : f(u, o);
+  const g = await quickStart('taiwan'); check(!q('#tray .ask.two') && g.asked().length === 1 && !g.item(), 'Taiwan quiz: without its file the quick quiz asks for the names');
+  await load(1024);
 }
 async function quickMore(){
   // the menu: first in the list, without a leaderboard; Hong Kong has one for the districts and one for the stations
@@ -678,6 +711,7 @@ async function run(){
     await easyMode();
     await quickQuiz('japan'); await quickQuiz('taiwan'); await quickQuiz('hongkong'); await quickQuiz('usa', 'basic'); await quickQuiz('world', 'expert');
     await quickQuiz('hongkong', 'SIL', 'quickmtr'); await quickQuiz('hongkong', 'all', 'quickmtr'); await quickQuiz('taipei', 'BL', 'quickmtr');
+    await taiwanQuiz();
     await quickMore();
     await play('japan', 'reading');
     await play('japan', 'type', null, jp);
