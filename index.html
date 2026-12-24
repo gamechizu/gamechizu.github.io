@@ -108,7 +108,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
 #mapg .lmg .lm-x text{fill:#7d8a96;letter-spacing:.2em;text-anchor:middle}
 #mapg .inset{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
 #map text,#mapg text{fill:#13263a;stroke:#fffdf6;stroke-width:3px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;pointer-events:none;font-weight:700}
-#map text .r{fill:#a2321f}
+#map text .r{fill:#a2321f}#map text.giv .r{fill:inherit}
 #map text.badt{fill:#a2321f}
 .zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:1}
 .zoom button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:20px;font-weight:700;box-shadow:0 2px 6px #0002}
@@ -410,7 +410,7 @@ const T = {
     landmarks:'顯示地標（太平山頂、廟街…）',mtr:'港鐵站',mtrD:'選一條綫，把站名拖到地圖上的車站。',line:'綫路',allLines:'全部綫',landmarks_taipei:'顯示地標（故宮、貓空…）',mtr_taipei:'捷運站',mtrD_taipei:'選一條線，把站名拖到地圖上的車站。',line_taipei:'路線',allLines_taipei:'全部路線',stations:'{n} 站',
     en:'英文',kana:'平假名',romaji:'羅馬拼音',start:'開始',best:'最佳',check:'對答案',hint:'拖曳到地圖，或先點名稱再點地圖。地圖上的答案可以拖到別處修改（手機放大地圖時請長按），點一下則取回。',
     hint3:'點地圖上任何地方都可以跳過去作答。',hintZoom:'車站密集的地方，先放大地圖會比較好放。',name:'名稱（漢字）',read:'讀音（平假名或羅馬拼音）',prev:'上一個',next:'下一個',filled:'已填 {n}/{N}',alldone:'全部放好了',alldone2:'點上方的「對答案」看看分數。',
-    which:'這是哪裡？',placed:'這裡放的是：{x}',empty:'未放',score:'分數',time:'時間',retry:'再玩一次',seeMap:'看地圖',menu:'其他玩法',traps:'※ 會混入 1–2 個陷阱讀音',trapNote:'（常見錯讀）',trapOk:'成功避開陷阱',trapBad:'中了陷阱',
+    which:'這是哪裡？',placed:'這裡放的是：{x}',empty:'未放',score:'分數',time:'時間',retry:'再玩一次',fix:'再練答錯的 {n} 個',fixNear:'再練答錯的和附近的，共 {n} 個',fixAll:'全部記住了！',seeMap:'看地圖',menu:'其他玩法',traps:'※ 會混入 1–2 個陷阱讀音',trapNote:'（常見錯讀）',trapOk:'成功避開陷阱',trapBad:'中了陷阱',
     you:'你答',right:'正確',namePts:'名稱',readPts:'讀音',lenient:'接受中文字形（縣、廣、兒…）',blank:'（空白）',newBest:'新紀錄！',
     rateQ:'這次難度如何？',rate0:'太簡單',rate1:'剛剛好',rate2:'太難',rateThx:'謝謝！',fbQ:'想要其他地圖或有意見？',fbLink:'填寫意見表',
     leftQ1:'還有 {n} 個未放，確定要對答案嗎？',leftQ3:'還有 {n} 個未填，確定要對答案嗎？',leftSub:'未完成的會當作答錯。',keep:'繼續作答',quit:'退出',quitQ:'要退出這一局嗎？',quitSub:'目前的進度不會保留。',quitStay:'繼續玩',
@@ -436,7 +436,7 @@ const T = {
     landmarks:'顯示地標（太平山頂、廟街…）',mtr:'港鐵站',mtrD:'揀一條綫，將站名拖去地圖上嘅車站。',line:'綫路',allLines:'全部綫',landmarks_taipei:'顯示地標（故宮、貓空…）',mtr_taipei:'捷運站',mtrD_taipei:'揀一條線，將站名拖去地圖上嘅車站。',line_taipei:'路線',allLines_taipei:'全部路線',stations:'{n} 個站',
     en:'英文',kana:'平假名',romaji:'羅馬拼音',start:'開始',best:'最佳',check:'對答案',hint:'拖去地圖，或者先撳名稱再撳地圖。地圖上嘅答案可以拖去第二度改（手機放大咗地圖就要長按），撳一下就攞返落嚟。',
     hint3:'撳地圖上任何地方都可以跳過去作答。',hintZoom:'車站密集嘅地方，先放大地圖會易放啲。',name:'名稱（漢字）',read:'讀音（平假名或者羅馬拼音）',prev:'上一個',next:'下一個',filled:'填咗 {n}/{N}',alldone:'全部放好晒',alldone2:'撳上面嘅「對答案」睇下分數。',
-    which:'呢度係邊？',placed:'呢度放咗：{x}',empty:'未放',score:'分數',time:'時間',retry:'再玩一次',seeMap:'睇地圖',menu:'其他玩法',traps:'※ 會混入 1–2 個陷阱讀音',trapNote:'（常見錯讀）',trapOk:'成功避開陷阱',trapBad:'中咗陷阱',
+    which:'呢度係邊？',placed:'呢度放咗：{x}',empty:'未放',score:'分數',time:'時間',retry:'再玩一次',fix:'練返錯嗰 {n} 個',fixNear:'練返錯嘅同附近嘅，共 {n} 個',fixAll:'全部記得晒！',seeMap:'睇地圖',menu:'其他玩法',traps:'※ 會混入 1–2 個陷阱讀音',trapNote:'（常見錯讀）',trapOk:'成功避開陷阱',trapBad:'中咗陷阱',
     you:'你答',right:'正確',namePts:'名稱',readPts:'讀音',lenient:'接受中文字形（縣、廣、兒…）',blank:'（空白）',newBest:'新紀錄！',
     rateQ:'今次難唔難？',rate0:'太易',rate1:'啱啱好',rate2:'太難',rateThx:'多謝！',fbQ:'想要其他地圖或者有意見？',fbLink:'填寫意見表',
     leftQ1:'仲有 {n} 個未放，係咪要對答案？',leftQ3:'仲有 {n} 個未填，係咪要對答案？',leftSub:'未完成嘅會當答錯。',keep:'繼續作答',quit:'退出',quitQ:'係咪要退出呢一局？',quitSub:'而家嘅進度唔會保留。',quitStay:'繼續玩',
@@ -461,7 +461,7 @@ const T = {
     landmarks:'ランドマークを表示（ビクトリア・ピーク、廟街…）',mtr:'MTRの駅',mtrD:'路線を選んで、駅名を地図上の駅にドラッグ。',line:'路線',allLines:'全路線',landmarks_taipei:'ランドマークを表示（故宮、猫空…）',mtr_taipei:'MRTの駅',mtrD_taipei:'路線を選んで、駅名を地図上の駅にドラッグ。',line_taipei:'路線',allLines_taipei:'全路線',stations:'{n} 駅',
     en:'英語',kana:'ひらがな',romaji:'ローマ字',start:'スタート',best:'ベスト',check:'答え合わせ',hint:'地図にドラッグ、または名前→地図の順にタップ。置いた答えは地図上でドラッグして移動（スマホで拡大中は長押し）、タップで戻せます。',
     hint3:'地図のどこでもタップするとその場所に移動します。',hintZoom:'駅が密集しているところは、地図を拡大すると置きやすくなります。',name:'名前（漢字）',read:'読み（ひらがな・ローマ字）',prev:'前へ',next:'次へ',filled:'入力済み {n}/{N}',alldone:'全部置けました',alldone2:'上の「答え合わせ」でスコアを確認。',
-    which:'ここはどこ？',placed:'ここ：{x}',empty:'未配置',score:'スコア',time:'時間',retry:'もう一回',seeMap:'地図を見る',menu:'ほかのモード',traps:'※ ひっかけの読みが1〜2個まざります',trapNote:'（よくある読み間違い）',trapOk:'ひっかけを回避',trapBad:'ひっかけに注意',
+    which:'ここはどこ？',placed:'ここ：{x}',empty:'未配置',score:'スコア',time:'時間',retry:'もう一回',fix:'間違えた{n}個を練習',fixNear:'間違えた所と近くの計{n}個を練習',fixAll:'ぜんぶ覚えました！',seeMap:'地図を見る',menu:'ほかのモード',traps:'※ ひっかけの読みが1〜2個まざります',trapNote:'（よくある読み間違い）',trapOk:'ひっかけを回避',trapBad:'ひっかけに注意',
     you:'あなた',right:'正解',namePts:'名前',readPts:'読み',lenient:'中国語の字体も可（縣・廣・兒…）',blank:'（空欄）',newBest:'新記録！',
     rateQ:'今回の難しさは？',rate0:'かんたん',rate1:'ちょうどいい',rate2:'むずかしい',rateThx:'ありがとうございます！',fbQ:'ほかの地図のリクエストやご意見は？',fbLink:'意見フォームへ',
     leftQ1:'まだ {n} 個置いていません。答え合わせしますか？',leftQ3:'まだ {n} 個が空欄です。答え合わせしますか？',leftSub:'残りは不正解になります。',keep:'続ける',quit:'やめる',quitQ:'このゲームをやめますか？',quitSub:'ここまでの答えは保存されません。',quitStay:'続ける',
@@ -486,7 +486,7 @@ const T = {
     landmarks:'Show landmarks (The Peak, Temple Street…)',mtr:'MTR stations',mtrD:'Pick a line and drag each station name onto its stop.',line:'Line',allLines:'All lines',landmarks_taipei:'Show landmarks (Palace Museum, Maokong…)',mtr_taipei:'Metro stations',mtrD_taipei:'Pick a line and drag each station name onto its stop.',line_taipei:'Line',allLines_taipei:'All lines',stations:'{n} stations',
     en:'English',kana:'Hiragana',romaji:'Romaji',start:'Start',best:'Best',check:'Check',hint:'Drag onto the map, or tap a name then tap the map. Drag a placed answer to move it (long-press on phones when zoomed in), or tap it to take it back.',
     hint3:'Tap any place on the map to jump to it.',hintZoom:'Where stations are close together, zoom in first to place them more easily.',name:'Name (kanji)',read:'Reading (hiragana or romaji)',prev:'Previous',next:'Next',filled:'{n}/{N} filled',alldone:'All placed',alldone2:'Press "Check" at the top.',
-    which:'Which prefecture is this?',placed:'Placed here: {x}',empty:'Empty',score:'Score',time:'Time',retry:'Play again',seeMap:'See map',menu:'Other modes',traps:'※ Includes 1–2 trick readings',trapNote:' (common misreading)',trapOk:'Dodged the trick',trapBad:'Fell for the trick',
+    which:'Which prefecture is this?',placed:'Placed here: {x}',empty:'Empty',score:'Score',time:'Time',retry:'Play again',fix:'Practice the {n} you missed',fixNear:'Practice missed and nearby ones ({n})',fixAll:'You know them all now!',seeMap:'See map',menu:'Other modes',traps:'※ Includes 1–2 trick readings',trapNote:' (common misreading)',trapOk:'Dodged the trick',trapBad:'Fell for the trick',
     you:'You',right:'Answer',namePts:'Names',readPts:'Readings',lenient:'Accept Chinese forms (縣, 廣, 兒…)',blank:'(blank)',newBest:'New best!',
     rateQ:'How hard was this?',rate0:'Too easy',rate1:'Just right',rate2:'Too hard',rateThx:'Thanks!',fbQ:'Want another map or have feedback?',fbLink:'Send feedback',
     leftQ1:'{n} names are not placed yet. Check answers anyway?',leftQ3:'{n} places are still empty. Check answers anyway?',leftSub:'Anything unfinished counts as wrong.',keep:'Keep playing',quit:'Quit',quitQ:'Quit this game?',quitSub:'Your answers so far will not be saved.',quitStay:'Keep playing',
@@ -534,7 +534,10 @@ const opt = Object.assign({ nameStyle: lang === 'en' ? 'en' : 'native', readStyl
 const svg = $('#map'), NS = 'http://www.w3.org/2000/svg';
 let M = null, R = null, vb = null, els = {}, labels = {}, byId = {}, lmG = null;
 const cache = {};
-const S = { mode: '', placed: {}, typed: {}, sel: null, focus: null, checked: false, res: null, t0: 0, tEnd: 0, order: [], tray: [], traps: [], targets: [], given: [], day: '' };
+const S = { mode: '', placed: {}, typed: {}, sel: null, focus: null, checked: false, res: null, t0: 0, tEnd: 0, order: [], tray: [], traps: [], targets: [], given: [], prac: false, day: '' };
+// S.targets: the places asked. S.given: places shown in grey with their names (starter mode, and the right answers when
+// practising mistakes, S.prac). A practice round asks at least FIX_MIN places, or the last one would answer itself.
+const FIX_MIN = 4;
 const N = () => S.targets.length;
 
 /* ---------- answer checking (typing mode, Japan) ---------- */
@@ -568,7 +571,7 @@ function selLines(){ return S.mode !== 'mtr' ? [] : opt.line === 'all' ? R.lines
 function buildMap(){
   svg.innerHTML = ''; els = {}; labels = {}; lmG = null;
   const g = document.createElementNS(NS, 'g'), lg = document.createElementNS(NS, 'g');
-  const mtr = S.mode === 'mtr', ask = S.mode === 'easy' || S.mode === 'daily' ? new Set(S.targets) : R.sets ? new Set(R.sets[wset()].ids) : null, hg = document.createElementNS(NS, 'g');
+  const mtr = S.mode === 'mtr', ask = S.mode === 'easy' || S.mode === 'daily' || S.prac && !mtr ? new Set(S.targets) : R.sets ? new Set(R.sets[wset()].ids) : null, hg = document.createElementNS(NS, 'g');
   (R.insets || []).forEach(i => g.insertAdjacentHTML('beforeend', `<rect class="inset" x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" rx="6"/>`));
   for (const a of R.areas){
     const p = document.createElementNS(NS, 'path');
@@ -601,6 +604,7 @@ function buildMap(){
       const c = document.createElementNS(NS, 'circle');
       c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('class', 'st' + (tg.has(p.id) ? '' : ' dim'));
       g.appendChild(c); els[p.id] = c;
+      if (S.given.includes(p.id)){ labels[p.id] = document.createElementNS(NS, 'text'); lg.appendChild(labels[p.id]); }
       if (tg.has(p.id)){
         hits.insertAdjacentHTML('beforeend', `<circle class="hit" cx="${p.x}" cy="${p.y}" data-id="${p.id}" tabindex="-1"/>`);
         const tx = document.createElementNS(NS, 'text'); tx.setAttribute('class', 'sl'); lg.appendChild(tx); labels[p.id] = tx;
@@ -630,7 +634,7 @@ let fitW = 0; // width of the view that fit() shows: anything narrower is zoomed
 function fit(){ fitView(); fitW = vb.w; }
 function fitView(){
   if (S.mode === 'mtr' && S.targets.length){
-    const ps = S.targets.map(id => byId[id]), xs = ps.map(p => p.x), ys = ps.map(p => p.y);
+    const ps = [...S.targets, ...S.given].map(id => byId[id]), xs = ps.map(p => p.x), ys = ps.map(p => p.y);
     const pad = 14; fitBox(Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad); return;
   }
   const v = R.sets && R.sets[wset()].view; // a continent opens zoomed in on it
@@ -667,7 +671,7 @@ function drawLabels(){
     const o = byId[id], tx = labels[id], pt = isPt(id), given = S.given.includes(id);
     let l1 = '', l2 = '', bad = false;
     if (S.mode === 'reading') l1 = o.name;
-    if (given) l1 = nameOf(o);
+    if (given){ if (S.mode === 'reading' || S.mode === 'type'){ l1 = o.name; l2 = readOf(o); if (o.w * s < (Math.max(width(l1), width(l2)) + 4) * .85 || o.h * s < 32 * .8) l2 = ''; } else l1 = nameOf(o); } // no room for the reading: the name alone
     else if (S.checked){
       if (S.mode === 'type'){ l1 = o.name; l2 = readOf(o); }
       else if (S.mode === 'reading') l2 = tokenText(id);
@@ -680,7 +684,7 @@ function drawLabels(){
     const lines = (l1 ? 1 : 0) + (l2 ? 1 : 0);
     if (!lines) continue;
     const w = Math.max(width(l1), width(l2)) + 4, h = lines * 16;
-    if (pt){ cand.push({ id, x: o.x + 8 / s, y: o.y, l1, l2, lines, w: w / s, h: h / s, pt, pri: S.focus === id ? 1e9 : 1 }); continue; }
+    if (pt){ cand.push({ id, x: o.x + 8 / s, y: o.y, l1, l2, lines, w: w / s, h: h / s, pt, pri: S.focus === id ? 1e9 : given ? 1e-6 : 1 }); continue; }
     const fits = o.w * s >= w * .85 && o.h * s >= h * .8;
     if (fits || S.focus === id) cand.push({ id, x: o.lx, y: o.ly, l1, l2, lines, w: w / s, h: h / s, pri: S.focus === id ? 1e9 : o.w * o.h * (given ? 1e-6 : 1) });
     // world, zoomed in: countries that never get big enough (Singapore, Hong Kong) have their name beside them
@@ -1116,22 +1120,31 @@ function targetsFor(mode){
   const ls = opt.line === 'all' ? R.lines : [lineOf(opt.line) || R.lines[0]];
   return [...new Set(ls.flatMap(l => l.segs.flat()))];
 }
-function start(mode){
+// the places to practise: the missed ones, and if they are fewer than FIX_MIN, the nearest others of the same game
+function fixIds(){
+  const miss = S.targets.filter(id => !S.res.items[id].ok), all = [...S.targets, ...S.given];
+  const far = id => Math.min(...miss.map(m => Math.hypot(ctrOf(m)[0] - ctrOf(id)[0], ctrOf(m)[1] - ctrOf(id)[1])));
+  return [...miss, ...all.filter(id => !miss.includes(id)).sort((a, b) => far(a) - far(b)).slice(0, Math.max(0, FIX_MIN - miss.length))];
+}
+// ids: a practice round with these places of the game just played, the rest are given; no traps, no best score, no leaderboard
+function start(mode, ids){
+  const all = [...S.targets, ...S.given];
   Object.assign(S, { mode, placed: {}, typed: {}, sel: null, focus: null, checked: false, res: null, rated: '', t0: Date.now(), tEnd: 0 });
-  S.targets = targetsFor(mode); S.order = shuffle([...S.targets]);
-  S.given = mode === 'easy' ? easyPool().filter(id => !S.targets.includes(id)) : [];
-  S.traps = mode === 'reading' ? shuffle(TRAPS.map((_, i) => '~' + i)).slice(0, 1 + (Math.random() < .5)) : [];
+  S.prac = !!ids; S.targets = ids || targetsFor(mode); S.order = shuffle([...S.targets]);
+  S.given = (ids ? all : mode === 'easy' ? easyPool() : []).filter(id => !S.targets.includes(id));
+  S.traps = mode === 'reading' && !ids ? shuffle(TRAPS.map((_, i) => '~' + i)).slice(0, 1 + (Math.random() < .5)) : [];
   S.tray = shuffle([...S.order, ...S.traps]);
   document.querySelectorAll('.conf').forEach(c => c.remove());
   $('#startVeil').hidden = true; $('#resVeil').hidden = true;
-  buildMap(); side();
+  buildMap(); side(); status(null);
   if (mode === 'type') setFocus(S.order[0], false); else { renderTray(); paint(); }
   clearInterval(tick); tick = setInterval(hud, 1000); hud();
-  track('start ' + gameName(), true); lbStart();
+  track((ids ? 'practice ' : 'start ') + gameName(), true); lbStart();
 }
 const fmt = ms => { const s = Math.round(ms / 1000); return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
 const setName = k => t((k = 'set' + k) + '_' + R.id in T[lang] ? k + '_' + R.id : k); // e.g. setbasic_usa, else setbasic
-function modeTitle(mode = S.mode){ return mode === 'daily' ? dailyTitle(S.day) + (S.day !== dayOf() ? ' · ' + t('practice') : '') : mode === 'mtr' ? `${tm('mtr')} · ${opt.line === 'all' ? tm('allLines') : lineName(lineOf(opt.line))}` : R && R.sets && mode !== 'easy' ? `${t(mode)} · ${setName(wset())}` : t(mode); }
+function modeTitle(mode = S.mode){ return gameTitle(mode) + (S.prac && !(mode === 'daily' && S.day !== dayOf()) ? ' · ' + t('practice') : ''); }
+function gameTitle(mode){ return mode === 'daily' ? dailyTitle(S.day) + (S.day !== dayOf() ? ' · ' + t('practice') : '') : mode === 'mtr' ? `${tm('mtr')} · ${opt.line === 'all' ? tm('allLines') : lineName(lineOf(opt.line))}` : R && R.sets && mode !== 'easy' ? `${t(mode)} · ${setName(wset())}` : t(mode); }
 const par = s => esc(lang === 'en' ? ` (${s})` : `（${s}）`);
 const lineName = l => lang === 'en' ? l.en : l.name;
 function hud(){
@@ -1165,12 +1178,12 @@ function check(){
   const max = S.mode === 'type' ? N() * 2 : N();
   S.tEnd = Date.now(); clearInterval(tick);
   S.res = { items, pts, max, nOk, rOk, time: S.tEnd - S.t0 }; S.checked = true; S.sel = null; S.focus = null;
-  if (S.mode === 'daily') dailySave(); else {
+  if (S.prac); else if (S.mode === 'daily') dailySave(); else {
     const key = bestKey(S.mode), b = store.get('best', {}), prev = b[key];
     S.res.newBest = !prev || pts > prev.pts || (pts === prev.pts && S.res.time < prev.time);
     if (S.res.newBest){ b[key] = { pts, max, time: S.res.time }; store.set('best', b); }
   }
-  paint(); $('#tray').innerHTML = ''; stars(() => showRes(true)); track('finish ' + gameName(), true); lbFinish();
+  paint(); $('#tray').innerHTML = ''; stars(() => showRes(true)); if (!S.prac) track('finish ' + gameName(), true); lbFinish();
 }
 // result of one dragged answer; rebuilt on a language change because world names follow the language
 function resItem(id){
@@ -1280,22 +1293,24 @@ function formFields(rate, game = gameName(), score = `${S.res.pts}/${S.res.max}`
 function showRes(fresh){
   const r = S.res, wrong = S.targets.filter(id => !r.items[id].ok), pct = r.pts / r.max;
   const lvl = pct === 1 ? 2 : pct >= .7 ? 1 : 0, hk = R.id === 'hongkong', tw = R.id === 'taiwan' || R.id === 'taipei', wd = R.id === 'world', us = R.id === 'usa', pre = hk ? 'hk' : tw ? 'tw' : wd ? 'wd' : us ? 'us' : '';
+  const fix = wrong.length && (S.prac || wrong.length < N()); // all wrong: practising them would be the same game again
   // the world and USA stamps follow the page language (wst0-2 hold only fixed <br> markup)
   const stamp = wd || us ? t('wst' + lvl) : pre ? ['加油', '做得好', '滿分'][lvl] : pct === 1 ? 'たいへん<br>よく<br>できました' : pct >= .7 ? 'よく<br>できました' : pct >= .4 ? 'もう<br>すこし' : 'がんばり<br>ましょう';
   $('#res').innerHTML = `<div class="resTop"><div class="dar">${hk ? steamer(lvl) : tw ? tea(lvl) : wd ? passport(lvl) : us ? plate(lvl) : daruma(lvl)}<div class="stamp"${hk || tw || ((wd || us) && (lang === 'zh' || lang === 'hk')) ? ' style="font-size:20px"' : ''}>${stamp}</div></div>
     <div><div class="big">${r.pts}<small> / ${r.max}</small></div>
-    <p class="msg">${esc(t((pre || 'tier') + lvl))}</p>
+    <p class="msg">${esc(t(S.prac && lvl === 2 ? 'fixAll' : (pre || 'tier') + lvl))}</p>
     <p class="sub" style="margin:2px 0 6px">${esc(t('time'))} ${fmt(r.time)}${S.mode === 'type' ? ` · ${esc(t('namePts'))} ${r.nOk}/${N()} · ${esc(t('readPts'))} ${r.rOk}/${N()}` : ''}${r.newBest ? ` · <b>${esc(t('newBest'))}</b>` : ''}</p>
-    ${S.mode === 'daily' ? `<p class="sub" style="margin:0 0 6px">${S.day === dayOf() ? `${esc(t('streak', { n: streaks().now }))} · ${esc(t('next'))} <span class="cd">${untilTomorrow()}</span>` : esc(t('pracNote'))} · <button type="button" class="linkbtn" data-dlog="${S.day}">${esc(t('myLog'))}</button></p>` : ''}
+    ${S.prac ? `<p class="sub" style="margin:0 0 6px">${esc(t('pracNote'))}</p>` : S.mode === 'daily' ? `<p class="sub" style="margin:0 0 6px">${S.day === dayOf() ? `${esc(t('streak', { n: streaks().now }))} · ${esc(t('next'))} <span class="cd">${untilTomorrow()}</span>` : esc(t('pracNote'))} · <button type="button" class="linkbtn" data-dlog="${S.day}">${esc(t('myLog'))}</button></p>` : ''}
     <p class="fact">${esc(t(pre + 'fact'))}</p>
     ${S.traps.length ? `<p class="fact" style="margin-top:6px">${S.traps.map(id => { const hit = Object.values(S.placed).includes(id); return `${hit ? '✗' : '✓'} ${esc(t(hit ? 'trapBad' : 'trapOk'))}：<s>${esc(tokenText(id))}</s>`; }).join('<br>')}</p>` : ''}</div></div>
     ${wrong.length ? `<ul class="wrong">${wrong.map(id => `<li><s>${esc(r.items[id].you)}</s><br><b>${esc(r.items[id].ans)}</b></li>`).join('')}</ul>` : ''}
-    <div class="acts">${S.mode === 'daily' && S.day === dayOf() ? '' : `<button class="btn pri" type="button" data-a="retry">${esc(t('retry'))}</button>`}
-    <button class="btn shr" type="button" data-share="1">${COPY_ICON}<span>${esc(t('copyScore'))}</span></button>
+    <div class="acts">${fix ? `<button class="btn pri" type="button" data-a="fix">${esc(t(wrong.length < FIX_MIN ? 'fixNear' : 'fix', { n: fixIds().length }))}</button>` : ''}
+    ${S.mode === 'daily' && S.day === dayOf() ? '' : `<button class="btn${fix ? '' : ' pri'}" type="button" data-a="retry">${esc(t('retry'))}</button>`}
+    ${S.prac ? '' : `<button class="btn shr" type="button" data-share="1">${COPY_ICON}<span>${esc(t('copyScore'))}</span></button>`}
     <button class="btn" type="button" data-a="map">${esc(t('seeMap'))}</button><button class="btn" type="button" data-a="menu">${esc(t(S.mode === 'daily' ? 'allMaps' : 'menu'))}</button></div><div class="shareBox"></div>
     ${S.lb ? `<div class="lb">${lbHtml()}</div>` : ''}
-    <div class="rate"><p>${S.rated ? esc(t('rateThx')) : esc(t('rateQ')) + RATES.map((v, i) => ` <button class="btn" type="button" data-rate="${v}">${esc(t('rate' + i))}</button>`).join('')}</p>
-    <p>${esc(t('fbQ'))} <a href="${esc(FORM + 'viewform?usp=pp_url&' + formFields(S.rated))}" target="_blank" rel="noopener">${esc(t('fbLink'))} ↗</a></p></div>`;
+    ${S.prac ? '' : `<div class="rate"><p>${S.rated ? esc(t('rateThx')) : esc(t('rateQ')) + RATES.map((v, i) => ` <button class="btn" type="button" data-rate="${v}">${esc(t('rate' + i))}</button>`).join('')}</p>
+    <p>${esc(t('fbQ'))} <a href="${esc(FORM + 'viewform?usp=pp_url&' + formFields(S.rated))}" target="_blank" rel="noopener">${esc(t('fbLink'))} ↗</a></p></div>`}`;
   $('#resVeil').hidden = false;
   if (fresh && lvl === 2) confetti();
 }
@@ -1310,6 +1325,7 @@ $('#res').addEventListener('click', e => {
   const k = a.dataset.a;
   if (k === 'force'){ $('#resVeil').hidden = true; check(); }
   else if (k === 'retry') start(S.mode);
+  else if (k === 'fix') start(S.mode, fixIds());
   else if (k === 'map' || k === 'close') $('#resVeil').hidden = true; else menu();
 });
 $('#resVeil').addEventListener('click', e => { if (e.target.id === 'resVeil') $('#resVeil').hidden = true; });
@@ -1358,6 +1374,7 @@ const lbTime = ms => { const s = ms / 1000; return `${s / 60 | 0}:${(s % 60).toF
 // a game starts: the server notes the start time, so the answer time on the board is measured there
 function lbStart(){
   S.run = null; S.lb = null; ++lbSeq;
+  if (S.prac) return;
   if (S.mode === 'daily' && S.day !== dayOf()) return; // practice of an earlier day is not ranked
   if (!API || !window.crypto || !crypto.randomUUID) return;
   S.lb = { state: 'wait' };
@@ -1455,7 +1472,7 @@ $('#check').onclick = () => {
 };
 
 /* ---------- screens: home (all maps) and a map's menu ---------- */
-function stopGame(){ document.querySelectorAll('.conf').forEach(c => c.remove()); S.mode = ''; S.checked = false; S.targets = []; S.given = []; clearInterval(tick); hud(); $('#tray').innerHTML = ''; $('#status').textContent = ''; $('#resVeil').hidden = true; }
+function stopGame(){ document.querySelectorAll('.conf').forEach(c => c.remove()); S.mode = ''; S.checked = false; S.targets = []; S.given = []; S.prac = false; clearInterval(tick); hud(); $('#tray').innerHTML = ''; $('#status').textContent = ''; $('#resVeil').hidden = true; }
 function home(){
   stopGame(); M = null; R = null; svg.innerHTML = ''; side();
   document.title = 'Chizu · ' + t('home');

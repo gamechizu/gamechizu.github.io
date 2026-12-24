@@ -454,6 +454,55 @@ async function easyMode(){
   }
 }
 
+// practising mistakes: only the missed names (at least 4, filled up with the nearest places), the rest grey with its name
+async function mistakes(map, mode, line, miss = 3){
+  const name = 'practice ' + [map, mode, line].filter(Boolean).join(' / '), type = mode === 'type', store = k => win.localStorage.getItem('chizu-' + k);
+  const chips = () => [...doc.querySelectorAll('#tray .chip')].map(c => c.dataset.tok), count = x => doc.querySelectorAll(x).length;
+  const open = () => [...doc.querySelectorAll('#map [data-id][tabindex]')].map(x => x.dataset.id).sort(), given = () => count('#map text.giv');
+  const jp = type && await fetch('../japan.json').then(r => r.json());
+  const put = (tok, at) => { q(`#tray .chip[data-tok="${CSS.escape(tok)}"]`).click(); tap(target(at)); };
+  const type1 = (id, ok) => { tap(target(id)); const o = jp.areas.find(x => x.id === id), n = q('#inN'), r = q('#inR'); n.value = ok ? o.name : 'x'; n.dispatchEvent(new win.Event('input')); r.value = o.kana; r.dispatchEvent(new win.Event('input')); };
+  // the names of `bad` go round among their places (a single one is left out), the others are right
+  const answer = (ids, bad) => ids.forEach(id => { const i = bad.indexOf(id); if (type) type1(id, i < 0); else if (i < 0) put(id, id); else if (bad.length > 1) put(id, bad[(i + 1) % bad.length]); });
+  // a second press on the button skips the stars; the first one may ask about names left over
+  const done = async () => { q('#check').click(); const f = q('#resVeil:not([hidden]) [data-a="force"]'); if (f) f.click(); if (q('#resVeil').hidden) q('#check').click(); await waitFor(() => q('#res .big'), name + ' results'); };
+  const round = async n => { q('#res [data-a="fix"].pri').click(); await waitFor(() => q('#prog').textContent === '0/' + n, name + ' practice round'); };
+  if (mode === 'daily'){ win.localStorage.removeItem('chizu-daily'); win.location.hash = ''; (await waitFor(() => q('#start .daily a[href="#daily"]'), 'daily card')).click(); }
+  else { await openMenu(map, line); q(`[data-start="${mode}"]`).click(); }
+  await waitFor(() => !q('#prog').hidden, name + ' start');
+  const total = +q('#prog').textContent.split('/')[1], pool = total + given(), sent = api.finished.length, all = open(), bad = all.slice(0, miss), n = Math.max(miss, 4);
+  answer(all, bad); await done();
+  const first = !!q('#res .rate') && q('#res [data-a="fix"].pri').textContent.includes(n) && count('#res .wrong li') === miss;
+  if (q('#res .lb')) await waitFor(() => q('#res .lbForm') || api.finished.length > sent, name + ' result sent');
+  const best = store('best'), daily = store('daily'), runs = Object.keys(api.runs).length, fin = api.finished.length;
+  const right = () => !q('#status').textContent && given() === pool - open().length && (type || chips().sort().join() === open().join()) && [...doc.querySelectorAll('#map text.giv')].some(x => x.textContent);
+  await round(n);
+  const two = open(), second = right() && two.length === n && bad.every(id => two.includes(id));
+  answer(two, bad.slice(0, 1)); await done();
+  const alone = count('#res .wrong li') === 1 && !q('#res .lb') && !q('#res [data-share]') && !q('#res .rate');
+  await round(4); // one missed: three more to go with it
+  const three = open(), third = right() && three.length === 4 && three.includes(bad[0]);
+  answer(three, []); await done();
+  const end = !q('#res [data-a="fix"]') && !q('#res .wrong') && store('best') === best && store('daily') === daily && Object.keys(api.runs).length === runs && api.finished.length === fin;
+  let again = !q('#res [data-a="retry"]');
+  if (mode !== 'daily'){ q('#res [data-a="retry"].pri').click(); await waitFor(() => q('#prog').textContent === '0/' + total, name + ' full game'); again = Object.keys(api.runs).length === runs + 1 && given() === pool - total; q('#quit').click(); }
+  const r = { first, second, alone, third, end, again }, ok = Object.values(r).every(Boolean);
+  check(ok, `${name}: ${miss} missed, then 1, then all right; the rest is grey with names, scores and boards stay as they were` + (ok ? '' : ' ' + JSON.stringify(r)));
+}
+async function allMistakes(){
+  for (const a of [['japan', 'place', '', 6], ['japan', 'reading'], ['japan', 'type'], ['usa', 'easy'], ['world', 'place', 'europe'], ['taiwan', 'place'], ['hongkong', 'mtr', 'ISL'], ['taipei', 'mtr', 'BR'], ['', 'daily']]) await mistakes(...a);
+  win.localStorage.removeItem('chizu-daily');
+  // the places that fill up the round are the nearest ones: Chiayi County lies around Chiayi City
+  await openMenu('taiwan'); q('[data-start="place"]').click(); await waitFor(() => q('#tray .chip'), 'tray');
+  for (const c of [...doc.querySelectorAll('#tray .chip')].map(x => x.dataset.tok)) if (c !== 'I'){ q(`#tray .chip[data-tok="${c}"]`).click(); tap(target(c)); }
+  q('#check').click(); q('#res [data-a="force"]').click(); q('#check').click(); await waitFor(() => q('#res [data-a="fix"]'), 'results'); q('#res [data-a="fix"]').click();
+  check(target('I') && target('Q') && !target('A'), 'practice: a round is filled up with the nearest places');
+  // nothing right: the same as playing again, so there is no practice button
+  await openMenu('taiwan'); q('[data-start="place"]').click(); await waitFor(() => q('#tray .chip'), 'tray');
+  q('#check').click(); q('#res [data-a="force"]').click(); await waitFor(() => q('#res .big'), 'results');
+  check(!q('#res [data-a="fix"]') && q('#res [data-a="retry"].pri'), 'practice: not offered when every answer is wrong');
+}
+
 async function keyboard(){
   await openMenu('japan');
   q('[data-start="place"]').click();
@@ -518,6 +567,7 @@ async function run(){
     await previewPages();
     await leaderboard();
     await dailyMode();
+    await allMistakes();
     await quitButton();
     await tinyNames();
     await chineseNames();
