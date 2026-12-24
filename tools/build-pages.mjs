@@ -22,6 +22,7 @@ const SITE = src.match(/const SITE = '([^']+)';/)[1];
 const MAPS = new Function('return ' + src.match(/const MAPS = (\[[\s\S]*?\r?\n\]);/)[1])();
 // as in the game: texts that are the same in both Chinese versions are written once, as zh
 for (const o of MAPS) for (const k in o) if (o[k].zh) o[k].hk ??= o[k].zh;
+const QUICK_N = +src.match(/const QUICK_N = (\d+)/)[1]; // questions in a quick quiz
 const home = {};
 for (const [, lang, name, lead] of src.matchAll(/(zh|ja|en):\{home:'([^']*)',homeLead:'([^']*)'/g)) home[lang] = { name, lead };
 
@@ -78,7 +79,7 @@ function realPage(m, l) {
   const up = '../'.repeat(pageDir(m, l).split('/').length - 1), data = JSON.parse(fs.readFileSync(path.join(ROOT, m.file), 'utf8'));
   // maps with sets (world, usa) also draw places that are never asked
   const sets = data.sets || {}, inSet = new Set(Object.values(sets).flatMap(s => s.ids)), asked = data.areas.filter(a => !data.sets || inSet.has(a.id));
-  const num = { n: asked.length, s: data.points?.length, l: data.lines?.length, basic: sets.basic?.ids.length, expert: sets.expert?.ids.length };
+  const num = { n: asked.length, s: data.points?.length, l: data.lines?.length, basic: sets.basic?.ids.length, expert: sets.expert?.ids.length, q: QUICK_N };
   const fill = t => t.replace(/\{(\w+)\}/g, (_, k) => { if (!num[k]) throw new Error(`${m.id}: no number for {${k}}`); return num[k]; });
   const x = PAGES[m.id][l.key], ui = UI[l.key], item = PAGES[m.id].item[l.key] || PAGES[m.id].item.zh;
   // names in another language than the page are marked, so that the right glyphs and voice are used

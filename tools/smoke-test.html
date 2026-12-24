@@ -315,7 +315,7 @@ async function landmarkPics(map, least){
 
 // the newest map: message and NEW badges for 14 days; works on any day, with the game's clock moved
 async function newMap(){
-  const src = await fetch('../index.html').then(r => r.text()), [, date, id] = src.match(/const NEWS = \{ date: '([\d/]+)', map: '(\w+)'/);
+  const src = await fetch('../index.html').then(r => r.text()), [, date, id] = src.match(/const NEW_MAP = \{ date: '([\d/]+)', map: '(\w+)'/);
   const day0 = Date.parse(date.replace(/\//g, '-') + 'T12:00+08:00'), real = win.Date.now;
   const home = async day => { win.Date.now = () => day0 + day * 864e5; win.location.hash = 'world'; await waitFor(() => q('#start .art'), 'menu'); win.location.hash = ''; await waitFor(() => q('#start .maps'), 'home page'); };
   win.localStorage.removeItem('chizu-seen');
@@ -340,6 +340,9 @@ async function newMap(){
 
 // link preview pages and images made by build-pages.mjs
 async function previewPages(){
+  // it finds the home page texts by this pattern, so they must stay first in each language
+  const heads = [...(await fetch('../index.html').then(r => r.text())).matchAll(/(zh|hk|ja|en):\{home:'([^']*)',homeLead:'([^']*)'/g)];
+  check(heads.length === 4, 'preview: build-pages.mjs can read the home page texts');
   const SITE_URL = (await fetch('../index.html').then(r => r.text())).match(/const SITE = '([^']+)'/)[1];
   const real = ['world', 'japan', 'taiwan', 'taipei', 'hongkong', 'usa'], langs = [['', 'zh-TW'], ['hk/', 'zh-HK'], ['ja/', 'ja'], ['en/', 'en']], seen = new Set();
   const sitemap = await fetch('../sitemap.xml').then(r => r.ok ? r.text() : '');
@@ -506,47 +509,50 @@ async function allMistakes(){
 // quick quiz: a name is asked, the place is tapped. The answers are shown 20 times shorter here, or the test would take minutes
 function hurry(on){ const w = win; w.realTimeout ??= w.setTimeout; w.setTimeout = on ? (f, ms, ...a) => w.realTimeout(f, ms === 800 || ms === 2000 ? ms / 20 : ms, ...a) : w.realTimeout; }
 const setLang = l => { const s = q('#lang'); s.value = l; s.dispatchEvent(new win.Event('change', { bubbles: true })); };
-async function quickStart(map, set){
-  const data = await fetch(`../${map}.json`).then(r => r.json()), pool = data.sets ? data.sets[set].ids : data.areas.map(a => a.id);
-  await openMenu(map, set); q('[data-start="quick"]').click(); await waitFor(() => q('#tray .ask'), map + ' quick quiz');
+async function quickStart(map, set, mode = 'quick'){
+  const data = await fetch(`../${map}.json`).then(r => r.json()), all = mode === 'quickmtr' ? data.points : data.areas;
+  const pool = mode === 'quickmtr' ? [...new Set(data.lines.filter(l => set === 'all' || l.id === set).flatMap(l => l.segs.flat()))] : data.sets ? data.sets[set].ids : all.map(a => a.id);
+  await openMenu(map, set); q(`[data-start="${mode}"]`).click(); await waitFor(() => q('#tray .ask'), map + ' quick quiz');
   // the place asked now: the question holds its name in one of the languages
-  const asked = () => { const x = q('#tray .ask').textContent; return pool.filter(id => { const a = data.areas.find(o => o.id === id); return [a.name, a.hk, a.ja, a.en, a.romaji].some(n => n && x.replace(/(はどこ？|喺邊？|在哪裡？)$|^Find: /, '') === n); }); };
+  const asked = () => { const x = q('#tray .ask').textContent; return pool.filter(id => { const a = all.find(o => o.id === id); return [a.name, a.hk, a.ja, a.en, a.romaji].some(n => n && x.replace(/(はどこ？|喺邊？|在哪裡？)$|^Find: /, '') === n); }); };
   return { pool, asked, next: n => waitFor(() => q('#prog').textContent.startsWith(n + '/') && (!q('#tray .ans') || !q('#tray .ans').textContent), 'question ' + (n + 1)) };
 }
-async function quickQuiz(map, set){
+const shape = id => { const h = target(id); return h && h.matches('.hit') ? [...doc.querySelectorAll('#map circle.st')].find(c => c.getAttribute('cx') === h.getAttribute('cx') && c.getAttribute('cy') === h.getAttribute('cy')) : h; };
+const isTarget = id => shape(id) && !shape(id).matches('.off, .dim');
+async function quickQuiz(map, set, mode = 'quick'){
   const name = ['quick quiz', map, set].filter(Boolean).join(' / '), store = () => JSON.parse(win.localStorage.getItem('chizu-best') || '{}'), runs = Object.keys(api.runs).length;
-  const has = (id, c) => target(id).classList.contains(c), count = x => doc.querySelectorAll(x).length, key = map + '-quick' + (set ? '-' + set : '');
+  const has = (id, c) => shape(id).classList.contains(c), count = x => doc.querySelectorAll(x).length, key = map + '-' + mode + (set ? '-' + set : '');
   win.localStorage.removeItem('chizu-best'); hurry(true);
-  const g = await quickStart(map, set), open = () => [...doc.querySelectorAll('#map path[data-id]:not(.off)')].map(p => p.dataset.id), r = {};
-  r.start = q('#prog').textContent === '0/10' && q('#check').hidden && !count('#tray .chip') && ![...doc.querySelectorAll('#map > g:not(#mapg) text')].some(x => x.textContent) && open().length === g.pool.length;
+  const g = await quickStart(map, set, mode), open = () => g.pool.filter(isTarget), r = {}, total = Math.min(10, g.pool.length);
+  r.start = q('#prog').textContent === '0/' + total && q('#check').hidden && !count('#tray .chip') && ![...doc.querySelectorAll('#map > g:not(#mapg) text')].some(x => x.textContent) && open().length === g.pool.length;
   r.one = r.grey = r.wrong = true;
-  for (let i = 0; i < 10; i++){
+  for (let i = 0; i < total; i++){
     const [id, twice] = g.asked(); if (!id || twice) r.one = false;
     if (i === 3){
       const no = open().find(x => x !== id); tap(target(no));
       r.wrong = has(no, 'bad') && has(id, 'ok') && !q('#tray .ans').matches('.y') && q('#tray .ans').textContent.length > 2;
-      tap(target(id)); r.once = q('#prog').textContent === '4/10' && has(no, 'bad'); // too late: the answer is shown already
+      tap(target(id)); r.once = q('#prog').textContent === '4/' + total && has(no, 'bad'); // too late: the answer is shown already
     } else { tap(target(id)); if (!has(id, 'ok') || !q('#tray .ans').matches('.y')) r.right = false; }
-    if (i < 9){ await g.next(i + 1); if (!has(id, 'off') || open().length !== g.pool.length - i - 1) r.grey = false; }
+    if (i < total - 1){ await g.next(i + 1); if (open().length !== Math.max(4, g.pool.length - i - 1) || isTarget(id) !== g.pool.length - i - 1 < 4) r.grey = false; }
   }
   await waitFor(() => !q('#check').hidden, name + ' end'); if (q('#resVeil').hidden) q('#check').click(); await waitFor(() => q('#res .big'), name + ' results');
   const best = store()[key];
-  r.result = /^9\s*\/ 10$/.test(q('#res .big').textContent.trim()) && count('#res .sq i') === 10 && count('#res .sq i.x') === 1 && count('#res .wrong li') === 1 && best && best.pts === 9 && best.max === 10;
+  r.result = q('#res .big').textContent.replace(/\s/g, '') === `${total - 1}/${total}` && count('#res .sq i') === total && count('#res .sq i.x') === 1 && count('#res .wrong li') === 1 && best && best.pts === total - 1 && best.max === total;
   r.unranked = !q('#res .lb') && Object.keys(api.runs).length === runs;
   q('#res [data-a="fix"].pri').click(); await waitFor(() => q('#prog').textContent === '0/4', name + ' practice');
   r.practice = count('#map text.giv') === g.pool.length - 4 && open().length === 4;
   for (let i = 0; i < 4; i++){ tap(target(g.asked()[0])); if (i < 3){ await g.next(i + 1); if (open().length !== 4) r.practice = false; } }
   await waitFor(() => !q('#check').hidden, name + ' practice end'); if (q('#resVeil').hidden) q('#check').click(); await waitFor(() => q('#res .big'), name + ' practice results');
-  r.kept = !q('#res [data-a="fix"]') && store()[key].pts === 9 && Object.keys(api.runs).length === runs;
+  r.kept = !q('#res [data-a="fix"]') && store()[key].pts === total - 1 && Object.keys(api.runs).length === runs;
   hurry(false);
   const bad = Object.keys(r).filter(k => !r[k]);
-  check(!bad.length, name + ': 10 questions, one wrong, then practice; best score kept, no leaderboard' + (bad.length ? ', but not: ' + bad.join(', ') : ''));
+  check(!bad.length, name + `: ${total} questions, one wrong,` + ' then practice; best score kept, no leaderboard' + (bad.length ? ', but not: ' + bad.join(', ') : ''));
 }
 async function quickMore(){
-  // the menu: first in the list, without a leaderboard; the station map has no quiz yet
+  // the menu: first in the list, without a leaderboard; Hong Kong has one for the districts and one for the stations
   await openMenu('japan'); const cards = [...doc.querySelectorAll('#start [data-start]')].map(b => b.dataset.start), lb = [...doc.querySelectorAll('#start [data-lb]')].map(b => b.dataset.lb);
-  await openMenu('taipei'); const none = !q('[data-start="quick"]');
-  check(cards[0] === 'quick' && cards.length === 5 && lb.length === 4 && !lb.includes('quick') && none, 'quick quiz: first in the menu, no leaderboard, not on the metro map');
+  const list = async m => { await openMenu(m); return [...doc.querySelectorAll('#start [data-start]')].map(b => b.dataset.start).join(); }, hk = await list('hongkong'), hkLb = doc.querySelectorAll('#start [data-lb]').length, tp = await list('taipei');
+  check(cards[0] === 'quick' && cards.length === 5 && lb.length === 4 && !lb.includes('quick') && hk === 'quick,place,quickmtr,mtr' && hkLb === 2 && tp === 'quickmtr,mtr', 'quick quiz: first in the menu, for areas and for stations, no leaderboard');
   // real speed: a right answer goes on after 0.8 s, a wrong one after 2 s
   const g = await quickStart('japan'), wait = async (id, n) => { const t0 = Date.now(); tap(target(id)); await g.next(n); return Date.now() - t0; };
   const a = await wait(g.asked()[0], 1), b = await wait(g.pool.find(id => id !== g.asked()[0] && isTarget(id)), 2);
@@ -559,7 +565,6 @@ async function quickMore(){
   q('#quit').click(); q('#res [data-a="menu"]').click(); await sleep(1000);
   check(!q('#startVeil').hidden && q('#resVeil').hidden && q('#prog').hidden && !q('#tray').textContent, 'quick quiz: leaving while an answer is shown ends the game');
 }
-const isTarget = id => target(id) && !target(id).classList.contains('off');
 // phone: a tap answers, moving the map does not, a long press answers with the place under the magnifier
 async function quickTouch(){
   hurry(true); const g = await quickStart('japan'), n = () => q('#prog').textContent.split('/')[0], map = q('#map'), box = () => map.getAttribute('viewBox'); await sleep(200);
@@ -574,11 +579,26 @@ async function quickTouch(){
   check(moved && none && hot && n() === '1' && target(id).classList.contains('ok') && !q('.loupe'), 'quick quiz, touch: moving the map is no answer, a long press answers where the finger is lifted ' + JSON.stringify({ moved, none, hot, n: n() }));
   await g.next(1); const two = g.asked()[0], at = spot(two) || middle(target(two)); await swipe(target(two), at, at);
   check(n() === '2', 'quick quiz, touch: a tap answers');
-  // names near the edge (Maine, Hawaii...) must not be cut off, and the results must fit
-  setLang('ja'); const u = await quickStart('usa', 'basic'), cut = [], b = map.getBoundingClientRect();
+  // names near the edge (Maine, Hawaii, the ends of a line...) must not be cut off, and the results must fit
+  setLang('ja'); const cut = [], b = map.getBoundingClientRect();
+  const look = () => { for (const x of doc.querySelectorAll('#map > g:not(#mapg) text:not(.giv)')) if (x.textContent){ const c = x.getBoundingClientRect(); if (c.left < b.left || c.right > b.right) cut.push(x.textContent); } };
+  setLang('en'); const m = await quickStart('taipei', 'R', 'quickmtr'); // 29 stations, all on the screen: the map must stay where it is
+  const v1 = box(); let still = true;
+  for (let i = 0; i < 10; i++){ const no = [m.pool[0], m.pool.at(-1), ...m.pool].find(x => x !== m.asked()[0] && isTarget(x)); tap(target(no)); look(); if (box() !== v1) still = false; if (i < 9) await m.next(i + 1); }
+  await waitFor(() => !q('#check').hidden, 'end'); setLang('ja');
+  // a tap on a station that is grey already is nothing, not the station next to it
+  const k = await quickStart('hongkong', 'EAL', 'quickmtr'), done = k.asked()[0]; tap(target(done)); await k.next(1); tap(target(done));
+  check(n() === '1' && !isTarget(done), 'quick quiz: a tap on a station answered before does not count');
+  // zoomed in: the right station is off the screen in most cases, and the map moves to it
+  for (let i = 0; i < 4; i++) q('#zin').click();
+  const at2 = () => { const c = shape(k.asked()[0]).getBoundingClientRect(); return c.left > b.left && c.right < b.right && c.top > b.top && c.bottom < b.top + map.clientHeight; };
+  let off = 0, back = true;
+  for (let i = 1; i < 8; i++){ const away = !at2(), x = k.asked()[0], no = k.pool.find(y => y !== x && isTarget(y)); target(no).focus(); doc.activeElement.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); off += away; if (!at2()) back = false; await k.next(i + 1); }
+  check(still && off && back, 'quick quiz: the map moves only when the right answer is off the screen ' + JSON.stringify({ still, off, back }));
+  const u = await quickStart('usa', 'basic');
   for (let i = 0; i < 10; i++){
     const no = [['ME', '23'], ['WA', '53']].map(x => u.pool.find(id => x.includes(id))).find(x => x && x !== u.asked()[0] && isTarget(x)) || u.asked()[0]; tap(target(no));
-    for (const x of doc.querySelectorAll('#map > g:not(#mapg) text:not(.giv)')) if (x.textContent){ const c = x.getBoundingClientRect(); if (c.left < b.left || c.right > b.right) cut.push(x.textContent); }
+    look();
     if (i < 9) await u.next(i + 1);
   }
   await waitFor(() => !q('#check').hidden, 'end'); if (q('#resVeil').hidden) q('#check').click(); await waitFor(() => q('#res .big'), 'results'); hurry(false);
@@ -626,6 +646,7 @@ async function run(){
     await play('japan', 'place');
     await easyMode();
     await quickQuiz('japan'); await quickQuiz('taiwan'); await quickQuiz('hongkong'); await quickQuiz('usa', 'basic'); await quickQuiz('world', 'expert');
+    await quickQuiz('hongkong', 'SIL', 'quickmtr'); await quickQuiz('hongkong', 'all', 'quickmtr'); await quickQuiz('taipei', 'BL', 'quickmtr');
     await quickMore();
     await play('japan', 'reading');
     await play('japan', 'type', null, jp);
