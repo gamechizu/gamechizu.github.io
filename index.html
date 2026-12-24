@@ -247,7 +247,7 @@ select.pick{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(
 /* NEW badge: fades softly; stands still with reduced motion (rule at the top) */
 .new{display:inline-block;padding:2px 10px;border-radius:99px;background:#d93d26;color:#fff;font-size:13px;line-height:1.5;font-weight:800;font-style:normal;letter-spacing:.06em;animation:glow .9s ease-in-out infinite alternate}
 @keyframes glow{to{opacity:.45}}
-.mapcard .new{position:absolute;left:12px;top:12px;font-size:15px;border:2px solid #fff}
+.flash .new{flex:none}.mapcard .new{position:absolute;left:12px;top:12px;font-size:15px;border:2px solid #fff}
 .flash{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 14px;border:2px solid var(--accent);border-radius:14px;background:var(--chip);color:inherit;text-decoration:none;font-weight:700}
 .flash span:last-child{margin-inline-start:auto;color:var(--accent)}
 .lv img{width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;object-position:50% var(--y);border-radius:12px}
@@ -524,14 +524,18 @@ const T = {
     wdS2:'A passport full of stamps! Can you go round the world too?',wdS1:'{n} stamps in the passport, {left} more to fill it!',wdS0:'The passport is still blank... can you collect more stamps?',
     genS2:'All right! Can you get full marks too?',genS1:'{n} right, {left} to go!',genS0:'Lots to learn... can you beat me?'}
 };
-// The "latest update" line on the home page. Change it for updates that players will notice, in every language.
-const NEWS = { date: '2026/12/24', zh: '新玩法：快問快答，10 題馬上知道對錯', hk: '新玩法：快問快答，10 題即刻知啱定錯', ja: '新しい遊び方：一問一答、全10問', en: 'New way to play: quick quiz, 10 questions' };
-// The newest map counts as new for NEW_DAYS days: a message at the top of the home page until the player
-// has opened it, a NEW badge, and the first place on the home page (for a map inside another one: that one's card).
-const NEW_DAYS = 14;
+// New things are marked for NEW_DAYS days: a message at the top of the home page until the player has seen them, and a NEW badge.
+const NEW_DAYS = 14, NEW_TAG = '<span class="new">NEW</span>';
+const isNew = x => Date.now() - Date.parse(x.date.replace(/\//g, '-') + 'T00:00+08:00') < NEW_DAYS * 864e5;
+// The quick quiz: its message leads to the menu of `map` and goes away once any map's menu was opened; the badge is in the menus.
+const NEW_QUIZ = { date: '2026/12/24', map: 'japan', zh: '新玩法：快問快答，5 題馬上知道對錯', hk: '新玩法：快問快答，5 題即刻知啱定錯', ja: '新しい遊び方：一問一答、全5問', en: 'New way to play: quick quiz, 5 questions' };
+// The newest map: its message goes away once it was opened; it has the badge and the first place on the home page
+// (for a map inside another one: that one's card).
 const NEW_MAP = { date: '2026/12/16', map: 'taipei', zh: '新地圖：台北捷運', hk: '新地圖：台北捷運', ja: '新マップ：台北メトロ', en: 'New map: Taipei Metro' };
-const newMap = () => Date.now() - Date.parse(NEW_MAP.date.replace(/\//g, '-') + 'T00:00+08:00') < NEW_DAYS * 864e5 ? MAPS.find(m => m.id === NEW_MAP.map) : null;
-const newBadge = m => { const n = newMap(); return n && (n === m || n.in === m.id) ? '<span class="new">NEW</span>' : ''; };
+// The "latest update" line on the home page. For a newer update that players will notice, give it its own { date, zh, hk, ja, en }.
+const NEWS = NEW_QUIZ;
+const newMap = () => isNew(NEW_MAP) ? MAPS.find(m => m.id === NEW_MAP.map) : null;
+const newBadge = m => { const n = newMap(); return n && (n === m || n.in === m.id) ? NEW_TAG : ''; };
 const ICON = { quick: '速', quickmtr: '速', easy: '初', place: '地', reading: '音', type: '字', mtr: '鐵' };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -982,7 +986,7 @@ function stars(done){
 }
 
 /* ---------- quick quiz: a name is asked, the player taps the place, the answer shows at once ---------- */
-const QUICK_N = 10, QUICK_MS = [2000, 800]; // how long a wrong and a right answer stay on the map
+const QUICK_N = 5, QUICK_MS = [2000, 800]; // how long a wrong and a right answer stay on the map
 let quickT = 0;
 const stationIds = () => [...new Set((opt.line === 'all' ? R.lines : [lineOf(opt.line) || R.lines[0]]).flatMap(l => l.segs.flat()))];
 const quickPool = mode => onStations(mode) ? stationIds() : R.sets ? R.sets[wset()].ids : R.areas.map(a => a.id);
@@ -1271,7 +1275,7 @@ function check(){
   S.res = { items, pts, max, nOk, rOk, time: S.tEnd - S.t0 }; S.checked = true; S.sel = null; S.focus = null;
   if (S.prac); else if (S.mode === 'daily') dailySave(); else {
     const key = bestKey(S.mode), b = store.get('best', {}), prev = b[key];
-    S.res.newBest = !prev || pts > prev.pts || (pts === prev.pts && S.res.time < prev.time);
+    S.res.newBest = !prev || prev.max !== max /* the game had another length then */ || pts > prev.pts || (pts === prev.pts && S.res.time < prev.time);
     if (S.res.newBest){ b[key] = { pts, max, time: S.res.time }; store.set('best', b); }
   }
   paint(); $('#tray').innerHTML = ''; stars(() => showRes(true)); if (!S.prac) track('finish ' + gameName(), true); lbFinish();
@@ -1568,9 +1572,10 @@ function stopGame(){ document.querySelectorAll('.conf').forEach(c => c.remove())
 function home(){
   stopGame(); M = null; R = null; svg.innerHTML = ''; side();
   document.title = 'Chizu · ' + t('home');
-  const nm = newMap(), cards = MAPS.filter(m => !m.in).sort((a, b) => !!newBadge(b) - !!newBadge(a));
+  // one message at a time: the quiz first, then the map
+  const nm = newMap(), msg = isNew(NEW_QUIZ) && !store.get('seenQuiz', 0) ? NEW_QUIZ : nm && store.get('seen', '') !== nm.id ? NEW_MAP : null, cards = MAPS.filter(m => !m.in).sort((a, b) => !!newBadge(b) - !!newBadge(a));
   $('#start').innerHTML = `<div class="hero"><h1><b>Chizu</b> ${esc(t('home').replace(/^Chizu\s*/, ''))}</h1></div><p class="lead">${esc(t('homeLead'))}</p>
-    ${nm && store.get('seen', '') !== nm.id ? `<a class="flash" href="#${nm.id}"><span class="new">NEW</span><span>${esc(NEW_MAP[lang])}</span><span aria-hidden="true">→</span></a>` : ''}
+    ${msg ? `<a class="flash" href="#${msg.map}">${NEW_TAG}<span>${esc(msg[lang])}</span><span aria-hidden="true">→</span></a>` : ''}
     ${dailyCard()}
     <div class="maps">${cards.map(m => `<a class="mapcard" href="#${m.id}"><div class="th"><img src="img/${m.id}.webp" alt="" width="800" height="600" style="--y:${m.artY}%">${newBadge(m)}</div>
       <div class="tx"><h3>${esc(m.title[lang])}</h3><p>${esc([...modesOf(m).filter(x => x !== 'quickmtr').map(x => tm(x, {}, m)), ...MAPS.filter(x => x.in === m.id).map(x => x.title[lang])].join(' · '))}</p><span class="go2">${esc(t('play'))} →</span></div></a>`).join('')}
@@ -1600,7 +1605,7 @@ function menu(){
   $('#start').innerHTML = `<div class="art" style="--y:${M.artY}%;background-image:url(img/${M.id}.webp)"><button class="back" type="button" data-home="${M.in || ''}">← ${esc(M.in ? MAPS.find(m => m.id === M.in).short[lang] : t('allMaps'))}</button>
     <h1>${esc(M.title[lang])}</h1></div><p class="lead">${esc(M.lead[lang])}</p>
     <div class="levels${modesOf(M).length > 3 ? ' four' : ''}">${modesOf(M).map(m => { const key = R && bestKey(m), b = key && best[key];
-      return `<div class="lv"><h3><span class="n">${ICON[m]}</span>${esc(tm(m))}</h3><p>${esc(tm(m + 'D', { n: m === 'easy' ? EASY_N : isQuick(m) ? Math.min(QUICK_N, R ? quickPool(m).length : QUICK_N) : n, noun: M.noun[lang], given: R ? easyPool().length - EASY_N : '' }))}</p>${opts[m]}
+      return `<div class="lv"><h3><span class="n">${ICON[m]}</span>${esc(tm(m))}${isQuick(m) && isNew(NEW_QUIZ) ? ' ' + NEW_TAG : ''}</h3><p>${esc(tm(m + 'D', { n: m === 'easy' ? EASY_N : isQuick(m) ? Math.min(QUICK_N, R ? quickPool(m).length : QUICK_N) : n, noun: M.noun[lang], given: R ? easyPool().length - EASY_N : '' }))}</p>${opts[m]}
       <span class="best">${b ? `${esc(t('best'))}: ${b.pts}/${b.max} · ${fmt(b.time)}` : '&nbsp;'}${API && R && !isQuick(m) ? ` <button type="button" class="linkbtn" data-lb="${m}">${esc(t('lbAll'))} →</button>` : ''}</span>
       <button class="btn pri" type="button" data-start="${m}" ${R ? '' : 'disabled'}>${esc(t('start'))}</button></div>`; }).join('')}
       ${MAPS.filter(m => m.in === M.id).map(m => `<div class="lv"><h3>${esc(m.title[lang])} ${newBadge(m)}</h3><img src="img/${m.id}.webp" alt="" width="800" height="600" style="--y:${m.artY}%"><p>${esc(m.lead[lang])}</p>
@@ -1631,6 +1636,7 @@ $('#home').onclick = () => { if (location.hash.length > 1 && S.mode) quit(); els
 async function openMap(id, daily){
   M = MAPS.find(m => m.id === id);
   if (id === NEW_MAP.map) store.set('seen', id);
+  if (!daily) store.set('seenQuiz', 1);
   stopGame(); R = null; svg.innerHTML = ''; if (!daily) menu(); side();
   try {
     const j = cache[id] || (cache[id] = await fetch(M.file).then(r => { if (!r.ok) throw 0; return r.json(); }));
