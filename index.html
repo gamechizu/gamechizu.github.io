@@ -417,7 +417,7 @@ const MAPS = [
 // so scores cannot be compared.
 const modesOf = m => m.modes.flatMap((x, i) => x === 'mtr' ? ['quickmtr', x] : i ? [x] : ['quick', x]);
 const T = {
-  zh:{home:'Chizu 地圖拼圖',homeLead:'把名稱放回地圖上。不用註冊，打開就能玩。',daily:'每日挑戰',dailyToday:'今天：{map}',dailyD:'每天 {n} 題，大家同一題，只算第一次',dailyGo:'開始挑戰',doneToday:'今天 {pts}/{max}',next:'下一題',streak:'連續 {n} 天',myLog:'我的紀錄',logPlayed:'玩了 {n} 天',logAvg:'平均 {n} 分',logBest:'最長連續 {n} 天',practice:'練習',pracMark:'練',pracGo:'練習這一天',pracNote:'練習不會算進排行榜和連續天數。',notPlayed:'沒有玩',lbRankD:'你今天排第 {rank} 名（共 {total} 人）',weekdays:'一,二,三,四,五,六,日',
+  zh:{home:'Chizu 地圖拼圖',homeLead:'把名稱放回地圖上。不用註冊，打開就能玩。',daily:'每日挑戰',dailyToday:'今天：{map}',dailyD:'每天 {n} 題，大家同一題，只算第一次',dailyQz:'知識題',dailyOn:'繼續挑戰 {n}/{max}',dailyErr:'題目載入失敗，請檢查網路後再試一次。',quitKeep:'答過的會保留，今天之內可以繼續，但時間會一直算。',lbLate:'超過 6 小時或過了午夜才完成，這次不列入排行榜。',dailyGo:'開始挑戰',doneToday:'今天 {pts}/{max}',next:'下一題',streak:'連續 {n} 天',myLog:'我的紀錄',logPlayed:'玩了 {n} 天',logAvg:'平均 {n} 分',logBest:'最長連續 {n} 天',practice:'練習',pracMark:'練',pracGo:'練習這一天',pracNote:'練習不會算進排行榜和連續天數。',notPlayed:'沒有玩',lbRankD:'你今天排第 {rank} 名（共 {total} 人）',weekdays:'一,二,三,四,五,六,日',
     quickmtr:'快問快答（港鐵站）',quickmtr_taipei:'快問快答',quickmtrD:'題目問一個車站，在地圖上點出來。共 {n} 題，馬上知道對錯。',quickmtrHint:'點一下車站就作答。車站太密時先放大地圖，手機也可以按住，用放大鏡對準再放手。',
     quick:'快問快答',quickD:'題目問一個地方，在地圖上點出來。共 {n} 題，馬上知道對錯。',quickD_hongkong:'題目問景點、美食或歷史，在地圖上點出是哪一區。共 {n} 題，馬上知道對錯。',quickD_japan:'題目問景點、美食或歷史，在地圖上點出是哪個都道府縣。共 {n} 題，馬上知道對錯。',quickD_taiwan:'題目問景點、美食或歷史，在地圖上點出是哪個縣市。共 {n} 題，馬上知道對錯。',quickQ:'{x}在哪裡？',quickHint:'在地圖上點一下就作答。手機上太小的地方，可以按住並用放大鏡對準再放手。',quickOk:'答對了！',quickNo:'你點的是{x}',
     more:'更多地圖製作中',moreAsk:'想玩哪裡？告訴我們',news:'最近更新',play:'開始玩',nModes:'{n} 種玩法',allMaps:'所有地圖',
@@ -445,7 +445,7 @@ const T = {
     wdS2:'護照蓋滿了印章！你也能環遊世界嗎？',wdS1:'護照蓋了 {n} 個印章，還差 {left} 個就蓋滿！',wdS0:'護照還是空白的……你能蓋更多印章嗎？',
     genS2:'全部答對！你也能拿滿分嗎？',genS1:'答對 {n} 個，還差 {left} 個！',genS0:'還有好多要學……你能比我厲害嗎？'},
   // Hong Kong: spoken Cantonese. Every key of zh is needed here too (tools/smoke-test.html checks it)
-  hk:{home:'Chizu 地圖拼圖',homeLead:'將地名放返上地圖。唔使登記，即刻玩得。',daily:'每日挑戰',dailyToday:'今日：{map}',dailyD:'每日 {n} 題，大家玩同一份，只計第一次',dailyGo:'開始挑戰',doneToday:'今日 {pts}/{max}',next:'下一題',streak:'連續 {n} 日',myLog:'我嘅紀錄',logPlayed:'玩咗 {n} 日',logAvg:'平均 {n} 分',logBest:'最長連續 {n} 日',practice:'練習',pracMark:'練',pracGo:'練習呢一日',pracNote:'練習唔會計入排行榜同連續日數。',notPlayed:'冇玩',lbRankD:'你今日排第 {rank} 名（一共 {total} 人）',weekdays:'一,二,三,四,五,六,日',
+  hk:{home:'Chizu 地圖拼圖',homeLead:'將地名放返上地圖。唔使登記，即刻玩得。',daily:'每日挑戰',dailyToday:'今日：{map}',dailyD:'每日 {n} 題，大家玩同一份，只計第一次',dailyQz:'知識題',dailyOn:'繼續挑戰 {n}/{max}',dailyErr:'載入唔到題目，請檢查網絡再試一次。',quitKeep:'答咗嘅會留低，今日之內可以繼續，不過時間會照計。',lbLate:'超過 6 個鐘或者過咗午夜先完成，今次唔計入排行榜。',dailyGo:'開始挑戰',doneToday:'今日 {pts}/{max}',next:'下一題',streak:'連續 {n} 日',myLog:'我嘅紀錄',logPlayed:'玩咗 {n} 日',logAvg:'平均 {n} 分',logBest:'最長連續 {n} 日',practice:'練習',pracMark:'練',pracGo:'練習呢一日',pracNote:'練習唔會計入排行榜同連續日數。',notPlayed:'冇玩',lbRankD:'你今日排第 {rank} 名（一共 {total} 人）',weekdays:'一,二,三,四,五,六,日',
     quickmtr:'快問快答（港鐵站）',quickmtr_taipei:'快問快答',quickmtrD:'題目問一個車站，喺地圖上撳返出嚟。一共 {n} 題，即刻知啱定錯。',quickmtrHint:'撳一下車站就作答。車站太密就先放大地圖，手機亦可以撳住，用放大鏡對準先放手。',
     quick:'快問快答',quickD:'題目問一個地方，喺地圖上撳返出嚟。一共 {n} 題，即刻知啱定錯。',quickD_hongkong:'題目問景點、美食或者歷史，喺地圖上撳返出係邊區。一共 {n} 題，即刻知啱定錯。',quickD_japan:'題目問景點、美食或者歷史，喺地圖上撳返出係邊個都道府縣。一共 {n} 題，即刻知啱定錯。',quickD_taiwan:'題目問景點、美食或者歷史，喺地圖上撳返出係邊個縣市。一共 {n} 題，即刻知啱定錯。',quickQ:'{x}喺邊？',quickHint:'喺地圖上撳一下就作答。手機上太細嘅地方，可以撳住，用放大鏡對準先放手。',quickOk:'啱喇！',quickNo:'你撳咗{x}',
     more:'更多地圖整緊',moreAsk:'想玩邊度？話我哋知',news:'最近更新',play:'開始玩',nModes:'{n} 種玩法',allMaps:'所有地圖',
@@ -472,7 +472,7 @@ const T = {
     usS2:'車牌到手，自駕遊出發！你都嚟挑戰？',usS1:'車牌整咗一半，仲差 {left} 個地方！',usS0:'車牌仲係空白嘅……你完唔完成到？',
     wdS2:'護照蓋滿晒印！你又環唔環遊到世界？',wdS1:'護照蓋咗 {n} 個印，仲差 {left} 個就滿！',wdS0:'護照仲係空白嘅……你可唔可以蓋多啲印？',
     genS2:'全部答啱！你又攞唔攞到滿分？',genS1:'答啱 {n} 個，仲差 {left} 個！',genS0:'仲有好多要學……你叻唔叻得過我？'},
-  ja:{home:'Chizu 地図パズル',homeLead:'名前を地図に戻そう。登録なしですぐ遊べます。',daily:'デイリーチャレンジ',dailyToday:'今日は {map}',dailyD:'毎日{n}問、みんな同じ問題。記録は最初の1回だけ',dailyGo:'チャレンジする',doneToday:'今日 {pts}/{max}',next:'次の問題まで',streak:'{n}日連続',myLog:'マイ記録',logPlayed:'{n}日プレイ',logAvg:'平均 {n}点',logBest:'最長 {n}日連続',practice:'練習',pracMark:'練',pracGo:'この日を練習',pracNote:'練習はランキングと連続日数に入りません。',notPlayed:'未プレイ',lbRankD:'今日 {total}人中 {rank}位',weekdays:'月,火,水,木,金,土,日',
+  ja:{home:'Chizu 地図パズル',homeLead:'名前を地図に戻そう。登録なしですぐ遊べます。',daily:'デイリーチャレンジ',dailyToday:'今日は {map}',dailyD:'毎日{n}問、みんな同じ問題。記録は最初の1回だけ',dailyQz:'クイズ',dailyOn:'続きから {n}/{max}',dailyErr:'問題を読み込めませんでした。通信環境を確認して、もう一度お試しください。',quitKeep:'ここまでの答えは保存され、今日中なら続きから遊べます。時間は止まりません。',lbLate:'6時間を過ぎたか日付が変わったため、今回はランキングに載りません。',dailyGo:'チャレンジする',doneToday:'今日 {pts}/{max}',next:'次の問題まで',streak:'{n}日連続',myLog:'マイ記録',logPlayed:'{n}日プレイ',logAvg:'平均 {n}点',logBest:'最長 {n}日連続',practice:'練習',pracMark:'練',pracGo:'この日を練習',pracNote:'練習はランキングと連続日数に入りません。',notPlayed:'未プレイ',lbRankD:'今日 {total}人中 {rank}位',weekdays:'月,火,水,木,金,土,日',
     quickmtr:'一問一答（MTRの駅）',quickmtr_taipei:'一問一答',quickmtrD:'聞かれた駅を地図でタップ。全{n}問、すぐに答えがわかります。',quickmtrHint:'駅をタップして回答。駅が密集している所は地図を拡大するか、スマホなら長押しで虫めがねが使えます。',
     quick:'一問一答',quickD:'聞かれた場所を地図でタップ。全{n}問、すぐに答えがわかります。',quickD_hongkong:'名所やグルメ、歴史の問題です。どの区かを地図でタップ。全{n}問、すぐに答えがわかります。',quickD_japan:'名所やグルメ、歴史の問題です。どの都道府県かを地図でタップ。全{n}問、すぐに答えがわかります。',quickD_taiwan:'名所やグルメ、歴史の問題です。どの県・市かを地図でタップ。全{n}問、すぐに答えがわかります。',quickQ:'{x}はどこ？',quickHint:'地図をタップして回答。スマホで小さい場所は、長押しすると虫めがねで選べます。',quickOk:'正解！',quickNo:'そこは{x}',
     more:'新しい地図を準備中',moreAsk:'遊びたい地域を教えてください',news:'最新情報',play:'あそぶ',nModes:'{n} つのモード',allMaps:'すべての地図',
@@ -499,7 +499,7 @@ const T = {
     usS2:'ナンバープレート完成、ドライブに出発！あなたも挑戦する？',usS1:'ナンバープレートは作りかけ。あと {left} か所！',usS0:'ナンバープレートはまだ真っ白…完成できる？',
     wdS2:'パスポートがスタンプでいっぱい！あなたも世界一周できる？',wdS1:'パスポートにスタンプ {n} 個。あと {left} 個でいっぱい！',wdS0:'パスポートはまだ真っ白…もっとスタンプを集められる？',
     genS2:'全問正解！あなたも満点をねらえる？',genS1:'{n} 問正解、あと {left} 問！',genS0:'まだまだ…私に勝てる？'},
-  en:{home:'Chizu map puzzles',homeLead:'Put the names back on the map. No sign-up, just play.',daily:'Daily challenge',dailyToday:'Today: {map}',dailyD:'{n} places a day, the same for everyone. Only your first try counts',dailyGo:'Play today',doneToday:'Today {pts}/{max}',next:'Next in',streak:'{n}-day streak',myLog:'My record',logPlayed:'{n} days played',logAvg:'average {n}',logBest:'best streak {n}',practice:'Practice',pracMark:'P',pracGo:'Practice this day',pracNote:'Practice does not count for the leaderboard or your streak.',notPlayed:'Not played',lbRankD:'#{rank} of {total} today',weekdays:'M,T,W,T,F,S,S',
+  en:{home:'Chizu map puzzles',homeLead:'Put the names back on the map. No sign-up, just play.',daily:'Daily challenge',dailyToday:'Today: {map}',dailyD:'{n} questions a day, the same for everyone. Only your first try counts',dailyQz:'Quiz',dailyOn:'Continue {n}/{max}',dailyErr:'Could not load the questions. Please check your connection and try again.',quitKeep:'Your answers are kept and you can go on later today, but the clock keeps running.',lbLate:'Finished after more than 6 hours or after midnight, so it is not on the leaderboard.',dailyGo:'Play today',doneToday:'Today {pts}/{max}',next:'Next in',streak:'{n}-day streak',myLog:'My record',logPlayed:'{n} days played',logAvg:'average {n}',logBest:'best streak {n}',practice:'Practice',pracMark:'P',pracGo:'Practice this day',pracNote:'Practice does not count for the leaderboard or your streak.',notPlayed:'Not played',lbRankD:'#{rank} of {total} today',weekdays:'M,T,W,T,F,S,S',
     quickmtr:'Quick quiz (MTR stations)',quickmtr_taipei:'Quick quiz',quickmtrD:'Tap the station you are asked for. {n} questions, and you see at once if you are right.',quickmtrHint:'Tap a station to answer. Where stations are close together, zoom in, or press and hold for a magnifier on a phone.',
     quick:'Quick quiz',quickD:'Tap the place you are asked for. {n} questions, and you see at once if you are right.',quickD_hongkong:'Sights, food and history: tap the right district. {n} questions, and you see at once if you are right.',quickD_japan:'Sights, food and history: tap the right prefecture. {n} questions, and you see at once if you are right.',quickD_taiwan:'Sights, food and history: tap the right county or city. {n} questions, and you see at once if you are right.',quickQ:'Find: {x}',quickHint:'Tap the map to answer. On a phone, press and hold to pick small places with a magnifier.',quickOk:'Right!',quickNo:'You tapped {x}',
     more:'More maps on the way',moreAsk:'Tell us where you’d like to play',news:'Latest update',play:'Play',nModes:'{n} ways to play',allMaps:'All maps',
@@ -569,9 +569,10 @@ const FIX_MIN = 4;
 // tapped; S.show: { id: question, you: place tapped } while the answer is shown. Answered places move to S.given.
 // Maps with a quiz file (`quiz` in MAPS) ask what is there instead of the name: S.qs[place] is the question, and QZ holds
 // all of them: { id, a: the answer (a place), lv: 1 easy to 3 hard, zh, hk, ja, en }. Without the file, names are asked.
-const isQuick = (m = S.mode) => m === 'quick' || m === 'quickmtr', onStations = (m = S.mode) => m === 'mtr' || m === 'quickmtr';
+// The daily challenge is played like this too on its quiz days (dailyQuiz).
+const isQuick = (m = S.mode) => m === 'quick' || m === 'quickmtr' || m === 'daily' && dailyQuiz(S.day), onStations = (m = S.mode) => m === 'mtr' || m === 'quickmtr';
 let QZ = null;
-const hasQuiz = (m = S.mode) => m === 'quick' && !!QZ;
+const hasQuiz = (m = S.mode) => (m === 'quick' || m === 'daily' && isQuick(m)) && !!QZ;
 const N = () => S.targets.length;
 
 /* ---------- answer checking (typing mode, Japan) ---------- */
@@ -605,7 +606,7 @@ function selLines(){ return !onStations() ? [] : opt.line === 'all' ? R.lines : 
 function buildMap(){
   svg.innerHTML = ''; els = {}; labels = {}; lmG = null;
   const g = document.createElementNS(NS, 'g'), lg = document.createElementNS(NS, 'g');
-  const mtr = onStations(), ask = S.mode === 'easy' || S.mode === 'daily' || S.prac && !mtr ? new Set(S.targets) : R.sets ? new Set(R.sets[wset()].ids) : null, hg = document.createElementNS(NS, 'g');
+  const mtr = onStations(), ask = S.mode === 'easy' || S.mode === 'daily' && !isQuick() || S.prac && !mtr ? new Set(S.targets) : R.sets ? new Set(R.sets[wset()].ids) : null, hg = document.createElementNS(NS, 'g');
   (R.insets || []).forEach(i => g.insertAdjacentHTML('beforeend', `<rect class="inset" x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" rx="6"/>`));
   for (const a of R.areas){
     const p = document.createElementNS(NS, 'path');
@@ -993,7 +994,9 @@ function stars(done){
 }
 
 /* ---------- quick quiz: a name is asked, the player taps the place, the answer shows at once ---------- */
-const QUICK_N = 5, QUICK_MS = [2000, 800]; // how long a wrong and a right answer stay on the map
+// QUICK_N questions about names, QUIZ_N from a quiz file; QUICK_MS: how long a wrong and a right answer stay on the map
+const QUICK_N = 5, QUIZ_N = 10, QUICK_MS = [2000, 800];
+const quickN = mode => mode === 'quick' && (R ? QZ : M.quiz) ? QUIZ_N : QUICK_N; // a menu is shown before its files are loaded
 let quickT = 0;
 const stationIds = () => [...new Set((opt.line === 'all' ? R.lines : [lineOf(opt.line) || R.lines[0]]).flatMap(l => l.segs.flat()))];
 const quickPool = mode => onStations(mode) ? stationIds() : R.sets ? R.sets[wset()].ids : R.areas.map(a => a.id);
@@ -1011,11 +1014,17 @@ function renderQuick(){
   $('#tray').innerHTML = `<div class="qz"><p class="ask${hasQuiz() ? ' two' : x.length > 16 ? ' long' : ''}">${esc(hasQuiz() ? S.qs[id][lang] : t('quickQ', { x }))}</p>
     <p class="ans${ok ? ' y' : ''}">${v ? esc(ok ? t('quickOk') : t('quickNo', { x: nameOf(byId[v.you]) })) : ''}</p><span class="sq lg" aria-hidden="true">${quickSq()}</span></div>`;
 }
+const dropHits = () => svg.querySelectorAll('circle[data-hit]').forEach(c => { if (S.given.includes(c.dataset.id)) c.remove(); });
 function quickTap(id){
   if (S.show) return;
+  const keep = dailyKeeps() && dailyNow();
+  // the daily challenge went on in another tab: its answers count
+  if (dailyKeeps() && dailyLog()[S.day]){ openDaily(S.day); return; }
+  if (keep && keep.you.length !== S.q){ start('daily'); return; }
   const ask = S.order[S.q], ok = id === ask, o = byId[ask], [x, y] = ctrOf(ask);
   S.placed[ask] = id; S.show = { id: ask, you: id };
   if (S.q === N() - 1) S.tEnd = Date.now(); // the time to look at the last answer does not count
+  if (keep) store.set('dailyNow', { ...keep, end: S.tEnd, you: [...keep.you, id] });
   setHot(null); renderQuick();
   // the right place is off the screen: move the map there (never otherwise, or the map would jump about)
   const b = svg.getBoundingClientRect(), m = svg.getScreenCTM(), px = x * m.a + m.e, py = y * m.d + m.f;
@@ -1031,7 +1040,7 @@ function quickNext(){
   S.show = null; S.q++; svg.querySelectorAll('.ring').forEach(c => c.remove());
   if (S.q === N()){ check(); return; }
   // the answered place turns grey with its name, but at least FIX_MIN places stay open, or the last one would answer itself
-  if (S.pool.length - S.given.length > FIX_MIN){ S.given.push(id); svg.querySelectorAll('circle[data-hit]').forEach(c => { if (c.dataset.id === id) c.remove(); }); }
+  if (S.pool.length - S.given.length > FIX_MIN){ S.given.push(id); dropHits(); }
   renderQuick(); paint();
 }
 
@@ -1143,6 +1152,23 @@ function dailyTargets(d){
   for (let i = a.length - 1; i > 0; i--){ const j = rnd() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; }
   return a.slice(0, DAILY_N);
 }
+// From DAILY_QUIZ on, the days of the maps with a quiz file ask what is there: the same questions in the same order for everyone.
+// The start is a fixed day, so that a day's puzzle never changes and earlier days stay as they were.
+const DAILY_QUIZ = '2026-12-27';
+const dailyQuiz = d => d >= DAILY_QUIZ && !!dailyMap(d).quiz;
+// Each place goes through its own questions in a fixed mixed order; how often it was asked on earlier days decides which one is
+// next, so a question comes back only after all others of its place.
+function dailyQs(d){
+  const asked = {}, key = q => seeded('chizu question ' + q.id)();
+  for (let x = DAILY_QUIZ; x < d; x = dayAdd(x, 1)) if (dailyMap(x) === dailyMap(d)) for (const id of dailyTargets(x)) asked[id] = (asked[id] || 0) + 1;
+  return dailyTargets(d).map(id => { const all = QZ.filter(q => q.a === id).sort((a, b) => key(a) - key(b)); return all[(asked[id] || 0) % all.length]; }).sort((a, b) => a.lv - b.lv);
+}
+// On a quiz day every answer is shown at once, so today's game is kept: whoever leaves and comes back goes on with the next
+// question while the clock runs on. Otherwise a player could look at all answers first and then start again.
+// { day, t0, end, you: [the places tapped so far], token: the leaderboard's }
+const dailyKeeps = () => S.mode === 'daily' && isQuick() && !S.prac && S.day === dayOf();
+const dailyNow = () => { const k = store.get('dailyNow', null); return k && k.day === dayOf() ? k : null; };
+const dailyGoText = () => { const k = dailyNow(); return k && k.you.length ? t('dailyOn', { n: k.you.length, max: DAILY_N }) : t('dailyGo'); };
 // results kept in this browser only: { 'YYYY-MM-DD': { map, pts, max, ms, sq: '1101…', prac } }; prac = played on a later day
 const dailyLog = () => store.get('daily', {});
 // what "Copy result" copies for a day: the same from the results screen, the home card and "my record"
@@ -1180,9 +1206,9 @@ function openDaily(d){
 }
 function dailyCard(){
   const d = dayOf(), r = dailyLog()[d], st = streaks();
-  return `<div class="daily"><div class="dtx"><small>${esc(dailyTitle(d))}</small><h3>${esc(t('dailyToday', { map: dailyMap(d).title[lang] }))}</h3>
+  return `<div class="daily"><div class="dtx"><small>${esc(dailyTitle(d))}</small><h3>${esc(t('dailyToday', { map: dailyMap(d).title[lang] }) + (dailyQuiz(d) ? ' · ' + t('dailyQz') : ''))}</h3>
     <p>${r ? `${esc(t('doneToday', { pts: r.pts, max: r.max }))} ${sqHtml(r.sq)} · ${esc(t('next'))} <span class="cd">${untilTomorrow()}</span>` : esc(t('dailyD', { n: DAILY_N }))}${st.now ? ' · ' + esc(t('streak', { n: st.now })) : ''}</p></div>
-    <div class="acts">${r ? `<button class="btn pri" type="button" data-lb="daily">${esc(t('lbTitle'))}</button>${shareBtn(d)}` : `<a class="btn pri" href="#daily">${esc(t('dailyGo'))}</a><button class="btn" type="button" data-lb="daily">${esc(t('lbTitle'))}</button>`}<button class="btn" type="button" data-dlog="">${esc(t('myLog'))}</button></div><div class="shareBox"></div></div>`;
+    <div class="acts">${r ? `<button class="btn pri" type="button" data-lb="daily">${esc(t('lbTitle'))}</button>${shareBtn(d)}` : `<a class="btn pri" href="#daily">${esc(dailyGoText())}</a><button class="btn" type="button" data-lb="daily">${esc(t('lbTitle'))}</button>`}<button class="btn" type="button" data-dlog="">${esc(t('myLog'))}</button></div><div class="shareBox"></div></div>`;
 }
 // "my record": numbers, how the scores spread, and a calendar (Monday first) to look back or practise
 let dlSel = '';
@@ -1202,7 +1228,7 @@ function dailyLogOpen(sel = dlSel || dayOf(), month = sel.slice(0, 7)){
   const prevM = dayAdd(first, -1).slice(0, 7), nextM = dayAdd(first, 32).slice(0, 7), r = log[sel];
   const mName = new Date(first).toLocaleDateString({ zh: 'zh-TW', hk: 'zh-HK', ja: 'ja-JP', en: 'en-US' }[lang], { year: 'numeric', month: 'long', timeZone: 'UTC' });
   const detail = !isDaily(sel) ? '' : `<div class="dday"><span><b>${esc(dailyTitle(sel))}</b> · ${sel.replaceAll('-', '/')} · ${esc(dailyMap(sel).title[lang])}<br>${r ? `${r.pts}/${r.max} · ${fmt(r.ms)} ${sqHtml(r.sq)}${r.prac ? ' · ' + esc(t('practice')) : ''}` : esc(t('notPlayed'))}</span>
-    ${r ? shareBtn(sel) : ''}${sel === today ? (r ? '' : `<a class="btn pri" href="#daily">${esc(t('dailyGo'))}</a>`) : `<a class="btn" href="#daily/${sel}">${esc(t('pracGo'))}</a>`}</div>`;
+    ${r ? shareBtn(sel) : ''}${sel === today ? (r ? '' : `<a class="btn pri" href="#daily">${esc(dailyGoText())}</a>`) : `<a class="btn" href="#daily/${sel}">${esc(t('pracGo'))}</a>`}</div>`;
   $('#res').innerHTML = `<div class="dlog"><h2 style="margin:0 0 4px;font-size:22px">${esc(t('myLog'))}</h2>
     <p class="stats"><span>${esc(t('logPlayed', { n: real.length }))}</span><span>${esc(t('logAvg', { n: avg }))}</span><span>${esc(t('streak', { n: st.now }))}</span><span>${esc(t('logBest', { n: st.best }))}</span></p>
     <div class="dist">${bands.map(([k], i) => `<span>${k}</span><span>${cnt[i] ? `<b style="width:${Math.max(8, cnt[i] / top * 100)}%">${cnt[i]}</b>` : ''}</span>`).join('')}</div>
@@ -1219,7 +1245,7 @@ document.addEventListener('click', e => {
 
 function targetsFor(mode){
   if (mode === 'daily') return dailyTargets(S.day);
-  if (isQuick(mode)) return shuffle([...quickPool(mode)]).slice(0, QUICK_N);
+  if (isQuick(mode)) return shuffle([...quickPool(mode)]).slice(0, quickN(mode));
   if (mode === 'easy') return shuffle([...easyPool()]).slice(0, EASY_N);
   if (R.sets) return [...R.sets[wset()].ids];
   if (mode !== 'mtr') return R.areas.map(a => a.id);
@@ -1240,16 +1266,22 @@ function start(mode, ids){
   if (isQuick(mode)) tray.setAttribute('aria-live', 'polite'); else tray.removeAttribute('aria-live');
   S.prac = !!ids; S.targets = ids || targetsFor(mode); S.order = shuffle([...S.targets]);
   // one question per place, the easy ones first; practising asks the missed questions again
-  if (hasQuiz(mode)){ S.qs = Object.fromEntries(S.targets.map(id => [id, ids && S.qs[id] || askOne(id)])); S.order.sort((a, b) => S.qs[a].lv - S.qs[b].lv); }
+  if (mode === 'daily' && !ids && hasQuiz()){ const qs = dailyQs(S.day); S.qs = Object.fromEntries(qs.map(q => [q.a, q])); S.targets = qs.map(q => q.a); S.order = [...S.targets]; }
+  else if (hasQuiz(mode)){ S.qs = Object.fromEntries(S.targets.map(id => [id, ids && S.qs[id] || askOne(id)])); S.order.sort((a, b) => S.qs[a].lv - S.qs[b].lv); }
   S.given = (ids ? all : mode === 'easy' ? easyPool() : []).filter(id => !S.targets.includes(id));
+  const keep = dailyKeeps() && dailyNow();
+  if (keep){ S.t0 = keep.t0; S.tEnd = keep.end || 0; S.q = keep.you.length; keep.you.forEach((you, i) => S.placed[S.order[i]] = you); S.given = S.order.slice(0, S.q); }
+  else if (dailyKeeps()) store.set('dailyNow', { day: S.day, t0: S.t0, you: [] });
   S.traps = mode === 'reading' && !ids ? shuffle(TRAPS.map((_, i) => '~' + i)).slice(0, 1 + (Math.random() < .5)) : [];
   S.tray = shuffle([...S.order, ...S.traps]);
   document.querySelectorAll('.conf').forEach(c => c.remove());
   $('#startVeil').hidden = true; $('#resVeil').hidden = true;
-  buildMap(); side(); status(null);
-  if (mode === 'type') setFocus(S.order[0], false); else { renderTray(); paint(); }
+  buildMap(); dropHits(); side(); status(null);
+  if (mode === 'type') setFocus(S.order[0], false); else if (S.q < N()){ renderTray(); paint(); }
   clearInterval(tick); tick = setInterval(hud, 1000); hud();
-  track((ids ? 'practice ' : 'start ') + gameName(), true); lbStart();
+  if (!keep) track((ids ? 'practice ' : 'start ') + gameName(), true);
+  lbStart();
+  if (S.q === N()) check(); // left while the last answer was shown
 }
 const fmt = ms => { const s = Math.round(ms / 1000); return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
 const setName = k => t((k = 'set' + k) + '_' + R.id in T[lang] ? k + '_' + R.id : k); // e.g. setbasic_usa, else setbasic
@@ -1271,8 +1303,8 @@ function hud(){
 }
 function side(){
   $('#sideTitle').textContent = S.mode ? modeTitle() : '';
-  $('#sideHint').classList.toggle('daily10', S.mode === 'daily');
-  $('#sideHint').textContent = S.mode === 'type' ? t('hint3') : isQuick() ? t(S.mode + 'Hint') : S.mode ? t('hint') + (S.mode === 'mtr' && opt.line === 'all' ? (lang === 'en' ? ' ' : '') + t('hintZoom') : '') : '';
+  $('#sideHint').classList.toggle('daily10', S.mode === 'daily' && !isQuick());
+  $('#sideHint').textContent = S.mode === 'type' ? t('hint3') : isQuick() ? t(S.mode === 'quickmtr' ? 'quickmtrHint' : 'quickHint') : S.mode ? t('hint') + (S.mode === 'mtr' && opt.line === 'all' ? (lang === 'en' ? ' ' : '') + t('hintZoom') : '') : '';
   $('#credit').textContent = M ? M.credit[lang] : '';
 }
 function check(){
@@ -1487,12 +1519,16 @@ const lbTime = ms => { const s = ms / 1000; return `${s / 60 | 0}:${(s % 60).toF
 // a game starts: the server notes the start time, so the answer time on the board is measured there
 function lbStart(){
   S.run = null; S.lb = null; ++lbSeq;
-  if (S.prac || isQuick()) return;
+  if (S.prac || isQuick() && S.mode !== 'daily') return;
   if (S.mode === 'daily' && S.day !== dayOf()) return; // practice of an earlier day is not ranked
   if (!API || !window.crypto || !crypto.randomUUID) return;
   S.lb = { state: 'wait' };
   // the token of this game (or null); sending the result waits for it, even after a very fast game
+  const day = S.day, keep = dailyKeeps() && dailyNow();
+  // going on with a kept game uses its token, so that the time still counts from the first question
+  if (keep && (keep.token || keep.you.length)){ S.run = Promise.resolve(keep.token || null); return; }
   S.run = lbPost('/start', { board: gameName(), player: playerId() }).then(j => j.token || null).catch(() => null);
+  if (keep) S.run.then(token => { const k = dailyNow(); if (token && k && k.day === day && !k.token) store.set('dailyNow', { ...k, token }); });
 }
 // results: send the score at once when the player already has a nickname, otherwise ask for one
 function lbFinish(){
@@ -1506,6 +1542,7 @@ function lbSubmit(name){
   S.run.then(token => { if (!token) throw 0; return lbPost('/finish', { token, player: playerId(), name, pts }); }).then(j => {
     if (seq !== lbSeq) return;
     if (j.error && j.error.startsWith('name')){ S.lb = { state: 'form', name, err: j.error === 'name_bad' ? 'lbBad' : 'lbLen' }; lbShow(); return; }
+    if (j.error === 'expired'){ S.lb = { state: 'late' }; lbShow(); return; }
     if (j.error) throw 0;
     store.set('name', name); store.set('tag', j.best.tag);
     S.lb = { state: 'done', view: lbView(j.board, 10), ...j }; lbShow();
@@ -1516,7 +1553,7 @@ function lbHtml(){
   const L = S.lb, note = k => `<p class="lbNote">${esc(t(k))}</p>`;
   let h = `<h3>${esc(t('lbTitle'))}</h3>`;
   if (L.state === 'wait' || L.state === 'send') return h + note('lbSending');
-  if (L.state === 'off') return h + note('lbOff');
+  if (L.state === 'off' || L.state === 'late') return h + note(L.state === 'late' ? 'lbLate' : 'lbOff');
   if (L.state === 'form' || L.state === 'rename')
     return h + `<form class="lbForm"><input name="n" maxlength="12" autocomplete="nickname" aria-label="${esc(t('lbName'))}" placeholder="${esc(t('lbName'))}" value="${esc(L.name || store.get('name', ''))}">
       <button class="btn pri" type="submit">${esc(t(L.state === 'rename' ? 'lbSave' : 'lbJoin'))}</button></form>${L.err ? `<p class="lbErr">${esc(t(L.err))}</p>` : ''}${note(L.state === 'rename' ? 'lbRenamed' : 'lbNote')}`;
@@ -1622,7 +1659,7 @@ function menu(){
   $('#start').innerHTML = `<div class="art" style="--y:${M.artY}%;background-image:url(img/${M.id}.webp)"><button class="back" type="button" data-home="${M.in || ''}">← ${esc(M.in ? MAPS.find(m => m.id === M.in).short[lang] : t('allMaps'))}</button>
     <h1>${esc(M.title[lang])}</h1></div><p class="lead">${esc(M.lead[lang])}</p>
     <div class="levels${modesOf(M).length > 3 ? ' four' : ''}">${modesOf(M).map(m => { const key = R && bestKey(m), b = key && best[key];
-      return `<div class="lv"><h3><span class="n">${ICON[m]}</span>${esc(tm(m))}${m === 'quick' && NEW_QUIZ.badge.includes(M.id) && isNew(NEW_QUIZ) ? ' ' + NEW_TAG : ''}</h3><p>${esc(tm(m + 'D', { n: m === 'easy' ? EASY_N : isQuick(m) ? Math.min(QUICK_N, R ? quickPool(m).length : QUICK_N) : n, noun: M.noun[lang], given: R ? easyPool().length - EASY_N : '' }))}</p>${opts[m]}
+      return `<div class="lv"><h3><span class="n">${ICON[m]}</span>${esc(tm(m))}${m === 'quick' && NEW_QUIZ.badge.includes(M.id) && isNew(NEW_QUIZ) ? ' ' + NEW_TAG : ''}</h3><p>${esc(tm(m + 'D', { n: m === 'easy' ? EASY_N : isQuick(m) ? Math.min(quickN(m), R ? quickPool(m).length : quickN(m)) : n, noun: M.noun[lang], given: R ? easyPool().length - EASY_N : '' }))}</p>${opts[m]}
       <span class="best">${b ? `${esc(t('best'))}: ${b.pts}/${b.max} · ${fmt(b.time)}` : '&nbsp;'}${API && R && !isQuick(m) ? ` <button type="button" class="linkbtn" data-lb="${m}">${esc(t('lbAll'))} →</button>` : ''}</span>
       <button class="btn pri" type="button" data-start="${m}" ${R ? '' : 'disabled'}>${esc(t('start'))}</button></div>`; }).join('')}
       ${MAPS.filter(m => m.in === M.id).map(m => `<div class="lv"><h3>${esc(m.title[lang])} ${newBadge(m)}</h3><img src="img/${m.id}.webp" alt="" width="800" height="600" style="--y:${m.artY}%"><p>${esc(m.lead[lang])}</p>
@@ -1643,7 +1680,7 @@ $('#start').addEventListener('change', e => { const k = e.target.dataset.o;
 function quit(){
   if (S.checked || !filled()){ menu(); return; }
   $('#res').innerHTML = `<h2 style="margin:0 0 6px;font-size:22px;line-height:1.3">${esc(t('quitQ'))}</h2>
-    <p class="sub">${esc(t('quitSub'))}</p>
+    <p class="sub">${esc(t(dailyKeeps() ? 'quitKeep' : 'quitSub'))}</p>
     <div class="acts"><button class="btn" type="button" data-a="map">${esc(t('quitStay'))}</button><button class="btn pri" type="button" data-a="menu">${esc(t('quit'))}</button></div>`;
   $('#resVeil').hidden = false; $('#res [data-a="map"]').focus();
 }
@@ -1656,17 +1693,21 @@ async function openMap(id, daily){
   if (id === NEW_MAP.map) store.set('seen', id);
   if (id === NEW_QUIZ.map && !daily) store.set('seenQuiz', id);
   stopGame(); R = QZ = null; svg.innerHTML = ''; if (!daily) menu(); side();
-  const qf = M.quiz && !daily ? quizFile(M.quiz) : null; // both files load at the same time
+  const qf = M.quiz && (!daily || dailyQuiz(S.day)) ? quizFile(M.quiz) : null; // both files load at the same time
   try {
     const j = cache[id] || (cache[id] = await fetch(M.file).then(r => { if (!r.ok) throw 0; return r.json(); }));
     const qz = await qf;
     if (!M || M.id !== id) return;
+    if (daily && qf && !qz) throw 0; // no other puzzle instead: it must be the same for everyone
     R = j; QZ = qz; byId = {};
     for (const a of R.areas){ a.en = a.en || a.romaji; byId[a.id] = a; }
     for (const p of R.points || []) byId[p.id] = p;
     if (R.lines && !R.lines.some(l => l.id === opt.line) && opt.line !== 'all') opt.line = R.lines[0].id;
     if (daily) start('daily'); else menu();
-  } catch (er) { $('#start .lead').textContent = 'Could not load the map data.'; }
+  } catch (er) {
+    if (!daily) $('#start .lead').textContent = 'Could not load the map data.';
+    else if (M && M.id === id){ history.replaceState(null, '', location.pathname + location.search); home(); $('#start .lead').textContent = t('dailyErr'); }
+  }
 }
 // Visitor counts (GoatCounter, no cookies). Only on the public site, so local testing is not counted.
 // To stop using it, remove this block and the track() calls.

@@ -63,6 +63,7 @@ function fakeApi(url, o){
   else if (u.pathname === '/finish'){
     const run = api.runs[body.token];
     if (!run) r = { error: 'token' };
+    else if (api.late) r = { error: 'expired' };
     else if (/bad/i.test(body.name)) r = { error: 'name_bad' };
     else { const best = { name: body.name, tag: 'AB12', pts: body.pts, max: body.pts, ms: 61200 }; api.scores[run.board] = best; api.finished.push(run.board);
       r = { board: run.board, ms: 61200, improved: true, best, rank: 3, total: 9, week: { rank: 1, total: 1 }, month: { rank: 2, total: 4 }, day: { rank: 3, total: 9 } }; }
@@ -104,8 +105,7 @@ async function touchDrags(){
   check(full && quick === 0 && n() === 1, 'touch: a long list of names needs a long press, so that it can still scroll');
 
   doc.defaultView.frameElement.height = 780; // tall enough for the 10 names of the daily challenge in every language
-  win.localStorage.removeItem('chizu-daily');
-  win.location.hash = ''; await waitFor(() => q('#start .daily a[href="#daily"]'), 'daily card');
+  win.localStorage.removeItem('chizu-daily'); await setDay(NAME_DAY);
   win.location.hash = 'daily'; await waitFor(() => chips().length === 10, 'daily tray'); await sleep(200);
   check(q('#sideHint').offsetHeight === 0, 'phone: no hint in the daily challenge, to make room for the names');
   const ids = chips().map(x => x.dataset.tok).filter(spot), [a, b] = ids;
@@ -239,9 +239,16 @@ async function leaderboard(){
   q('#res [data-a="close"]').click();
 }
 
+// the game's clock is set to noon of a day, so that the daily tests do not depend on the day they run; ends on the home page
+const NAME_DAY = '2026-12-25'; // World: a daily challenge with names to drag, and so is the day before
+async function setDay(d){
+  const shift = Date.parse(d + 'T12:00:00+08:00') - Date.now(); win.Date.now = () => Date.now() + shift;
+  win.location.hash = ''; await sleep(1100); // the home page notices the new day within a second
+  setLang(q('#lang').value); await waitFor(() => q('#start .daily'), 'daily card');
+}
 // daily challenge: the same 10 places for everyone, once a day, then "my record"; earlier days as practice
 async function dailyMode(){
-  win.localStorage.removeItem('chizu-daily');
+  win.localStorage.removeItem('chizu-daily'); await setDay(NAME_DAY);
   const answerAll = () => { for (let guard = 0; guard < 100; guard++){ const chip = q('#tray .chip'); if (!chip) break; chip.click(); tap(target(chip.dataset.tok)); } };
   // names in English chosen on a map's menu must not carry over: the daily challenge follows the page language
   await openMenu('japan'); q('[data-o="nameStyle"][data-v="en"]').click();
@@ -495,7 +502,7 @@ async function mistakes(map, mode, line, miss = 3){
   // a second press on the button skips the stars; the first one may ask about names left over
   const done = async () => { q('#check').click(); const f = q('#resVeil:not([hidden]) [data-a="force"]'); if (f) f.click(); if (q('#resVeil').hidden) q('#check').click(); await waitFor(() => q('#res .big'), name + ' results'); };
   const round = async n => { q('#res [data-a="fix"].pri').click(); await waitFor(() => q('#prog').textContent === '0/' + n, name + ' practice round'); };
-  if (mode === 'daily'){ win.localStorage.removeItem('chizu-daily'); win.location.hash = ''; (await waitFor(() => q('#start .daily a[href="#daily"]'), 'daily card')).click(); }
+  if (mode === 'daily'){ win.localStorage.removeItem('chizu-daily'); await setDay(NAME_DAY); (await waitFor(() => q('#start .daily a[href="#daily"]'), 'daily card')).click(); }
   else { await openMenu(map, line); q(`[data-start="${mode}"]`).click(); }
   await waitFor(() => !q('#prog').hidden, name + ' start');
   const total = +q('#prog').textContent.split('/')[1], pool = total + given(), sent = api.finished.length, all = open(), bad = all.slice(0, miss), n = Math.max(miss, 4);
@@ -532,7 +539,7 @@ async function allMistakes(){
 }
 
 // quick quiz: a name is asked, the place is tapped. The answers are shown 20 times shorter here, or the test would take minutes
-let QN = 0; // questions in a quick quiz, read from the game
+let QN = 0, QZN = 0; // questions in a quick quiz about names and in one with a quiz file, read from the game
 const QUIZ = ['japan', 'taiwan', 'hongkong']; // maps with a quiz file
 function hurry(on){ const w = win; w.realTimeout ??= w.setTimeout; w.setTimeout = on ? (f, ms, ...a) => w.realTimeout(f, ms === 800 || ms === 2000 ? ms / 20 : ms, ...a) : w.realTimeout; }
 const setLang = l => { const s = q('#lang'); s.value = l; s.dispatchEvent(new win.Event('change', { bubbles: true })); };
@@ -552,7 +559,7 @@ async function quickQuiz(map, set, mode = 'quick'){
   const has = (id, c) => shape(id).classList.contains(c), count = x => doc.querySelectorAll(x).length, key = map + '-' + (mode === 'quick' && QUIZ.includes(map) ? 'quiz' : mode) + (set ? '-' + set : '');
   // a best score of a time when the quiz had another length does not count any more
   win.localStorage.setItem('chizu-best', JSON.stringify({ [key]: { pts: 99, max: 99, time: 1 } })); hurry(true);
-  const g = await quickStart(map, set, mode), open = () => g.pool.filter(isTarget), r = {}, total = Math.min(QN, g.pool.length);
+  const g = await quickStart(map, set, mode), open = () => g.pool.filter(isTarget), r = {}, total = Math.min(g.item ? QZN : QN, g.pool.length);
   r.start = q('#prog').textContent === '0/' + total && q('#check').hidden && !count('#tray .chip') && ![...doc.querySelectorAll('#map > g:not(#mapg) text')].some(x => x.textContent) && open().length === g.pool.length;
   r.one = r.grey = r.wrong = true; let lv = 0, missed = '';
   for (let i = 0; i < total; i++){
@@ -596,10 +603,10 @@ async function mapQuiz(map){
   const KEY = 'chizu-asked-' + map, set = a => win.localStorage.setItem(KEY, JSON.stringify(a)), get = () => JSON.parse(win.localStorage.getItem(KEY)), of = a => Q.filter(x => x.a === a).map(x => x.id), at = id => Q.find(x => x.id === id).a;
   const last = new Set(areas.map(a => of(a.id).at(-1))), seen = Q.map(x => x.id).filter(id => !last.has(id));
   set(seen); await quickStart(map); const one = get().slice(seen.length);
-  const left = one.length === QN && one.every(id => last.has(id)) && new Set(one.map(at)).size === QN;
+  const left = one.length === QZN && one.every(id => last.has(id)) && new Set(one.map(at)).size === QZN;
   const all = [...seen, ...last]; let repeat = false;
-  for (let i = 0; i < 6; i++){ set(all); await quickStart(map); const two = get().slice(-QN); if (two.length !== QN || new Set(two.map(at)).size !== QN || two.some(id => last.has(id)) || two.some(a => get().filter(id => at(id) === at(a)).length !== 2)) repeat = true; }
-  check(left && !repeat, name + ': 5 different places a game, and a question comes back only after all others of its place');
+  for (let i = 0; i < 6; i++){ set(all); await quickStart(map); const two = get().slice(-QZN); if (two.length !== QZN || new Set(two.map(at)).size !== QZN || two.some(id => last.has(id)) || two.some(a => get().filter(id => at(id) === at(a)).length !== 2)) repeat = true; }
+  check(left && !repeat, name + `: ${QZN} different places a game, and a question comes back only after all others of its place`);
   // on a narrow phone every question fits its two lines, so that the map keeps its size
   frame.style.width = '360px'; win.localStorage.removeItem(KEY); await quickStart(map); await sleep(100);
   const ask = q('#tray .ask'), was = ask.textContent, h = q('#map').clientHeight, tall = [];
@@ -607,7 +614,7 @@ async function mapQuiz(map){
   ask.textContent = was; check(!tall.length && h > 380 && q('#map').clientHeight === h, `${name}: every question fits two lines on a phone (map ${h}px)` + (tall.length ? ', but not ' + tall.join(', ') : ''));
   // the file is missing: the quiz asks for the names, as on the other maps
   await load(1024); const f = win.fetch; win.fetch = (u, o) => String(u).includes(map + '-quiz') ? Promise.reject(new TypeError('offline')) : f(u, o);
-  const g = await quickStart(map); check(!q('#tray .ask.two') && g.asked().length === 1 && !g.item(), name + ': without its file the quick quiz asks for the names');
+  const g = await quickStart(map); check(!q('#tray .ask.two') && g.asked().length === 1 && !g.item() && q('#prog').textContent === '0/' + QN, `${name}: without its file the quick quiz asks for ${QN} names`);
   await load(1024);
 }
 async function quickMore(){
@@ -620,12 +627,73 @@ async function quickMore(){
   const a = await wait(g.asked()[0], 1), b = await wait(g.pool.find(id => id !== g.asked()[0] && isTarget(id)), 2);
   check(a > 700 && a < 1500 && b > 1900 && b < 2800, `quick quiz: a right answer shows for 0.8 s, a wrong one for 2 s (${a} ms, ${b} ms)`);
   const ask = {}; for (const l of ['zh', 'hk', 'en', 'ja']){ setLang(l); ask[l] = q('#tray .ask').textContent; }
-  check(new Set(Object.values(ask)).size === 4 && g.asked().length === 1 && q('#prog').textContent === '2/' + QN, 'quick quiz: the language can be changed during a question');
+  check(new Set(Object.values(ask)).size === 4 && g.asked().length === 1 && q('#prog').textContent === '2/' + QZN, 'quick quiz: the language can be changed during a question');
   const id = g.asked()[0]; target(id).focus(); doc.activeElement.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-  check(q('#prog').textContent === '3/' + QN && target(id).classList.contains('ok'), 'quick quiz: Enter answers with the place in focus');
+  check(q('#prog').textContent === '3/' + QZN && target(id).classList.contains('ok'), 'quick quiz: Enter answers with the place in focus');
   // leaving while an answer is shown: nothing of that game may come back
   q('#quit').click(); q('#res [data-a="menu"]').click(); await sleep(1000);
   check(!q('#startVeil').hidden && q('#resVeil').hidden && q('#prog').hidden && !q('#tray').textContent, 'quick quiz: leaving while an answer is shown ends the game');
+}
+// daily challenge on the days of a map with a quiz file: 10 questions, each answer shown at once. Today's game is kept, so that
+// nobody can look at the answers and start again
+async function dailyQuizMode(){
+  const TW = '2026-12-27', files = {}, runs = () => Object.keys(api.runs).length, log = () => JSON.parse(win.localStorage.getItem('chizu-daily') || '{}'), now = () => JSON.parse(win.localStorage.getItem('chizu-dailyNow') || 'null');
+  for (const m of QUIZ) files[m] = await fetch(`../${m}-quiz.json`).then(r => r.json());
+  const wipe = () => ['daily', 'dailyNow'].forEach(k => win.localStorage.removeItem('chizu-' + k)), text = () => q('#tray .ask').textContent, prog = () => q('#prog').textContent;
+  const item = m => files[m].find(o => [o.zh, o.hk, o.ja, o.en].includes(text())), next = n => waitFor(() => prog() === n + '/10' && q('#tray .ans') && !q('#tray .ans').textContent, 'daily question ' + (n + 1));
+  const fresh = async d => { await load(1024); await setDay(d); hurry(true); }, go = async () => { q('#start .daily a[href="#daily"]').click(); await waitFor(() => q('#tray .ask'), 'daily quiz'); };
+  // plays on from question `from`; the questions in `wrong` get another place. Gives the ids of the questions
+  const play = async (m, from, to, wrong = []) => {
+    const ids = [];
+    for (let i = from; i < to; i++){ await next(i); const x = item(m); ids.push(x.id); tap(target(wrong.includes(i) ? files[m].map(o => o.a).find(a => a !== x.a && isTarget(a)) : x.a)); }
+    return ids;
+  };
+  const results = async () => { await waitFor(() => !q('#check').hidden, 'daily end'); if (q('#resVeil').hidden) q('#check').click(); await waitFor(() => q('#res .big'), 'daily results'); };
+  // start: every place can be tapped, the game is ranked, and the questions are about different places
+  wipe(); await fresh(TW);
+  const card = q('#start .daily h3').textContent, r0 = runs(); await go(); await waitFor(() => now() && now().token, 'token kept');
+  check(/· (知識題|クイズ|Quiz)$/.test(card) && prog() === '0/10' && [...new Set(files.taiwan.map(o => o.a))].every(isTarget) && !q('#tray .chip') && runs() === r0 + 1, 'daily quiz: from ' + TW + ' on, a map with questions asks 10 of them, and the whole map is open');
+  // leaving while a wrong answer is shown, and opening the page again: the next question, the same clock, the same leaderboard game
+  const one = await play('taiwan', 0, 3, [1]), t0 = now().t0;
+  q('#quit').click(); const says = /今天之內|今日之內|今日中|later today/.test(q('#res .sub').textContent); q('#res [data-a="menu"]').click();
+  await waitFor(() => q('#start .daily a[href="#daily"]') && /3\/10/.test(q('#start .daily a[href="#daily"]').textContent), 'card: go on');
+  await fresh(TW); await go(); await next(3);
+  const same = now().t0 === t0 && runs() === r0 + 1 && one.map(id => files.taiwan.find(o => o.id === id).a).every(a => !isTarget(a));
+  tap(target(files.taiwan.find(o => o.id === one[1]).a));
+  check(says && same && prog() === '3/10', 'daily quiz: leaving and coming back goes on with the next question; an answer cannot be changed, and the clock runs on');
+  // the game went on in another tab: its answer counts, not the tap here
+  const k = now(), here = item('taiwan'); win.localStorage.setItem('chizu-dailyNow', JSON.stringify({ ...k, you: [...k.you, here.a] }));
+  tap(target(files.taiwan.map(o => o.a).find(a => a !== here.a && isTarget(a)))); await next(4);
+  check(now().you[3] === here.a, 'daily quiz: an answer given in another tab cannot be given again');
+  const rest = await play('taiwan', 4, 9); hurry(false); rest.push(...await play('taiwan', 9, 10)); const ten = [...one, here.id, ...rest], sent = api.finished.length;
+  // the page is closed while the last answer is shown: the results come up at once
+  await fresh(TW); const copied = []; Object.defineProperty(win.navigator, 'clipboard', { configurable: true, value: { writeText: v => { copied.push(v); return win.Promise.resolve(); } } });
+  q('#start .daily a[href="#daily"]').click(); await results(); await waitFor(() => api.finished.length === sent + 1, 'daily result sent');
+  q('#res [data-share]').click();
+  const levels = ten.map(id => files.taiwan.find(o => o.id === id)), sq = log()[TW] && log()[TW].sq;
+  check(/9\s*\/\s*10/.test(q('#res .big').textContent) && sq === '1011111111' && runs() === r0 + 1 && api.finished.at(-1) === 'daily' && !q('#res [data-a="retry"]') && copied[0].includes('🟩🟥' + '🟩'.repeat(8) + ' 9/10'), 'daily quiz: the kept game ends with one result for the board, my record and the shared text');
+  check(new Set(levels.map(o => o.a)).size === 10 && levels.every((o, i) => !i || levels[i - 1].lv <= o.lv), 'daily quiz: 10 different places, easy questions first');
+  // practising the mistake does not touch the kept game or the record
+  const before = JSON.stringify([log(), now()]); q('#res [data-a="fix"].pri').click(); await waitFor(() => prog() === '0/4', 'practice'); tap(target(item('taiwan').a)); await waitFor(() => prog() === '1/4', 'practice answer');
+  check(JSON.stringify([log(), now()]) === before && runs() === r0 + 1, 'daily quiz: practising the mistakes changes no record and is not ranked');
+  // another player gets the same questions; a game that took too long says why it is not on the board
+  wipe(); await fresh(TW); await go(); api.late = true; const other = await play('taiwan', 0, 10); await results();
+  await waitFor(() => /6/.test(q('#res .lb').textContent), 'too late'); api.late = false;
+  check(other.join() === ten.join(), 'daily quiz: the same questions in the same order for everyone; a result after more than 6 hours is explained');
+  // earlier days are practice: always the same, not kept, not ranked. The next day of a map brings other questions
+  wipe(); await fresh('2027-01-02'); const n0 = runs(), days = {};
+  for (const [d, m] of [[TW, 'taiwan'], ['2026-12-29', 'japan'], ['2026-12-31', 'hongkong'], ['2027-01-01', 'taiwan']]){ win.location.hash = 'daily/' + d; await waitFor(() => q('#tray .ask'), d); days[d] = await play(m, 0, 10); await results(); win.location.hash = ''; await waitFor(() => q('#start .daily'), 'home'); }
+  check(days[TW].join() === ten.join() && Object.values(days).every(x => new Set(x).size === 10) && !days['2027-01-01'].some(id => ten.includes(id)) && !now() && runs() === n0, 'daily quiz: earlier days in Japan, Taiwan and Hong Kong can be practised; the next Taiwan day has new questions');
+  // days before the start keep their names to drag, also on a map with questions
+  win.location.hash = 'daily/2026-12-24'; await waitFor(() => q('#tray .chip'), 'names'); check(doc.querySelectorAll('#tray .chip').length === 10 && !q('#tray .ask'), 'daily quiz: days before the start still have names to drag');
+  // without the questions there is no other puzzle: a message, and another try
+  wipe(); await fresh(TW); const f = win.fetch; win.fetch = (u, o) => String(u).includes('taiwan-quiz') ? Promise.reject(new TypeError('offline')) : f(u, o);
+  const lead = q('#start .lead').textContent; q('#start .daily a[href="#daily"]').click(); await waitFor(() => q('#start .lead') && q('#start .lead').textContent !== lead, 'message');
+  const none = !now() && !win.location.hash; win.fetch = f; await go(); check(none && prog() === '0/10', 'daily quiz: when the questions cannot load, a message says so and the next try works');
+  // phone
+  const was = q('#lang').value, tall = []; for (const w of [360, 390]) for (const l of ['zh', 'hk', 'en', 'ja']){ frame.style.width = w + 'px'; setLang(l); await sleep(60); if (doc.documentElement.scrollWidth > w || q('header').offsetHeight > 60 || q('#tray').scrollHeight > q('#tray').clientHeight + 1 || q('#map').clientHeight < 380) tall.push(`${w} ${l} (${q('header').offsetHeight}, ${q('#map').clientHeight})`); }
+  check(!tall.length, 'daily quiz: fits a phone in every language' + (tall.length ? ', but not ' + tall.join(', ') : ''));
+  setLang(was); wipe(); await load(1024);
 }
 // phone: a tap answers, moving the map does not, a long press answers with the place under the magnifier
 async function quickTouch(){
@@ -695,7 +763,7 @@ async function run(){
   try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.startsWith('chizu-')) saved[k] = localStorage.getItem(k); } } catch (er) {}
   try {
     const jp = await fetch('../japan.json').then(r => r.json());
-    QN = +(await fetch('../index.html').then(r => r.text())).match(/const QUICK_N = (\d+)/)[1];
+    [QN, QZN] = (await fetch('../index.html').then(r => r.text())).match(/const QUICK_N = (\d+), QUIZ_N = (\d+)/).slice(1).map(Number);
     await load(1024);
     check(doc.querySelectorAll('#start .mapcard').length === 5 && !q('#start .mapcard[href="#taipei"]'), 'home page lists the 5 maps, Taipei Metro is inside Taiwan');
     const pics = [...doc.querySelectorAll('#start .mapcard img')];
@@ -741,6 +809,7 @@ async function run(){
     await previewPages();
     await leaderboard();
     await dailyMode();
+    await dailyQuizMode();
     await allMistakes();
     await quitButton();
     await tinyNames();

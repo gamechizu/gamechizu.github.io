@@ -72,8 +72,15 @@ python -m http.server 8000      # from the repo root (python3 on macOS / Linux)
 
 It loads `index.html` in a frame and checks: the home page in zh / hk / ja / en, every mode of every
 map played to the results screen with all answers right (MTR: the first line and all lines),
-practising the missed places in every mode, the quick quiz on every map (areas and stations), the questions about Japan, Taiwan and the districts of Hong Kong (`japan-quiz.json`, `taiwan-quiz.json`, `hongkong-quiz.json`), keyboard play on the map, no requests to other servers, no sideways scroll at 390 px, and no
+practising the missed places in every mode, the quick quiz on every map (areas and stations), the questions about Japan, Taiwan and the districts of Hong Kong (`japan-quiz.json`, `taiwan-quiz.json`, `hongkong-quiz.json`), the daily challenge with names and with questions (the test sets the game's clock itself), keyboard play on the map, no requests to other servers, no sideways scroll at 390 px, and no
 errors in the console. Saved languages, options and best scores are put back afterwards.
+
+## Changing the quiz questions
+
+The daily challenge picks its questions from the `*-quiz.json` files by date (`dailyQs` in `index.html`), without a server.
+Adding or removing questions, or changing an `id`, an answer `a` or a level `lv`, can change the puzzle of the current day and of earlier
+days. Push such a change on a day whose challenge is the world or the USA, so that everyone keeps the same puzzle.
+Changing only the wording is safe on any day.
 
 ## What each script does
 
