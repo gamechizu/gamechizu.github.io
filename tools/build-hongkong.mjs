@@ -1,5 +1,5 @@
 // Run from tools/: node build-hongkong.mjs  -> writes ../hongkong.json and preview/hongkong.svg
-// Needs the HKMap source first: git clone https://github.com/Paulkit/HKMap src/HKMap
+// Needs two sources first, see README.md: src/HKMap (git clone) and src/hongkong/hksar_18_district_boundary.json (Home Affairs Department)
 // Builds hongkong.json: 18 districts (Paul Chu HKMap, MIT) + MTR heavy-rail stations (Lands Department iGeoCom via DATA.GOV.HK).
 import fs from 'fs';
 import { topology } from 'topojson-server';
@@ -25,6 +25,21 @@ const feats = D.map(([id, en, zh, group]) => {
   if (id === 'IS') polys = pc.union(polys, [PENNY]);
   return { type: 'Feature', id: 'd' + id, properties: { en, zh, group }, geometry: { type: 'MultiPolygon', coordinates: polys } };
 });
+// Two places where the source is out of date or incomplete follow the official boundary (Home Affairs Department via DATA.GOV.HK).
+// Only the dividing line is taken from it: its districts include the sea, so the coast stays as in the source.
+const official = JSON.parse(fs.readFileSync('src/hongkong/hksar_18_district_boundary.json')).features;
+const off = zh => polysOf(official.find(f => f.properties['地區'] === zh).geometry).map(p => p.map(r => r.map(c => c.slice(0, 2))));
+const geom = id => feats.find(f => f.id === 'd' + id).geometry;
+const give = (from, to, part) => {
+  if (!part.length) throw new Error(`nothing to move from ${from} to ${to}`);
+  geom(from).coordinates = pc.difference(geom(from).coordinates, part);
+  geom(to).coordinates = pc.union(geom(to).coordinates, part);
+};
+// Victoria Park and Tin Hau: Wan Chai since 2016. The box leaves the rest of the border alone
+const TIN_HAU = [[[114.175, 22.277], [114.200, 22.277], [114.200, 22.295], [114.175, 22.295], [114.175, 22.277]]];
+give('EA', 'WC', pc.intersection(geom('EA').coordinates, off('灣仔區'), [TIN_HAU]));
+// The north of the Penny's Bay reclamation: Tsuen Wan
+give('IS', 'TW', pc.intersection([PENNY], off('荃灣區')));
 const fc0 = rewind({ type: 'FeatureCollection', features: feats }, true);
 const W = 600;
 const proj = geoMercator().fitWidth(W, fc0);

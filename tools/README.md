@@ -9,6 +9,9 @@ These scripts regenerate them from the source data. The site itself needs no bui
 cd tools
 npm install
 git clone https://github.com/Paulkit/HKMap src/HKMap   # Hong Kong district boundaries (MIT)
+# Official boundary of the 18 districts (Home Affairs Department via DATA.GOV.HK), used for two borders
+mkdir -p src/hongkong
+curl -o src/hongkong/hksar_18_district_boundary.json https://www.had.gov.hk/psi/hong-kong-administrative-boundaries/hksar_18_district_boundary.json
 ```
 
 Taiwan: download the SHP zip of 直轄市、縣市界線(TWD97經緯度) from https://data.gov.tw/dataset/7442
@@ -85,6 +88,8 @@ errors in the console. Saved languages, options and best scores are put back aft
 ### build-hongkong.mjs
 - Districts: HKMap by Paul Chu, merged per district, reprojected (Mercator, 600 px wide),
   with a hand-drawn outline for the Penny's Bay reclamation (missing in the source).
+- Two borders come from the official boundary: Victoria Park and Tin Hau belong to Wan Chai (since 2016),
+  the north of Penny's Bay to Tsuen Wan. The official districts include the sea, so do not use them whole.
 - Stations: `data/mtr-stations.json` — names and WGS84 coordinates of the 98 heavy-rail
   stations (coordinates originally from Lands Department iGeoCom via DATA.GOV.HK).
 - Lines: the `L(...)` list sets each line's colour and station order. Branches are extra

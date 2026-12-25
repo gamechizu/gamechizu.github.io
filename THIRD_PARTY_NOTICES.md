@@ -37,6 +37,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ## Hong Kong district boundaries (hongkong.json, thumbs.json)
 Source: HKMap by Paul Chu (https://github.com/Paulkit/HKMap), simplified and reprojected.
 The outline of the Penny's Bay reclamation was added by hand.
+Two borders follow the official data below: Eastern / Wan Chai at Victoria Park and Tin Hau, and Islands / Tsuen Wan on that reclamation.
 
 MIT License
 
@@ -59,6 +60,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Hong Kong official district boundary (hongkong.json, two borders)
+Source: Home Affairs Department, District boundary, published on DATA.GOV.HK
+(https://data.gov.hk/en-data/dataset/hk-had-json1-hong-kong-administrative-boundaries), file of 2026-09-11, downloaded on 2026-12-25;
+simplified and reprojected. The Government of the Hong Kong Special Administrative Region owns the intellectual property rights in this data.
+Used under the DATA.GOV.HK terms and conditions (https://data.gov.hk/en/terms-and-conditions), which allow free commercial use with attribution.
 
 ## MTR station locations (hongkong.json)
 Coordinates: Lands Department, GeoCommunity Database (iGeoCom), published on DATA.GOV.HK.
