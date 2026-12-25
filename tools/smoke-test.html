@@ -351,8 +351,8 @@ async function newQuiz(){
   const inMenu = !!q('#start .lv h3 .new') && q('#start .lv').contains(q('#start .lv h3 .new'));
   await home(0, true); const next = q('#start .flash');
   check(first && inMenu && (mapNew ? next && next.getAttribute('href') === '#' + map[2] : !next), 'new quiz: its message comes first and leads to a menu; once opened, only the message of the new map is left');
-  const got = [await badges('japan'), await badges('taiwan'), await badges('taipei')].join('|');
-  check(got === 'quick|quick|', 'new quiz: NEW badge on the quick quiz of Japan and Taiwan, and on no other game (' + got + ')');
+  const got = [await badges('japan'), await badges('taiwan'), await badges('hongkong'), await badges('taipei')].join('|');
+  check(got === 'quick|quick|quick|', 'new quiz: NEW badge on the quick quiz of Japan, Taiwan and Hong Kong (districts), and on no other game (' + got + ')');
   const wide = []; frame.style.width = '360px';
   for (const l of ['zh', 'hk', 'ja', 'en']){
     await home(0); setLang(l); const tag = q('#start .flash .new'); if (!tag || tag.scrollWidth > tag.clientWidth || q('#start').scrollWidth > q('#start').clientWidth) wide.push(l + ' home');
@@ -533,7 +533,7 @@ async function allMistakes(){
 
 // quick quiz: a name is asked, the place is tapped. The answers are shown 20 times shorter here, or the test would take minutes
 let QN = 0; // questions in a quick quiz, read from the game
-const QUIZ = ['japan', 'taiwan']; // maps with a quiz file
+const QUIZ = ['japan', 'taiwan', 'hongkong']; // maps with a quiz file
 function hurry(on){ const w = win; w.realTimeout ??= w.setTimeout; w.setTimeout = on ? (f, ms, ...a) => w.realTimeout(f, ms === 800 || ms === 2000 ? ms / 20 : ms, ...a) : w.realTimeout; }
 const setLang = l => { const s = q('#lang'); s.value = l; s.dispatchEvent(new win.Event('change', { bubbles: true })); };
 async function quickStart(map, set, mode = 'quick'){
@@ -549,7 +549,7 @@ const shape = id => { const h = target(id); return h && h.matches('.hit') ? [...
 const isTarget = id => shape(id) && !shape(id).matches('.off, .dim');
 async function quickQuiz(map, set, mode = 'quick'){
   const name = ['quick quiz', map, set].filter(Boolean).join(' / '), store = () => JSON.parse(win.localStorage.getItem('chizu-best') || '{}'), runs = Object.keys(api.runs).length;
-  const has = (id, c) => shape(id).classList.contains(c), count = x => doc.querySelectorAll(x).length, key = map + '-' + (QUIZ.includes(map) ? 'quiz' : mode) + (set ? '-' + set : '');
+  const has = (id, c) => shape(id).classList.contains(c), count = x => doc.querySelectorAll(x).length, key = map + '-' + (mode === 'quick' && QUIZ.includes(map) ? 'quiz' : mode) + (set ? '-' + set : '');
   // a best score of a time when the quiz had another length does not count any more
   win.localStorage.setItem('chizu-best', JSON.stringify({ [key]: { pts: 99, max: 99, time: 1 } })); hurry(true);
   const g = await quickStart(map, set, mode), open = () => g.pool.filter(isTarget), r = {}, total = Math.min(QN, g.pool.length);
@@ -583,10 +583,10 @@ async function quickQuiz(map, set, mode = 'quick'){
 }
 // the questions about a map: the file, how they are drawn, the size on a phone, and the game without the file
 async function mapQuiz(map){
-  const name = map[0].toUpperCase() + map.slice(1) + ' quiz', plain = s => s.replace(/[臺廣靜德兒繩]/g, c => '台広静徳児縄'['臺廣靜德兒繩'.indexOf(c)]);
+  const name = (map === 'hongkong' ? 'Hong Kong' : map[0].toUpperCase() + map.slice(1)) + ' quiz', plain = s => s.replace(/[臺廣靜德兒繩]/g, c => '台広静徳児縄'['臺廣靜德兒繩'.indexOf(c)]);
   const Q = await fetch(`../${map}-quiz.json`).then(r => r.json()), areas = (await fetch(`../${map}.json`).then(r => r.json())).areas, L = ['zh', 'hk', 'ja', 'en'], bad = [];
   for (const x of Q){
-    const a = areas.find(o => o.id === x.a), zh = a && a.name.replace(/[市縣県府都]$/, ''), en = a && (a.en || a.romaji).replace(/ (City|County)$/, '');
+    const a = areas.find(o => o.id === x.a), zh = a && a.name.replace(/(?<=..)[市縣県府都區]$/, ''), en = a && (a.en || a.romaji).replace(/ (City|County)$/, '');
     if (!a || ![1, 2, 3].includes(x.lv) || L.some(l => !/[？?]$/.test(x[l] || ''))) bad.push(x.id);
     else if (['zh', 'hk', 'ja'].some(l => plain(x[l]).includes(zh)) || x.en.includes(en)) bad.push(x.id + ' gives the answer away');
   }

@@ -400,7 +400,7 @@ const MAPS = [
     lead: { zh: '捷運站在哪裡？選一條線，或挑戰全部 119 站。地圖上不會顯示站名。', hk: '捷運站喺邊？揀一條線，或者挑戰全部 119 個站。地圖上唔會顯示站名。', ja: 'MRTの駅はどこ？路線を選ぶか、全119駅に挑戦しよう。地図には駅名が表示されません。', en: 'Where is each metro station? Pick a line, or try all 119 stations. The map shows no names.' },
     noun: { zh: '車站', ja: '駅', en: 'station' },
     credit: { zh: '車站位置：臺北大眾捷運公司；區界：內政部國土測繪中心；地標：交通部觀光署；河流：臺北市政府水利工程處、內政部國土測繪中心（政府資料開放授權條款第 1 版）', ja: '駅の位置：台北大衆捷運公司、区界：内政部国土測絵センター、ランドマーク：交通部観光署、河川：台北市政府水利工程処・内政部国土測絵センター（政府資料開放授権条款 第1版）', en: 'Stations: Taipei Rapid Transit Corporation; districts: Ministry of the Interior (NLSC); landmarks: Tourism Administration; rivers: Taipei City Hydraulic Engineering Office, NLSC (Open Government Data License v1.0)' } },
-  { id: 'hongkong', file: 'hongkong.json', artY: 42, modes: ['place', 'mtr'], native: { zh: '中文', ja: '中国語', en: 'Chinese' }, maxZoom: 16,
+  { id: 'hongkong', file: 'hongkong.json', quiz: 'hongkong-quiz.json', artY: 42, modes: ['place', 'mtr'], native: { zh: '中文', ja: '中国語', en: 'Chinese' }, maxZoom: 16,
     title: { zh: '香港 18 區與港鐵', hk: '香港 18 區同港鐵', ja: '香港 18区とMTR', en: 'Hong Kong · 18 districts & MTR' },
     lead: { zh: '18 區在哪裡？港鐵站又在哪裡？地圖上不會顯示名稱。', hk: '18 區喺邊？港鐵站又喺邊？地圖上唔會顯示名稱。', ja: '18区はどこ？MTRの駅はどこ？地図には名前が表示されません。', en: 'Where are the 18 districts, and where is each MTR station? The map shows no names.' },
     noun: { zh: '區', ja: '区', en: 'district' },
@@ -419,7 +419,7 @@ const modesOf = m => m.modes.flatMap((x, i) => x === 'mtr' ? ['quickmtr', x] : i
 const T = {
   zh:{home:'Chizu 地圖拼圖',homeLead:'把名稱放回地圖上。不用註冊，打開就能玩。',daily:'每日挑戰',dailyToday:'今天：{map}',dailyD:'每天 {n} 題，大家同一題，只算第一次',dailyGo:'開始挑戰',doneToday:'今天 {pts}/{max}',next:'下一題',streak:'連續 {n} 天',myLog:'我的紀錄',logPlayed:'玩了 {n} 天',logAvg:'平均 {n} 分',logBest:'最長連續 {n} 天',practice:'練習',pracMark:'練',pracGo:'練習這一天',pracNote:'練習不會算進排行榜和連續天數。',notPlayed:'沒有玩',lbRankD:'你今天排第 {rank} 名（共 {total} 人）',weekdays:'一,二,三,四,五,六,日',
     quickmtr:'快問快答（港鐵站）',quickmtr_taipei:'快問快答',quickmtrD:'題目問一個車站，在地圖上點出來。共 {n} 題，馬上知道對錯。',quickmtrHint:'點一下車站就作答。車站太密時先放大地圖，手機也可以按住，用放大鏡對準再放手。',
-    quick:'快問快答',quickD:'題目問一個地方，在地圖上點出來。共 {n} 題，馬上知道對錯。',quickD_japan:'題目問景點、美食或歷史，在地圖上點出是哪個都道府縣。共 {n} 題，馬上知道對錯。',quickD_taiwan:'題目問景點、美食或歷史，在地圖上點出是哪個縣市。共 {n} 題，馬上知道對錯。',quickQ:'{x}在哪裡？',quickHint:'在地圖上點一下就作答。手機上太小的地方，可以按住並用放大鏡對準再放手。',quickOk:'答對了！',quickNo:'你點的是{x}',
+    quick:'快問快答',quickD:'題目問一個地方，在地圖上點出來。共 {n} 題，馬上知道對錯。',quickD_hongkong:'題目問景點、美食或歷史，在地圖上點出是哪一區。共 {n} 題，馬上知道對錯。',quickD_japan:'題目問景點、美食或歷史，在地圖上點出是哪個都道府縣。共 {n} 題，馬上知道對錯。',quickD_taiwan:'題目問景點、美食或歷史，在地圖上點出是哪個縣市。共 {n} 題，馬上知道對錯。',quickQ:'{x}在哪裡？',quickHint:'在地圖上點一下就作答。手機上太小的地方，可以按住並用放大鏡對準再放手。',quickOk:'答對了！',quickNo:'你點的是{x}',
     more:'更多地圖製作中',moreAsk:'想玩哪裡？告訴我們',news:'最近更新',play:'開始玩',nModes:'{n} 種玩法',allMaps:'所有地圖',
     easy:'放名稱（入門）',easyD:'已經幫你放好 {given} 個，把剩下的 {n} 個名稱拖到正確的位置。',
     place:'放名稱',placeD:'把 {n} 個{noun}的名稱拖到地圖上正確的位置。',reading:'配讀音',readingD:'地圖會顯示名稱，把讀音拖到每個都道府縣上。',type:'打字作答（達人）',typeD:'逐個都道府縣輸入名稱和讀音。',
@@ -447,7 +447,7 @@ const T = {
   // Hong Kong: spoken Cantonese. Every key of zh is needed here too (tools/smoke-test.html checks it)
   hk:{home:'Chizu 地圖拼圖',homeLead:'將地名放返上地圖。唔使登記，即刻玩得。',daily:'每日挑戰',dailyToday:'今日：{map}',dailyD:'每日 {n} 題，大家玩同一份，只計第一次',dailyGo:'開始挑戰',doneToday:'今日 {pts}/{max}',next:'下一題',streak:'連續 {n} 日',myLog:'我嘅紀錄',logPlayed:'玩咗 {n} 日',logAvg:'平均 {n} 分',logBest:'最長連續 {n} 日',practice:'練習',pracMark:'練',pracGo:'練習呢一日',pracNote:'練習唔會計入排行榜同連續日數。',notPlayed:'冇玩',lbRankD:'你今日排第 {rank} 名（一共 {total} 人）',weekdays:'一,二,三,四,五,六,日',
     quickmtr:'快問快答（港鐵站）',quickmtr_taipei:'快問快答',quickmtrD:'題目問一個車站，喺地圖上撳返出嚟。一共 {n} 題，即刻知啱定錯。',quickmtrHint:'撳一下車站就作答。車站太密就先放大地圖，手機亦可以撳住，用放大鏡對準先放手。',
-    quick:'快問快答',quickD:'題目問一個地方，喺地圖上撳返出嚟。一共 {n} 題，即刻知啱定錯。',quickD_japan:'題目問景點、美食或者歷史，喺地圖上撳返出係邊個都道府縣。一共 {n} 題，即刻知啱定錯。',quickD_taiwan:'題目問景點、美食或者歷史，喺地圖上撳返出係邊個縣市。一共 {n} 題，即刻知啱定錯。',quickQ:'{x}喺邊？',quickHint:'喺地圖上撳一下就作答。手機上太細嘅地方，可以撳住，用放大鏡對準先放手。',quickOk:'啱喇！',quickNo:'你撳咗{x}',
+    quick:'快問快答',quickD:'題目問一個地方，喺地圖上撳返出嚟。一共 {n} 題，即刻知啱定錯。',quickD_hongkong:'題目問景點、美食或者歷史，喺地圖上撳返出係邊區。一共 {n} 題，即刻知啱定錯。',quickD_japan:'題目問景點、美食或者歷史，喺地圖上撳返出係邊個都道府縣。一共 {n} 題，即刻知啱定錯。',quickD_taiwan:'題目問景點、美食或者歷史，喺地圖上撳返出係邊個縣市。一共 {n} 題，即刻知啱定錯。',quickQ:'{x}喺邊？',quickHint:'喺地圖上撳一下就作答。手機上太細嘅地方，可以撳住，用放大鏡對準先放手。',quickOk:'啱喇！',quickNo:'你撳咗{x}',
     more:'更多地圖整緊',moreAsk:'想玩邊度？話我哋知',news:'最近更新',play:'開始玩',nModes:'{n} 種玩法',allMaps:'所有地圖',
     easy:'放名稱（入門）',easyD:'已經幫你放好咗 {given} 個，將剩低嘅 {n} 個名稱拖去啱嘅位置。',
     place:'放名稱',placeD:'將 {n} 個{noun}嘅名稱拖去地圖上啱嘅位置。',reading:'配讀音',readingD:'地圖會顯示名稱，將讀音拖去每個都道府縣上面。',type:'打字作答（達人）',typeD:'逐個都道府縣輸入名稱同讀音。',
@@ -474,7 +474,7 @@ const T = {
     genS2:'全部答啱！你又攞唔攞到滿分？',genS1:'答啱 {n} 個，仲差 {left} 個！',genS0:'仲有好多要學……你叻唔叻得過我？'},
   ja:{home:'Chizu 地図パズル',homeLead:'名前を地図に戻そう。登録なしですぐ遊べます。',daily:'デイリーチャレンジ',dailyToday:'今日は {map}',dailyD:'毎日{n}問、みんな同じ問題。記録は最初の1回だけ',dailyGo:'チャレンジする',doneToday:'今日 {pts}/{max}',next:'次の問題まで',streak:'{n}日連続',myLog:'マイ記録',logPlayed:'{n}日プレイ',logAvg:'平均 {n}点',logBest:'最長 {n}日連続',practice:'練習',pracMark:'練',pracGo:'この日を練習',pracNote:'練習はランキングと連続日数に入りません。',notPlayed:'未プレイ',lbRankD:'今日 {total}人中 {rank}位',weekdays:'月,火,水,木,金,土,日',
     quickmtr:'一問一答（MTRの駅）',quickmtr_taipei:'一問一答',quickmtrD:'聞かれた駅を地図でタップ。全{n}問、すぐに答えがわかります。',quickmtrHint:'駅をタップして回答。駅が密集している所は地図を拡大するか、スマホなら長押しで虫めがねが使えます。',
-    quick:'一問一答',quickD:'聞かれた場所を地図でタップ。全{n}問、すぐに答えがわかります。',quickD_japan:'名所やグルメ、歴史の問題です。どの都道府県かを地図でタップ。全{n}問、すぐに答えがわかります。',quickD_taiwan:'名所やグルメ、歴史の問題です。どの県・市かを地図でタップ。全{n}問、すぐに答えがわかります。',quickQ:'{x}はどこ？',quickHint:'地図をタップして回答。スマホで小さい場所は、長押しすると虫めがねで選べます。',quickOk:'正解！',quickNo:'そこは{x}',
+    quick:'一問一答',quickD:'聞かれた場所を地図でタップ。全{n}問、すぐに答えがわかります。',quickD_hongkong:'名所やグルメ、歴史の問題です。どの区かを地図でタップ。全{n}問、すぐに答えがわかります。',quickD_japan:'名所やグルメ、歴史の問題です。どの都道府県かを地図でタップ。全{n}問、すぐに答えがわかります。',quickD_taiwan:'名所やグルメ、歴史の問題です。どの県・市かを地図でタップ。全{n}問、すぐに答えがわかります。',quickQ:'{x}はどこ？',quickHint:'地図をタップして回答。スマホで小さい場所は、長押しすると虫めがねで選べます。',quickOk:'正解！',quickNo:'そこは{x}',
     more:'新しい地図を準備中',moreAsk:'遊びたい地域を教えてください',news:'最新情報',play:'あそぶ',nModes:'{n} つのモード',allMaps:'すべての地図',
     easy:'名前を置く（入門）',easyD:'{given}か所はもう置いてあります。残り{n}の名前を正しい場所にドラッグ。',
     place:'名前を置く',placeD:'{n}の{noun}の名前を地図の正しい場所にドラッグ。',reading:'読みを合わせる',readingD:'名前が表示された地図に、読みをドラッグ。',type:'入力で答える（達人）',typeD:'都道府県ごとに名前と読みを入力。',
@@ -501,7 +501,7 @@ const T = {
     genS2:'全問正解！あなたも満点をねらえる？',genS1:'{n} 問正解、あと {left} 問！',genS0:'まだまだ…私に勝てる？'},
   en:{home:'Chizu map puzzles',homeLead:'Put the names back on the map. No sign-up, just play.',daily:'Daily challenge',dailyToday:'Today: {map}',dailyD:'{n} places a day, the same for everyone. Only your first try counts',dailyGo:'Play today',doneToday:'Today {pts}/{max}',next:'Next in',streak:'{n}-day streak',myLog:'My record',logPlayed:'{n} days played',logAvg:'average {n}',logBest:'best streak {n}',practice:'Practice',pracMark:'P',pracGo:'Practice this day',pracNote:'Practice does not count for the leaderboard or your streak.',notPlayed:'Not played',lbRankD:'#{rank} of {total} today',weekdays:'M,T,W,T,F,S,S',
     quickmtr:'Quick quiz (MTR stations)',quickmtr_taipei:'Quick quiz',quickmtrD:'Tap the station you are asked for. {n} questions, and you see at once if you are right.',quickmtrHint:'Tap a station to answer. Where stations are close together, zoom in, or press and hold for a magnifier on a phone.',
-    quick:'Quick quiz',quickD:'Tap the place you are asked for. {n} questions, and you see at once if you are right.',quickD_japan:'Sights, food and history: tap the right prefecture. {n} questions, and you see at once if you are right.',quickD_taiwan:'Sights, food and history: tap the right county or city. {n} questions, and you see at once if you are right.',quickQ:'Find: {x}',quickHint:'Tap the map to answer. On a phone, press and hold to pick small places with a magnifier.',quickOk:'Right!',quickNo:'You tapped {x}',
+    quick:'Quick quiz',quickD:'Tap the place you are asked for. {n} questions, and you see at once if you are right.',quickD_hongkong:'Sights, food and history: tap the right district. {n} questions, and you see at once if you are right.',quickD_japan:'Sights, food and history: tap the right prefecture. {n} questions, and you see at once if you are right.',quickD_taiwan:'Sights, food and history: tap the right county or city. {n} questions, and you see at once if you are right.',quickQ:'Find: {x}',quickHint:'Tap the map to answer. On a phone, press and hold to pick small places with a magnifier.',quickOk:'Right!',quickNo:'You tapped {x}',
     more:'More maps on the way',moreAsk:'Tell us where you’d like to play',news:'Latest update',play:'Play',nModes:'{n} ways to play',allMaps:'All maps',
     easy:'Place the names (starter)',easyD:'{given} names are already placed. Drag the other {n} onto the right places.',
     place:'Place the names',placeD:'Drag all {n} {noun} names onto the right places on the map.',reading:'Match the readings',readingD:'The map shows each name. Drag its reading onto it.',type:'Type the answers (Expert)',typeD:'Type the name and reading of each prefecture.',
@@ -531,7 +531,7 @@ const T = {
 const NEW_DAYS = 14, NEW_TAG = '<span class="new">NEW</span>';
 const isNew = x => Date.now() - Date.parse(x.date.replace(/\//g, '-') + 'T00:00+08:00') < NEW_DAYS * 864e5;
 // The newest questions of the quick quiz: the message leads to the menu of `map` and goes away once that was opened; `badge`: the maps whose quick quiz has the badge.
-const NEW_QUIZ = { date: '2026/12/24', map: 'taiwan', badge: ['taiwan', 'japan'], zh: '新題目：日月潭在哪個縣市？快問快答考考你', hk: '新題目：日月潭喺邊個縣市？快問快答考下你', ja: '新しい問題：日月潭はどの県・市？台湾の一問一答', en: 'New questions: Where is Sun Moon Lake? Try the Taiwan quiz' };
+const NEW_QUIZ = { date: '2026/12/24', map: 'taiwan', badge: ['taiwan', 'japan', 'hongkong'], zh: '新題目：日月潭在哪個縣市？快問快答考考你', hk: '新題目：日月潭喺邊個縣市？快問快答考下你', ja: '新しい問題：日月潭はどの県・市？台湾の一問一答', en: 'New questions: Where is Sun Moon Lake? Try the Taiwan quiz' };
 // The newest map: its message goes away once it was opened; it has the badge and the first place on the home page
 // (for a map inside another one: that one's card).
 const NEW_MAP = { date: '2026/12/16', map: 'taipei', zh: '新地圖：台北捷運', hk: '新地圖：台北捷運', ja: '新マップ：台北メトロ', en: 'New map: Taipei Metro' };
