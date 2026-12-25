@@ -695,6 +695,38 @@ async function dailyQuizMode(){
   check(!tall.length, 'daily quiz: fits a phone in every language' + (tall.length ? ', but not ' + tall.join(', ') : ''));
   setLang(was); wipe(); await load(1024);
 }
+// the character of each map: it shows how the answers go, takes no room from the map on phones and stands still when less motion is wanted
+async function mates(){
+  hurry(true); const seen = {}, mate = () => q('#mate'), shown = el => win.getComputedStyle(el).display !== 'none', moods = () => ['f0', 'fy', 'fn', 'fs'].filter(c => shown(mate().querySelector('.' + c))).join();
+  for (const [map, set, mode] of [['japan'], ['taiwan'], ['hongkong'], ['world', 'basic'], ['usa', 'basic'], ['hongkong', 'ISL', 'quickmtr'], ['taipei', 'BL', 'quickmtr']]){ await quickStart(map, set, mode); seen[map + (mode || '')] = shown(mate()) && moods() === 'f0' && mate().innerHTML; }
+  const pics = new Set(Object.values(seen));
+  check(!pics.has(false) && pics.size === 5 && seen.taiwan === seen.taipeiquickmtr && seen.hongkong === seen.hongkongquickmtr, 'character: one for each of Japan, Taiwan, Hong Kong, the world and the USA');
+  const g = await quickStart('japan'), look = [], svg0 = q('#mate svg');
+  for (let i = 0; i < 5; i++){ const id = g.asked()[0]; tap(target(i === 3 ? g.pool.find(x => x !== id && isTarget(x)) : id)); look.push(moods()); await g.next(i + 1); if (moods() !== 'f0') look.push('stuck'); }
+  check(look.join(' ') === 'fy fy fy,fs fn fy' && q('#mate svg') === svg0, 'character: happy at a right answer, sparkles at the third in a row, sad at a wrong one, then at rest again (' + look.join(' ') + ')');
+  q('#quit').click(); q('#res [data-a="menu"]').click(); await openMenu('japan'); q('[data-start="place"]').click(); await waitFor(() => q('#tray .chip'), 'tray');
+  check(!shown(mate()), 'character: not in the games with names to drag');
+  // phones: in the corner of the panel, clear of the texts, and no tap ever hits it
+  const bad = [];
+  for (const [map, set, mode] of [['taiwan'], ['hongkong', 'ISL', 'quickmtr']]){
+    await quickStart(map, set, mode);
+    for (const w of [360, 390, 412]) for (const l of ['zh', 'hk', 'ja', 'en']){
+      frame.style.width = w + 'px'; setLang(l); await sleep(50);
+      const m = mate().getBoundingClientRect(), r = doc.createRange(); r.selectNodeContents(q('#sideHint')); const text = r.getBoundingClientRect(), a = q('#tray .ask').getBoundingClientRect(), head = q('.sidehead').getBoundingClientRect();
+      const hit = doc.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2);
+      if (m.left < text.right || m.bottom > a.top || m.right > w || head.height > 83 || !hit || hit.closest('#mate')) bad.push([map, w, l, Math.round(head.height)].join(' '));
+    }
+  }
+  check(!bad.length, 'character: on a phone it stays clear of the texts and leaves the map its size' + (bad.length ? ', but not ' + bad.join(', ') : ''));
+  // a phone on its side: in the corner too, and the data credit stays readable
+  const tallWas = frame.style.height; frame.style.width = '844px'; frame.style.height = '340px'; await sleep(100);
+  const m = q('#mate svg').getBoundingClientRect(), c = q('#credit').getBoundingClientRect(), t = q('#tray').getBoundingClientRect();
+  check(m.bottom <= t.top + 1 && m.height > 40 && c.top >= t.top && c.bottom <= 341, 'character: next to the hint on a phone held sideways too, and never over the data credit');
+  frame.style.height = tallWas; frame.style.width = '1024px';
+  const rules = [...doc.styleSheets].flatMap(x => { try { return [...x.cssRules]; } catch (er) { return []; } });
+  check(rules.some(x => x.media && /reduced-motion/.test(x.media.mediaText) && /animation:\s*(auto ease 0s 1 normal none running )?none\s*!important/.test(x.cssText.replace(/;/g, ' ; ').replace(/\s+;/g, ';'))), 'character: no movement for players who ask for less motion');
+  hurry(false);
+}
 // phone: a tap answers, moving the map does not, a long press answers with the place under the magnifier
 async function quickTouch(){
   hurry(true); const g = await quickStart('japan'), n = () => q('#prog').textContent.split('/')[0], map = q('#map'), box = () => map.getAttribute('viewBox'); await sleep(200);
@@ -810,6 +842,7 @@ async function run(){
     await leaderboard();
     await dailyMode();
     await dailyQuizMode();
+    { const was = q('#lang').value; await mates(); await load(1024); setLang(was); }
     await allMistakes();
     await quitButton();
     await tinyNames();
