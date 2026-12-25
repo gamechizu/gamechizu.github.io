@@ -189,6 +189,10 @@ aside{background:var(--panel);border-inline-start:1px solid var(--line);display:
 .qz .ans{min-height:24px;line-height:24px;font-weight:700;color:var(--bad)}.qz .ans.y{color:var(--ok)}
 .sq.lg{gap:5px}.sq.lg i{width:16px;height:16px;border-radius:4px}.sq i.w{background:var(--line)}.sq i.now{outline:2px solid var(--accent);outline-offset:1px}
 #map .ring{fill:none;stroke:#178a55;stroke-width:3;vector-effect:non-scaling-stroke;pointer-events:none}
+/* the picture of a quiz question (CLIP), next to the right place while its answer shows */
+#map .clip{pointer-events:none}#map .clip>g{transform-box:fill-box;transform-origin:center;animation:clip-in .4s ease-out both}
+#map .clip g g{stroke:#16324f;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+@keyframes clip-in{0%{transform:scale(0) rotate(-25deg)}60%{transform:scale(1.15) rotate(6deg)}100%{transform:none}}
 .done{margin:auto;text-align:center;color:var(--muted);padding:20px}
 .done b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
 .type{padding:16px;display:grid;gap:12px}
@@ -1096,6 +1100,87 @@ function renderQuick(){
   $('#tray').innerHTML = `<div class="qz"><p class="ask${hasQuiz() ? ' two' : x.length > 16 ? ' long' : ''}">${esc(hasQuiz() ? S.qs[id][lang] : t('quickQ', { x }))}</p>
     <p class="ans${ok ? ' y' : ''}">${v ? esc(ok ? t('quickOk') : t('quickNo', { x: nameOf(byId[v.you]) })) : ''}</p><span class="sq lg" aria-hidden="true">${quickSq()}</span></div>`;
 }
+// Small pictures for the questions of a quiz file ("p"), 40 x 40, drawn here. Each part is a colour of CLIP_INK, then a path, or a circle as "x y r".
+const CLIP_INK = { r: '#d93d26', y: '#f6c453', w: '#fffdf8', g: '#5fa05a', b: '#2f6fb0', l: '#a9d3ea', n: '#b98350', s: '#c3ced8', p: '#f2a7b5', k: '#16324f', '-': 'none' };
+const CLIP = {
+  temple: 's M5 35h30v-4H5z|r M9 31V20h4v11zM27 31V20h4v11z|w M13 20h14v11H13z|k M18 31v-7h4v7z|g M3 20q6-1 9-7h16q3 6 9 7zM13 13q3-1 4-6h6q1 5 4 6z|y 20 5 2',
+  torii: 'r M10 36V13h4v23zM26 36V13h4v23zM7 18h26v3.5H7z|r M3 7q17 4 34 0l-1.5 5.5q-15.5 2.5-31 0z|- M20 14v4',
+  buddha: 'y M6 36q0-9 8-11h12q8 2 8 11z|y M12 15a8 9 0 0 1 16 0q0 10-8 10t-8-10z|k M13 10q0-7 7-7t7 7q-7-3-14 0z|- M15.5 16h3M21.5 16h3M18 20.5q2 1.5 4 0M14 32q6-3 12 0',
+  church: 'w M8 36V21l12-8 12 8v15z|r M5 22L20 11l15 11-2 2-13-9.5L7 24z|b M17 36v-7a3 3 0 0 1 6 0v7z|- M20 11V3M17 6h6',
+  castle: 's M5 36l3-8h24l3 8z|w M11 28v-7h18v7zM14 17v-5h12v5z|b M7 22q5-1 6-5h14q1 4 6 5zM11 13q3-1 4-6h10q1 5 4 6z|y 20 5 1.5|k M18 28v-4h4v4z',
+  bowl: '- M25 17L34 4M29 18l9-11M13 11q-2-3 0-6M19 11q-2-3 0-6|y M8 20q3-6 6 0 3-6 6 0 3-6 6 0 3-6 6 0z|r M5 20h30q0 11-9 14v2H14v-2Q5 31 5 20z',
+  rice: 'w M20 6q4 0 6 4l9 17q3 7-4 7H9q-7 0-4-7l9-17q2-4 6-4z|k M14 34V24h12v10z',
+  bun: '- M14 9q-2-3 0-6M20 8q-2-3 0-6M26 9q-2-3 0-6|w M14 20a6 7 0 0 1 12 0z|w M6 21a6 7 0 0 1 13 0zM21 21a6 7 0 0 1 13 0z|y M4 21h32v6H4zM4 27h32v7H4z',
+  sweet: 'n M12 19h16l-8 18z|p M10 19a5 5 0 0 1 2-8 8 8 0 0 1 16 0 5 5 0 0 1 2 8z|r 20 4 2.5|- M15 25l9 4M25 25l-8 4',
+  fish: 'b M4 20q9-12 21-4l9-6q-3 10 0 20l-9-6Q13 32 4 20z|w 11 18 2|- M18 14q4 6 0 12',
+  whale: 'b M4 24q0-11 13-11 10 0 13 8 3-1 3-6-4 0-4-4 4-1 6 1 2-2 4-1 0 5-4 6 0 16-15 16H14Q4 33 4 24z|l M5 27q6 3 14 1-2 5-7 5-6-1-7-6z|k 11 22 .8|- M15 10q0-5-4-5M15 10q0-5 4-5',
+  crab: '- M10 14l4 5M30 14l-4 5M10 28l-5 3M12 31l-4 4M30 28l5 3M28 31l4 4|r M9 24q0-8 11-8t11 8-11 9-11-9zM9 14a5 5 0 1 1 3-7l-4 2zM31 14a5 5 0 1 0-3-7l4 2z|k 16 22 1|k 24 22 1|- M17 27q3 2 6 0',
+  meat: 'w M25 26l5 5a3 3 0 1 1 2 4 3 3 0 1 1-4-1l-5-6z|n M8 8q9-8 17 1t3 17-17 1T8 8z|- M12 12q4-4 8-1',
+  fruit: 'r M20 13q-5-4-10-1-6 4-3 14 4 11 10 10 3-1 6 0 6 1 10-10 3-10-3-14-5-3-10 1z|g M21 9q2-6 9-6-1 7-9 6z|- M20 13q0-5-2-8M11 19q1-3 4-3',
+  tea: '- M16 7q-2-2 0-5M23 7q-2-2 0-5|l M9 14h22l-2 21H11z|g M9 14q11 4 22 0-11-4-22 0z|- M10 25h20',
+  lantern: '- M20 6V2M20 34v4|r M12 10h16q7 10 0 20H12q-7-10 0-20z|y M13 6h14v4H13zM13 30h14v4H13z|- M16 10q-4 10 0 20M24 10q4 10 0 20',
+  firework: 'r M20 17l-2-13h4zM20 23l2 13h-4z|y M23 20l13-2v4zM17 20L4 22v-4z|b M22 18l7-10 3 3zM18 22l-7 10-3-3z|g M22 22l10 7-3 3zM18 18L8 11l3-3z|y 20 20 2.5',
+  fan: 'r M20 35L3 17a24 24 0 0 1 34 0z|- M20 35L10 12M20 35V10M20 35l10-23|y M20 35l-7-11a11 11 0 0 1 14 0z|r 20 34 2',
+  onsen: '- M12 19q-4-4 0-8t0-8M20 19q-4-4 0-8t0-8M28 19q-4-4 0-8t0-8|l M4 24q16 9 32 0 0 12-16 12T4 24z',
+  mountain: 'b M3 34L17 8q3-4 6 0l14 26z|w M12.5 16.5L17 8q3-4 6 0l4.5 8.5-4 3-3.5-3-3.5 3z',
+  snow: '- M12 25l-7-5M28 25l7-5|w 20 27 9|w 20 11 6.5|k 17.8 10 .7|k 22.2 10 .7|r M20 12l5 1.5-5 .8z|r M13.5 16q6.5 4 13 0l1 3q-7.5 4-15 0z|k 20 25 .7|k 20 30 .7',
+  flower: 'p 20 11 6.5|p 28.5 17.2 6.5|p 25.3 27.2 6.5|p 14.7 27.2 6.5|p 11.5 17.2 6.5|y 20 20 4.5',
+  tree: 'n M18 25h4v12h-4z|g 12 22 7|g 28 22 7|g 20 13 10',
+  fall: 'l M13 6h14v26H13z|g M3 36V8h10v28zM27 36V8h10v28z|- M17 10v16M21 14v14M24 9v13|w M9 34a4 4 0 0 1 7-3 5 5 0 0 1 8 0 4 4 0 0 1 7 3v2H9z',
+  wave: 'b M3 33q1-22 20-24 9 0 12 8-6-4-10 0-4 6 4 10 4 3 8 2v6H3z|w M23 9q9 0 12 8-6-4-10 0-2-4-10-3 3-4 8-5z',
+  lake: 'y 29 10 4.5|g M3 22l9-11 8 11zM16 22l8-8 12 8z|l M3 22h34q-1 12-17 12T3 22z|- M10 27h8M20 30h9',
+  sun: '- M20 9V4M9 14l-4-4M31 14l4-4|y M9 25a11 11 0 0 1 22 0z|l M3 25h34v9H3z|- M9 29h9M22 30h9',
+  island: 'l M3 33q17-6 34 0-3 4-17 4T3 33z|y M9 32q11-10 22 0z|n M18 29q0-9 3-14l3 1q-3 6-3 13z|g M22 15Q15 6 7 13q8-2 15 2zM22 15q-4-10 4-12 2 5-4 12zM22 15q5-9 14-2-8-2-14 2z',
+  rock: 's M5 34l4-15 8-9 9 4 8 11 2 9z|- M17 10l2 10-7 6M26 14l-3 12 8 8',
+  cat: 'y M8 12L9 4l7 4h8l7-4 1 8q3 8 0 14-4 8-12 8T8 26q-3-6 0-14z|k 15 18 1.3|k 25 18 1.3|r M18.5 22h3L20 24z|- M20 24q-2 3-4 1M20 24q2 3 4 1M4 20l6 1M5 26l5-1M36 20l-6 1M35 26l-5-1',
+  paw: 'n M20 19q6 0 9 8 2 8-5 7-4-1-8 0-7 1-5-7 3-8 9-8z|n 9 18 3.5|n 15.5 10.5 3.8|n 24.5 10.5 3.8|n 31 18 3.5',
+  bird: 'w M4 14l5-4q5-3 8 3l2 4q8-2 13-12 3 13-5 19 4 1 9 1-5 8-15 7Q8 31 9 17z|y M4 14l5-2v3z|k 11.5 12.5 .8|- M19 17q2 6 8 7',
+  museum: 'y M4 15L20 5l16 10z|w M7 15h26v3H7zM9 18h4v13H9zM18 18h4v13h-4zM27 18h4v13h-4z|s M5 31h30v4H5z',
+  tower: '- M20 8V2|b M6 36V22h7v14zM27 36V18h7v18z|l M13 36V13l7-5 7 5v23z|- M17 17h6M17 22h6M17 27h6M17 32h6',
+  flats: 'y M5 36V10h13v26z|r M18 36V4h17v32z|w M8 14h3v3H8zM13 14h3v3h-3zM8 21h3v3H8zM13 21h3v3h-3zM8 28h3v3H8zM13 28h3v3h-3zM22 9h3.5v3.5H22zM28 9h3.5v3.5H28zM22 17h3.5v3.5H22zM28 17h3.5v3.5H28zM22 25h3.5v3.5H22zM28 25h3.5v3.5H28z',
+  shop: 'w M7 15h26v20H7z|n M5 28h30v7H5z|y 14 26 2|g 20 26 2|r 26 26 2|r M4 17L8 6h24l4 11a4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8 0z|- M12 17l2-11M20 17V6M28 17L26 6',
+  bag: 'p M7 13h26l2 22H5z|- M14 18v-6a6 6 0 0 1 12 0v6',
+  art: 'w M20 5q16 1 16 14 0 7-8 6-5-1-4 4 1 6-5 6Q4 34 4 20 5 6 20 5z|r 12 15 2.5|y 21 11 2.5|b 29 16 2.5|g 11 24 2.5',
+  book: 'r M20 11Q12 5 3 9v24q9-4 17 2 8-6 17-2V9q-9-4-17 2z|w M20 11Q13 6 6 8v21q8-2 14 3 6-5 14-3V8q-7-2-14 3z|- M20 11v21M10 14q4-1 7 1M10 20q4-1 7 1M30 14q-4-1-7 1M30 20q-4-1-7 1',
+  wheel: 'n M18 18L9 37h4l7-15 7 15h4l-9-19z|- 20 17 13|- M20 4v26M7 17h26M11 8l18 18M29 8L11 26|r 20 4 3|b 33 17 3|r 20 30 3|b 7 17 3|y 29.2 7.8 3|g 29.2 26.2 3|y 10.8 26.2 3|g 10.8 7.8 3',
+  school: 'b M10 18v10q10 7 20 0V18z|b M2 15L20 7l18 8-18 8z|- M34 17v10|y 34 28 2',
+  ball: 'w 20 20 15|- M9 10q7 10 0 20M31 10q-7 10 0 20M10 16h4.5M10 24h4.5M30 16h-4.5M30 24h-4.5',
+  gear: 's M5 35V18l8 6v-6l8 6v-6l8 6V6h6v29z|y M9 28h5v4H9zM18 28h5v4h-5z',
+  rocket: 'y M16 32h8l-4 7z|r M13 22l-6 8 1 5 6-4zM27 22l6 8-1 5-6-4z|w M20 2q9 9 7 22l-2 8H15l-2-8Q11 11 20 2z|l 20 15 3.5',
+  plane: 'l M18 4q2-3 4 0v10l15 9v4l-15-4v8l5 4v3l-7-2-7 2v-3l5-4v-8L3 27v-4l15-9z',
+  train: '- M13 31l-4 6M27 31l4 6M11 35h18|r M9 6q11-5 22 0v22q0 3-3 3H12q-3 0-3-3z|l M12 10h16v8H12z|y 14 25 2|y 26 25 2',
+  boat: '- M20 26V4|w M22 6q11 8 12 17H22z|y M18 10Q9 16 7 23h11z|r M4 26h32l-6 9H10z',
+  bridge: 'l M3 31h34v5H3z|- M12 16v-5M20 13V7M28 16v-5M8 14Q20 1 32 14|r M3 24Q20 4 37 24v7h-5Q20 13 8 31H3z',
+  house: 'w M9 20h22v15H9z|k M17 35v-8h6v8z|y M11 25h4v4h-4zM25 25h4v4h-4z|n M3 22L14 6h12l11 16z',
+  vase: 'w M14 5h12l-2 6q10 5 8 15-1 7-6 10H14q-5-3-6-10-2-10 8-15z|b M8.5 20q11.5 5 23 0 1 4 .3 7-12 5-23.6 0-.7-3 .3-7z',
+  pin: 'r M20 37Q7 23 7 15a13 13 0 0 1 26 0q0 8-13 22z|w 20 15 5',
+  film: 'b M5 16h30v19H5z|w M4 15l-1-5 31-6 1 5z|- M11 8.5l4 4M19 7l4 4M27 5.5l4 4|w M17 21l8 4.5-8 4.5z',
+  light: 'y M27 9l9-3v8l-9-2zM13 9L4 6v8l9-2z|w M15 14h10l3 22H12z|r M14 20h12l.7 5H13.3zM12.5 31h15l.6 5H12z|y M15 8h10v6H15z|r M14 8l6-5 6 5z',
+  gift: 'y M7 17h26v18H7z|r M5 11h30v7H5z|w M18 11h4v24h-4z|- M20 11q-9 0-8-5 4-4 8 5 4-9 8-5 1 5-8 5',
+  leaf: '- M20 36V17|g M20 22Q20 8 5 8q0 14 15 14zM20 17Q21 4 35 5q0 13-15 12z|n M9 36q11-6 22 0z',
+  music: 'b M13 29V8l19-4v21h-4V12l-11 2v15z|b 11.5 30 5|b 26.5 26 5',
+  scroll: 'w M9 8h22v24H9z|n M6 5h28v4H6zM6 31h28v4H6z|- M14 14h12M14 19h12M14 24h8',
+  mine: 'n M18 11l4 1-5 25-4-1z|s M5 14Q20 0 36 16 22 8 5 14z',
+  car: 'r M3 28v-7l6-2 4-8h14l6 8 4 2v7z|l M13 18l2.5-5H20v5zM22 13h4l4 5h-8z|s 11 28 4|s 29 28 4',
+  horse: 's M9 35Q3 5 20 5t11 30h-6q5-23-5-23t-5 23z|k 11 26 .7|k 10.5 17 .7|k 29 26 .7|k 29.5 17 .7',
+  ninja: 's M20 2l5 13 13 5-13 5-5 13-5-13-13-5 13-5z|w 20 20 3',
+  umbrella: '- M20 5V2M20 20v13q0 4 4 4t4-4|r M3 20Q5 5 20 5t17 15q-4-3-8.5 0-4.5-3-8.5 0-4-3-8.5 0Q7 17 3 20z|- M20 5q-8 5-8.5 15M20 5q8 5 8.5 15',
+  kite: '- M20 30q-6 3-2 5t-2 4|r M20 3L9 15h11zM31 15L20 30V15z|y M20 3l11 12H20zM9 15l11 15V15z',
+  balloon: '- M15 29v4M25 29v4|r M20 3q14 0 14 13 0 6-9 13H15Q6 22 6 16 6 3 20 3z|y M20 3q6 0 6 13 0 7-3 13h-6q-3-6-3-13Q14 3 20 3z|n M15 32h10v6H15z',
+};
+const clipArt = k => CLIP[k].split('|').map(x => { const f = CLIP_INK[x[0]], d = x.slice(2); if (d[0] === 'M') return `<path fill="${f}" d="${d}"/>`; const [cx, cy, r] = d.split(' '); return `<circle fill="${f}" cx="${cx}" cy="${cy}" r="${r}"/>`; }).join('');
+// Shown with the answer, never before: above, below or beside the right place and its name, inside the map
+function showClip(id){
+  const k = hasQuiz() && S.qs[id].p; if (!CLIP[k]) return;
+  const b = svg.getBoundingClientRect(), m = svg.getScreenCTM(), r = b.width > 640 ? 34 : 27, gap = r + 5, box = el => { const q = el.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; };
+  let [x0, y0, x1, y1] = box(labels[id]); const a = box(els[id]);
+  if (Math.max(a[2] - a[0], a[3] - a[1]) < 60){ x0 = Math.min(x0, a[0]); y0 = Math.min(y0, a[1]); x1 = Math.max(x1, a[2]); y1 = Math.max(y1, a[3]); } // a large place has room for the picture on itself
+  const cx = Math.min(Math.max((x0 + x1) / 2, b.left + gap), b.right - gap), cy = Math.min(Math.max((y0 + y1) / 2, b.top + gap), b.bottom - gap);
+  const inMap = ([x, y]) => x >= b.left + gap && x <= b.right - gap && y >= b.top + gap && y <= b.bottom - gap;
+  const keep = [box($('.zoom')), ...S.show.you !== id && labels[S.show.you].textContent ? [box(labels[S.show.you])] : []], clear = ([x, y]) => keep.every(q => x + r < q[0] || x - r > q[2] || y + r < q[1] || y - r > q[3]);
+  const at = [[cx, y0 - gap], [cx, y1 + gap], [x1 + gap, cy], [x0 - gap, cy]].filter(inMap), [x, y] = at.find(clear) || at[0] || []; if (x == null) return;
+  svg.insertAdjacentHTML('beforeend', `<g class="clip" aria-hidden="true" data-p="${k}" transform="translate(${(x - m.e) / m.a} ${(y - m.f) / m.d}) scale(${r / 27 / m.a})"><g><circle r="26" fill="#fffdf8" stroke="#16324f" stroke-width="1.6"/><g transform="translate(-18.4 -18.4) scale(.92)">${clipArt(k)}</g></g></g>`);
+}
 const dropHits = () => svg.querySelectorAll('circle[data-hit]').forEach(c => { if (S.given.includes(c.dataset.id)) c.remove(); });
 function quickTap(id){
   if (S.show) return;
@@ -1114,12 +1199,13 @@ function quickTap(id){
   paint();
   const s = scr();
   if (isPt(ask) || Math.max(o.w, o.h) * s < 26) svg.insertAdjacentHTML('beforeend', `<circle class="ring" cx="${x}" cy="${y}" r="${15 / s}"/>`);
+  showClip(ask);
   if (ok) pop(ask); else if (!calm()) els[ask].animate({ opacity: [1, .3, 1, .3, 1] }, 1000);
   quickT = setTimeout(quickNext, QUICK_MS[+ok]);
 }
 function quickNext(){
   const id = S.show.id;
-  S.show = null; S.q++; svg.querySelectorAll('.ring').forEach(c => c.remove());
+  S.show = null; S.q++; svg.querySelectorAll('.ring,.clip').forEach(c => c.remove());
   if (S.q === N()){ check(); return; }
   // the answered place turns grey with its name, but at least FIX_MIN places stay open, or the last one would answer itself
   if (S.pool.length - S.given.length > FIX_MIN){ S.given.push(id); dropHits(); }

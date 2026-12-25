@@ -80,7 +80,8 @@ errors in the console. Saved languages, options and best scores are put back aft
 The daily challenge picks its questions from the `*-quiz.json` files by date (`dailyQs` in `index.html`), without a server.
 Adding or removing questions, or changing an `id`, an answer `a` or a level `lv`, can change the puzzle of the current day and of earlier
 days. Push such a change on a day whose challenge is the world or the USA, so that everyone keeps the same puzzle.
-Changing only the wording is safe on any day.
+Changing only the wording or the picture `p` is safe on any day.
+`p` is the small picture shown with the answer; its names are the keys of `CLIP` in `index.html`.
 
 ## What each script does
 

@@ -746,6 +746,29 @@ async function seaLife(){
   check(!menu && drag && moving && under, 'sea: boats, clouds and gulls move behind the map while playing, not in the menus ' + JSON.stringify({ menu, drag, moving, under: !!under }));
   check(!bad.length, 'sea: standing still they are all inside the map, and a tap goes through them' + (bad.length ? ', but not ' + bad.join(', ') : ''));
 }
+// the small picture of a quiz question: only with the answer, beside the right place, and never on its name
+async function clips(){
+  const src = await fetch('../index.html').then(r => r.text()), at = src.indexOf('const CLIP = {'), keys = [...src.slice(at, src.indexOf('};', at)).matchAll(/^  (\w+): '/gm)].map(x => x[1]), used = new Set(), none = [];
+  for (const m of QUIZ) for (const x of await fetch(`../${m}-quiz.json`).then(r => r.json())){ used.add(x.p); if (!keys.includes(x.p)) none.push(m + ' ' + x.id); }
+  check(keys.length > 40 && !none.length && keys.every(k => used.has(k)), `pictures: every question has one, and all ${keys.length} are used` + (none.length ? ', but not ' + none.join(', ') : ''));
+  const all = () => [...doc.querySelectorAll('.clip')], st = doc.createElement('style'), early = [], wrong = [], place = []; st.textContent = '.clip>g{animation:none!important}'; doc.head.append(st); hurry(true);
+  for (const map of QUIZ) for (const w of [360, 1024]){
+    frame.style.width = w + 'px'; await sleep(80); const g = await quickStart(map); await sleep(80);
+    for (let i = 0; i < QZN; i++){
+      const id = g.asked()[0], p = g.item().p, no = i % 3 === 2 && g.pool.find(x => x !== id && isTarget(x)), tag = [map, w, id].join(' ');
+      if (all().length) early.push(tag);
+      tap(target(no || id)); const c = all(); if (c.length !== 1 || c[0].dataset.p !== p){ wrong.push(tag); continue; }
+      const a = c[0].getBoundingClientRect(), m = q('.mapbox').getBoundingClientRect(), names = [...doc.querySelectorAll('#map > g:not(#mapg) text:not(.giv)')].filter(x => x.textContent), hit = doc.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2);
+      const on = b => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      if (a.left < m.left || a.right > m.right || a.top < m.top || a.bottom > m.bottom || on(q('.zoom').getBoundingClientRect()) || !names.length || names.some(x => on(x.getBoundingClientRect())) || !hit || hit.closest('.clip')) place.push(tag);
+      if (i < QZN - 1) await g.next(i + 1); else { await waitFor(() => !q('#check').hidden, 'end'); if (all().length) early.push(tag + ' after the end'); }
+    }
+  }
+  st.remove(); frame.style.width = '1024px';
+  check(!early.length && !wrong.length, 'pictures: the right one comes with the answer, right or wrong, and is gone before the next question' + (early.length || wrong.length ? ', but not ' + [...early, ...wrong].join(', ') : ''));
+  check(!place.length, 'pictures: inside the map, clear of the names and the zoom buttons, and never tapped' + (place.length ? ', but not ' + place.join(', ') : ''));
+  const g = await quickStart('usa', 'basic'); tap(target(g.asked()[0])); check(!all().length, 'pictures: none for questions about names'); hurry(false);
+}
 // the wave before a game and before its results: it takes no time from the player, and leaving stops it
 async function waves(){
   const on = () => !!q('.wave'), runs = () => Object.keys(api.runs).length, gone = () => waitFor(() => !on(), 'end of the wave'), full = () => { q('.wave i+i').getAnimations().forEach(x => x.currentTime = Date.now() - since); const a = q('.wave i+i').getBoundingClientRect(); return a.top <= 0 && a.bottom >= win.innerHeight; };
@@ -891,7 +914,7 @@ async function run(){
     await leaderboard();
     await dailyMode();
     await dailyQuizMode();
-    { const was = q('#lang').value; await mates(); await seaLife(); await waves(); await load(1024); setLang(was); }
+    { const was = q('#lang').value; await mates(); await seaLife(); await clips(); await waves(); await load(1024); setLang(was); }
     await allMistakes();
     await quitButton();
     await tinyNames();
