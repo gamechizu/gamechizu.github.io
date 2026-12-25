@@ -257,7 +257,7 @@ async function dailyMode(){
   go.click();
   await waitFor(() => q('#tray .chip'), 'daily tray');
   const en = q('#lang').value === 'en', names = [...doc.querySelectorAll('#tray .chip')].map(c => c.textContent);
-  check(names.every(n => en ? /^[\x20-\x7e]+$/.test(n) : /[\u3400-\u9fff]/.test(n)), 'daily: place names follow the page language, not the name choice of the menus (' + names[0] + ')');
+  check(names.every(n => n && /[\u3040-\u30ff\u3400-\u9fff]/.test(n) !== en), 'daily: place names follow the page language, not the name choice of the menus (' + names[0] + ')');
   const asked = [...doc.querySelectorAll('#tray .chip')].map(c => c.dataset.tok).sort().join();
   check(doc.querySelectorAll('#tray .chip').length === 10 && q('#prog').textContent === '0/10' && doc.querySelectorAll('#map path.off').length > 0, 'daily: 10 places to answer, the rest grey');
   const sent = api.finished.length;
@@ -630,6 +630,8 @@ async function quickTouch(){
   hurry(true); const g = await quickStart('japan'), n = () => q('#prog').textContent.split('/')[0], map = q('#map'), box = () => map.getAttribute('viewBox'); await sleep(200);
   const sizes = []; for (const w of [360, 390]) for (const l of ['zh', 'hk', 'en', 'ja']){ frame.style.width = w + 'px'; setLang(l); await sleep(50); if (doc.documentElement.scrollWidth > w || q('header').offsetHeight > 60 || q('#tray').scrollHeight > q('#tray').clientHeight + 1) sizes.push(w + ' ' + l); }
   check(!sizes.length && map.clientHeight > 400, 'quick quiz: fits a phone in every language, with room for the map' + (sizes.length ? ', but not ' + sizes.join(', ') : '') + ` (${map.clientHeight}px)`);
+  // a tap on the sea or on a tiny island gives the map itself the focus: no frame around it
+  map.focus(); check(doc.activeElement === map && win.getComputedStyle(map).outlineStyle === 'none', 'quick quiz: no frame around the map after a tap on the sea'); map.blur();
   const v0 = box(), p = spot('01'); await swipe(target('01'), p, [p[0] - 40, p[1] + 60]);
   const moved = box() !== v0 && n() === '0'; q('#zfit').click();
   let seen = null; const sea = [20, 120 + map.getBoundingClientRect().top];
