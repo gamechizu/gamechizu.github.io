@@ -25,7 +25,7 @@ const feats = D.map(([id, en, zh, group]) => {
   if (id === 'IS') polys = pc.union(polys, [PENNY]);
   return { type: 'Feature', id: 'd' + id, properties: { en, zh, group }, geometry: { type: 'MultiPolygon', coordinates: polys } };
 });
-// Two places where the source is out of date or incomplete follow the official boundary (Home Affairs Department via DATA.GOV.HK).
+// Places where the source is out of date, incomplete or too rough follow the official boundary (Home Affairs Department via DATA.GOV.HK).
 // Only the dividing line is taken from it: its districts include the sea, so the coast stays as in the source.
 const official = JSON.parse(fs.readFileSync('src/hongkong/hksar_18_district_boundary.json')).features;
 const off = zh => polysOf(official.find(f => f.properties['地區'] === zh).geometry).map(p => p.map(r => r.map(c => c.slice(0, 2))));
@@ -40,6 +40,17 @@ const TIN_HAU = [[[114.175, 22.277], [114.200, 22.277], [114.200, 22.295], [114.
 give('EA', 'WC', pc.intersection(geom('EA').coordinates, off('灣仔區'), [TIN_HAU]));
 // The north of the Penny's Bay reclamation: Tsuen Wan
 give('IS', 'TW', pc.intersection([PENNY], off('荃灣區')));
+// Two whole borders, so that Yuen Po Street Bird Garden and Shing Mun Reservoir are on the right side:
+// join both districts, take away what belongs to a, and give a all that is left over, so that they share the same edge.
+// Specks below about 1 px² are dropped (the map leaves out islands that small anyway)
+const size = r => Math.abs(r.reduce((sum, [x, y], i) => { const [u, v] = r[(i + 1) % r.length]; return sum + (x - r[0][0]) * (v - r[0][1]) - (u - r[0][0]) * (y - r[0][1]); }, 0) / 2);
+const clean = polys => polys.map(p => p.filter(r => size(r) > 1e-6)).filter(p => p.length);
+for (const [a, b, zhA, zhB] of [['KC', 'YTM', '九龍城區', '油尖旺區'], ['KWT', 'TW', '葵青區', '荃灣區']]) {
+  const both = clean(pc.union(geom(a).coordinates, geom(b).coordinates));
+  const keep = pc.difference(geom(a).coordinates, off(zhB)), moved = pc.intersection(geom(b).coordinates, off(zhA));
+  geom(b).coordinates = clean(pc.difference(both, keep, moved));
+  geom(a).coordinates = clean(pc.difference(both, geom(b).coordinates));
+}
 const fc0 = rewind({ type: 'FeatureCollection', features: feats }, true);
 const W = 600;
 const proj = geoMercator().fitWidth(W, fc0);
