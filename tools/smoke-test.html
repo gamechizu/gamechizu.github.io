@@ -49,6 +49,8 @@ async function load(width){
   win.addEventListener('unhandledrejection', e => errors.push(String(e.reason)));
   const ce = win.console.error; win.console.error = (...a) => { errors.push(a.join(' ')); ce.apply(win.console, a); };
   await waitFor(() => doc.querySelector('#start .mapcard'), 'home page');
+  // no wave before games and results (waves() turns it on), or the test would take minutes longer
+  const st = doc.createElement('style'); st.id = 'nowave'; st.textContent = ':root{--wave:0s!important}'; doc.head.append(st);
   // synthetic pointers have no real pointer to capture
   doc.querySelector('#map').setPointerCapture = () => {};
   // a stand-in for the leaderboard API (the local Worker address), so that the test never reaches a real board
@@ -731,7 +733,8 @@ async function mates(){
 async function seaLife(){
   const sea = () => q('.sea'), on = () => win.getComputedStyle(sea()).display !== 'none', all = () => [...sea().children], at = () => all().map(x => x.getBoundingClientRect().left);
   await openMenu('japan'); const menu = on(); q('[data-start="place"]').click(); await waitFor(() => q('#tray .chip'), 'tray');
-  const drag = on(), a = at(); await sleep(400); const b = at(), moving = a.length === 5 && a.every((x, i) => Math.abs(x - b[i]) > .5);
+  const drag = on(), a = at(); all().forEach(x => x.getAnimations().forEach(y => y.currentTime += 400)); const b = at(), // not waiting for frames: a hidden browser pane hardly draws any
+     moving = a.length === 5 && a.every((x, i) => Math.abs(x - b[i]) > .5);
   const under = sea().compareDocumentPosition(q('#map')) & 4 && !q('#mapg .sea') && !sea().querySelector('[tabindex],a,button');
   // hold everything still in view: a tap there still reaches the map
   const st = doc.createElement('style'); st.textContent = '.sea *{animation:none!important}'; doc.head.append(st); const bad = [];
@@ -742,6 +745,36 @@ async function seaLife(){
   st.remove(); frame.style.width = '1024px';
   check(!menu && drag && moving && under, 'sea: boats, clouds and gulls move behind the map while playing, not in the menus ' + JSON.stringify({ menu, drag, moving, under: !!under }));
   check(!bad.length, 'sea: standing still they are all inside the map, and a tap goes through them' + (bad.length ? ', but not ' + bad.join(', ') : ''));
+}
+// the wave before a game and before its results: it takes no time from the player, and leaving stops it
+async function waves(){
+  const on = () => !!q('.wave'), runs = () => Object.keys(api.runs).length, gone = () => waitFor(() => !on(), 'end of the wave'), full = () => { q('.wave i+i').getAnimations().forEach(x => x.currentTime = Date.now() - since); const a = q('.wave i+i').getBoundingClientRect(); return a.top <= 0 && a.bottom >= win.innerHeight; };
+  const best = () => JSON.parse(win.localStorage.getItem('chizu-best') || '{}')['hongkong-place'];
+  let since; // when the wave began: a hidden browser pane hardly draws any frames, so full() sets the animation's time itself
+  q('#nowave').remove(); win.localStorage.removeItem('chizu-best');
+  await openMenu('hongkong'); const r0 = runs(), b = q('[data-start="place"]'); since = Date.now(); b.click(); b.click();
+  const covers = on() && q('main').inert && !q('#startVeil').hidden; let hidden = true;
+  await waitFor(() => { if (!q('#startVeil').hidden) return false; hidden = full(); return true; }, 'game behind the wave');
+  const early = runs(); await gone(); const t0 = Date.now(), once = runs() === r0 + 1 && early === r0 && !q('main').inert && q('#prog').textContent === '0/18';
+  await sleep(300); for (const c of [...doc.querySelectorAll('#tray .chip')].map(x => x.dataset.tok)){ q(`#tray .chip[data-tok="${c}"]`).click(); tap(target(c)); }
+  q('#check').click(); const took = Date.now() - t0;
+  await waitFor(on, 'wave before the results'); since = Date.now(); const before = q('#resVeil').hidden && q('.wave .mate').matches('.s');
+  await waitFor(() => !q('#resVeil').hidden, 'results behind the wave'); const under = full(); await gone();
+  check(covers && hidden && once, 'wave: covers the screen while the game is set up, and two clicks start one game');
+  check(Math.abs(best().time - took) < 150, `wave: the clock and the leaderboard start when it is gone (${best().time} ms counted, ${took} ms played)`);
+  check(before && under && q('#res .big'), 'wave: before the results too');
+  // the browser's back button during the wave
+  q('#res [data-a="menu"]').click(); await openMenu('japan'); const r1 = runs(); q('[data-start="quick"]').click(); await sleep(150); win.location.hash = ''; await sleep(1300);
+  check(!on() && !q('main').inert && !q('#startVeil').hidden && q('#prog').hidden && q('#start .mapcard') && runs() === r1, 'wave: leaving during the wave starts no game');
+  // the kept game of a quiz day: its clock starts after the wave, and goes on after a break
+  ['daily', 'dailyNow'].forEach(k => win.localStorage.removeItem('chizu-' + k)); await setDay('2026-12-27'); const kept = () => JSON.parse(win.localStorage.getItem('chizu-dailyNow'));
+  q('#start .daily a[href="#daily"]').click(); await waitFor(on, 'daily wave'); await gone(); const first = kept().t0, late = win.Date.now() - first;
+  win.location.hash = ''; await waitFor(() => q('#start .daily a[href="#daily"]') && !q('#startVeil').hidden, 'home'); q('#start .daily a[href="#daily"]').click(); await waitFor(on, 'daily wave'); await gone();
+  check(late < 200 && kept().t0 === first, 'wave: a kept daily challenge starts its clock after the wave, and only once (' + late + ' ms)');
+  ['daily', 'dailyNow'].forEach(k => win.localStorage.removeItem('chizu-' + k));
+  // less motion: no wave
+  const mm = win.matchMedia; win.matchMedia = x => /reduced-motion/.test(x) ? { matches: true } : mm.call(win, x);
+  await openMenu('usa'); q('[data-start="quick"]').click(); check(!on() && q('#prog').textContent === '0/5', 'wave: none for players who ask for less motion'); win.matchMedia = mm;
 }
 // phone: a tap answers, moving the map does not, a long press answers with the place under the magnifier
 async function quickTouch(){
@@ -858,7 +891,7 @@ async function run(){
     await leaderboard();
     await dailyMode();
     await dailyQuizMode();
-    { const was = q('#lang').value; await mates(); await seaLife(); await load(1024); setLang(was); }
+    { const was = q('#lang').value; await mates(); await seaLife(); await waves(); await load(1024); setLang(was); }
     await allMistakes();
     await quitButton();
     await tinyNames();

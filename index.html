@@ -174,10 +174,11 @@ aside{background:var(--panel);border-inline-start:1px solid var(--line);display:
 #mate{display:none;pointer-events:none}
 .quick #mate{display:block;position:relative;flex:1;min-height:0}
 .quick .tray{flex:none}
-#mate svg{position:absolute;left:calc(50% - 85px);bottom:8px;width:170px;height:min(181px,100% - 16px);overflow:visible;transform-origin:50% 95%;animation:breathe 2.8s ease-in-out infinite}
-#mate.y svg{animation:hop .6s ease-out}#mate.s svg{animation:twirl .75s ease-out}#mate.n svg{animation:shake .5s ease-in-out 2}
-#mate :is(.fy,.fn,.fs),#mate:is(.y,.s,.n) .f0{display:none}#mate:is(.y,.s) .fy,#mate.n .fn{display:inline}#mate.s .fs{display:inline;animation:glow .25s ease-in-out infinite alternate}
-#mate .eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+#mate svg{position:absolute;left:calc(50% - 85px);bottom:8px;width:170px;height:min(181px,100% - 16px)}
+.mate svg{overflow:visible;transform-origin:50% 95%;animation:breathe 2.8s ease-in-out infinite}
+.mate.y svg{animation:hop .6s ease-out}.mate.s svg{animation:twirl .75s ease-out}.mate.n svg{animation:shake .5s ease-in-out 2}
+.mate :is(.fy,.fn,.fs),.mate:is(.y,.s,.n) .f0{display:none}.mate:is(.y,.s) .fy,.mate.n .fn{display:inline}.mate.s .fs{display:inline;animation:glow .25s ease-in-out infinite alternate}
+.mate .eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
 @keyframes breathe{50%{transform:scale(1.03,.97)}}
 @keyframes hop{35%{transform:translateY(-18%) rotate(6deg)}65%{transform:scale(1.07,.92)}}
 @keyframes twirl{25%{transform:translateY(-22%) scaleX(-1)}50%{transform:translateY(-22%)}78%{transform:scale(1.08,.9)}}
@@ -230,7 +231,7 @@ aside{background:var(--panel);border-inline-start:1px solid var(--line);display:
   <aside>
     <div class="sidehead"><h2 id="sideTitle"></h2><p id="sideHint"></p></div>
     <div class="tray" id="tray"></div>
-    <div id="mate" aria-hidden="true"></div>
+    <div id="mate" class="mate" aria-hidden="true"></div>
   </aside>
 </main>
 
@@ -350,6 +351,19 @@ select.pick{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(
 .fact{font-size:13px;color:var(--muted);margin:0}
 .conf svg{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;opacity:0;animation:star .9s ease-out both}
 @keyframes star{0%{opacity:0;transform:scale(0) rotate(-80deg)}35%{opacity:1;transform:scale(1.35) rotate(8deg)}55%{transform:scale(1) rotate(0)}80%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+/* the wave before a game and before its results: a light one leads, a dark one covers the screen from 40% to 60% of --wave.
+   wave() reads --wave; at 0s there is no wave */
+:root{--wave:1.1s}
+.wave{position:fixed;inset:0;z-index:60;overflow:hidden;display:grid;place-items:center}
+.wave i{position:absolute;inset:0;color:#8fbdd8;background:currentColor;animation:wave-lead var(--wave) both}
+.wave i+i{color:#16324f;animation-name:wave-main}
+.wave i::before,.wave i::after{content:"";position:absolute;left:0;right:0;height:25px;background:radial-gradient(circle at 50% 100%,currentColor 24px,#0000 24.5px) 50% 0/48px 25px repeat-x}
+.wave i::before{bottom:calc(100% - 1px)}.wave i::after{top:calc(100% - 1px);transform:scaleY(-1)}
+.wave .mate{position:relative;display:grid;gap:14px;justify-items:center;color:#fff;font-size:34px;font-weight:800;animation:wave-text var(--wave) both}
+.wave .mate svg{width:130px;animation-delay:.42s}
+@keyframes wave-lead{0%{transform:translateY(calc(100% + 26px));animation-timing-function:ease-out}34%,66%{transform:none;animation-timing-function:ease-in}100%{transform:translateY(calc(-100% - 26px))}}
+@keyframes wave-main{0%,6%{transform:translateY(calc(100% + 26px));animation-timing-function:ease-out}40%,60%{transform:none;animation-timing-function:ease-in}94%,100%{transform:translateY(calc(-100% - 26px))}}
+@keyframes wave-text{0%,20%{opacity:0;transform:translateY(60px)}40%,62%{opacity:1;transform:none}80%,100%{opacity:0;transform:translateY(-60px)}}
 .conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:45}
 .conf i{position:absolute;top:-24px;width:9px;height:15px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(115vh) rotate(800deg)}}
@@ -457,7 +471,7 @@ const MAPS = [
 // so scores cannot be compared.
 const modesOf = m => m.modes.flatMap((x, i) => x === 'mtr' ? ['quickmtr', x] : i ? [x] : ['quick', x]);
 const T = {
-  zh:{home:'Chizu 地圖拼圖',homeLead:'把名稱放回地圖上。不用註冊，打開就能玩。',daily:'每日挑戰',dailyToday:'今天：{map}',dailyD:'每天 {n} 題，大家同一題，只算第一次',dailyQz:'知識題',dailyOn:'繼續挑戰 {n}/{max}',dailyErr:'題目載入失敗，請檢查網路後再試一次。',quitKeep:'答過的會保留，今天之內可以繼續，但時間會一直算。',lbLate:'超過 6 小時或過了午夜才完成，這次不列入排行榜。',dailyGo:'開始挑戰',doneToday:'今天 {pts}/{max}',next:'下一題',streak:'連續 {n} 天',myLog:'我的紀錄',logPlayed:'玩了 {n} 天',logAvg:'平均 {n} 分',logBest:'最長連續 {n} 天',practice:'練習',pracMark:'練',pracGo:'練習這一天',pracNote:'練習不會算進排行榜和連續天數。',notPlayed:'沒有玩',lbRankD:'你今天排第 {rank} 名（共 {total} 人）',weekdays:'一,二,三,四,五,六,日',
+  zh:{home:'Chizu 地圖拼圖',homeLead:'把名稱放回地圖上。不用註冊，打開就能玩。',daily:'每日挑戰',dailyToday:'今天：{map}',dailyD:'每天 {n} 題，大家同一題，只算第一次',waveGo:'開始！',waveEnd:'完成！',dailyQz:'知識題',dailyOn:'繼續挑戰 {n}/{max}',dailyErr:'題目載入失敗，請檢查網路後再試一次。',quitKeep:'答過的會保留，今天之內可以繼續，但時間會一直算。',lbLate:'超過 6 小時或過了午夜才完成，這次不列入排行榜。',dailyGo:'開始挑戰',doneToday:'今天 {pts}/{max}',next:'下一題',streak:'連續 {n} 天',myLog:'我的紀錄',logPlayed:'玩了 {n} 天',logAvg:'平均 {n} 分',logBest:'最長連續 {n} 天',practice:'練習',pracMark:'練',pracGo:'練習這一天',pracNote:'練習不會算進排行榜和連續天數。',notPlayed:'沒有玩',lbRankD:'你今天排第 {rank} 名（共 {total} 人）',weekdays:'一,二,三,四,五,六,日',
     quickmtr:'快問快答（港鐵站）',quickmtr_taipei:'快問快答',quickmtrD:'題目問一個車站，在地圖上點出來。共 {n} 題，馬上知道對錯。',quickmtrHint:'點一下車站就作答。車站太密時先放大地圖，手機也可以按住，用放大鏡對準再放手。',
     quick:'快問快答',quickD:'題目問一個地方，在地圖上點出來。共 {n} 題，馬上知道對錯。',quickD_hongkong:'題目問景點、美食或歷史，在地圖上點出是哪一區。共 {n} 題，馬上知道對錯。',quickD_japan:'題目問景點、美食或歷史，在地圖上點出是哪個都道府縣。共 {n} 題，馬上知道對錯。',quickD_taiwan:'題目問景點、美食或歷史，在地圖上點出是哪個縣市。共 {n} 題，馬上知道對錯。',quickQ:'{x}在哪裡？',quickHint:'在地圖上點一下就作答。手機上太小的地方，可以按住並用放大鏡對準再放手。',quickOk:'答對了！',quickNo:'你點的是{x}',
     more:'更多地圖製作中',moreAsk:'想玩哪裡？告訴我們',news:'最近更新',play:'開始玩',nModes:'{n} 種玩法',allMaps:'所有地圖',
@@ -485,7 +499,7 @@ const T = {
     wdS2:'護照蓋滿了印章！你也能環遊世界嗎？',wdS1:'護照蓋了 {n} 個印章，還差 {left} 個就蓋滿！',wdS0:'護照還是空白的……你能蓋更多印章嗎？',
     genS2:'全部答對！你也能拿滿分嗎？',genS1:'答對 {n} 個，還差 {left} 個！',genS0:'還有好多要學……你能比我厲害嗎？'},
   // Hong Kong: spoken Cantonese. Every key of zh is needed here too (tools/smoke-test.html checks it)
-  hk:{home:'Chizu 地圖拼圖',homeLead:'將地名放返上地圖。唔使登記，即刻玩得。',daily:'每日挑戰',dailyToday:'今日：{map}',dailyD:'每日 {n} 題，大家玩同一份，只計第一次',dailyQz:'知識題',dailyOn:'繼續挑戰 {n}/{max}',dailyErr:'載入唔到題目，請檢查網絡再試一次。',quitKeep:'答咗嘅會留低，今日之內可以繼續，不過時間會照計。',lbLate:'超過 6 個鐘或者過咗午夜先完成，今次唔計入排行榜。',dailyGo:'開始挑戰',doneToday:'今日 {pts}/{max}',next:'下一題',streak:'連續 {n} 日',myLog:'我嘅紀錄',logPlayed:'玩咗 {n} 日',logAvg:'平均 {n} 分',logBest:'最長連續 {n} 日',practice:'練習',pracMark:'練',pracGo:'練習呢一日',pracNote:'練習唔會計入排行榜同連續日數。',notPlayed:'冇玩',lbRankD:'你今日排第 {rank} 名（一共 {total} 人）',weekdays:'一,二,三,四,五,六,日',
+  hk:{home:'Chizu 地圖拼圖',homeLead:'將地名放返上地圖。唔使登記，即刻玩得。',daily:'每日挑戰',dailyToday:'今日：{map}',dailyD:'每日 {n} 題，大家玩同一份，只計第一次',waveGo:'開始！',waveEnd:'完成！',dailyQz:'知識題',dailyOn:'繼續挑戰 {n}/{max}',dailyErr:'載入唔到題目，請檢查網絡再試一次。',quitKeep:'答咗嘅會留低，今日之內可以繼續，不過時間會照計。',lbLate:'超過 6 個鐘或者過咗午夜先完成，今次唔計入排行榜。',dailyGo:'開始挑戰',doneToday:'今日 {pts}/{max}',next:'下一題',streak:'連續 {n} 日',myLog:'我嘅紀錄',logPlayed:'玩咗 {n} 日',logAvg:'平均 {n} 分',logBest:'最長連續 {n} 日',practice:'練習',pracMark:'練',pracGo:'練習呢一日',pracNote:'練習唔會計入排行榜同連續日數。',notPlayed:'冇玩',lbRankD:'你今日排第 {rank} 名（一共 {total} 人）',weekdays:'一,二,三,四,五,六,日',
     quickmtr:'快問快答（港鐵站）',quickmtr_taipei:'快問快答',quickmtrD:'題目問一個車站，喺地圖上撳返出嚟。一共 {n} 題，即刻知啱定錯。',quickmtrHint:'撳一下車站就作答。車站太密就先放大地圖，手機亦可以撳住，用放大鏡對準先放手。',
     quick:'快問快答',quickD:'題目問一個地方，喺地圖上撳返出嚟。一共 {n} 題，即刻知啱定錯。',quickD_hongkong:'題目問景點、美食或者歷史，喺地圖上撳返出係邊區。一共 {n} 題，即刻知啱定錯。',quickD_japan:'題目問景點、美食或者歷史，喺地圖上撳返出係邊個都道府縣。一共 {n} 題，即刻知啱定錯。',quickD_taiwan:'題目問景點、美食或者歷史，喺地圖上撳返出係邊個縣市。一共 {n} 題，即刻知啱定錯。',quickQ:'{x}喺邊？',quickHint:'喺地圖上撳一下就作答。手機上太細嘅地方，可以撳住，用放大鏡對準先放手。',quickOk:'啱喇！',quickNo:'你撳咗{x}',
     more:'更多地圖整緊',moreAsk:'想玩邊度？話我哋知',news:'最近更新',play:'開始玩',nModes:'{n} 種玩法',allMaps:'所有地圖',
@@ -512,7 +526,7 @@ const T = {
     usS2:'車牌到手，自駕遊出發！你都嚟挑戰？',usS1:'車牌整咗一半，仲差 {left} 個地方！',usS0:'車牌仲係空白嘅……你完唔完成到？',
     wdS2:'護照蓋滿晒印！你又環唔環遊到世界？',wdS1:'護照蓋咗 {n} 個印，仲差 {left} 個就滿！',wdS0:'護照仲係空白嘅……你可唔可以蓋多啲印？',
     genS2:'全部答啱！你又攞唔攞到滿分？',genS1:'答啱 {n} 個，仲差 {left} 個！',genS0:'仲有好多要學……你叻唔叻得過我？'},
-  ja:{home:'Chizu 地図パズル',homeLead:'名前を地図に戻そう。登録なしですぐ遊べます。',daily:'デイリーチャレンジ',dailyToday:'今日は {map}',dailyD:'毎日{n}問、みんな同じ問題。記録は最初の1回だけ',dailyQz:'クイズ',dailyOn:'続きから {n}/{max}',dailyErr:'問題を読み込めませんでした。通信環境を確認して、もう一度お試しください。',quitKeep:'ここまでの答えは保存され、今日中なら続きから遊べます。時間は止まりません。',lbLate:'6時間を過ぎたか日付が変わったため、今回はランキングに載りません。',dailyGo:'チャレンジする',doneToday:'今日 {pts}/{max}',next:'次の問題まで',streak:'{n}日連続',myLog:'マイ記録',logPlayed:'{n}日プレイ',logAvg:'平均 {n}点',logBest:'最長 {n}日連続',practice:'練習',pracMark:'練',pracGo:'この日を練習',pracNote:'練習はランキングと連続日数に入りません。',notPlayed:'未プレイ',lbRankD:'今日 {total}人中 {rank}位',weekdays:'月,火,水,木,金,土,日',
+  ja:{home:'Chizu 地図パズル',homeLead:'名前を地図に戻そう。登録なしですぐ遊べます。',daily:'デイリーチャレンジ',dailyToday:'今日は {map}',dailyD:'毎日{n}問、みんな同じ問題。記録は最初の1回だけ',waveGo:'スタート！',waveEnd:'おしまい！',dailyQz:'クイズ',dailyOn:'続きから {n}/{max}',dailyErr:'問題を読み込めませんでした。通信環境を確認して、もう一度お試しください。',quitKeep:'ここまでの答えは保存され、今日中なら続きから遊べます。時間は止まりません。',lbLate:'6時間を過ぎたか日付が変わったため、今回はランキングに載りません。',dailyGo:'チャレンジする',doneToday:'今日 {pts}/{max}',next:'次の問題まで',streak:'{n}日連続',myLog:'マイ記録',logPlayed:'{n}日プレイ',logAvg:'平均 {n}点',logBest:'最長 {n}日連続',practice:'練習',pracMark:'練',pracGo:'この日を練習',pracNote:'練習はランキングと連続日数に入りません。',notPlayed:'未プレイ',lbRankD:'今日 {total}人中 {rank}位',weekdays:'月,火,水,木,金,土,日',
     quickmtr:'一問一答（MTRの駅）',quickmtr_taipei:'一問一答',quickmtrD:'聞かれた駅を地図でタップ。全{n}問、すぐに答えがわかります。',quickmtrHint:'駅をタップして回答。駅が密集した所は地図を拡大。スマホは長押しで虫めがねが出ます。',
     quick:'一問一答',quickD:'聞かれた場所を地図でタップ。全{n}問、すぐに答えがわかります。',quickD_hongkong:'名所やグルメ、歴史の問題です。どの区かを地図でタップ。全{n}問、すぐに答えがわかります。',quickD_japan:'名所やグルメ、歴史の問題です。どの都道府県かを地図でタップ。全{n}問、すぐに答えがわかります。',quickD_taiwan:'名所やグルメ、歴史の問題です。どの県・市かを地図でタップ。全{n}問、すぐに答えがわかります。',quickQ:'{x}はどこ？',quickHint:'地図をタップして回答。スマホで小さい場所は、長押しすると虫めがねで選べます。',quickOk:'正解！',quickNo:'そこは{x}',
     more:'新しい地図を準備中',moreAsk:'遊びたい地域を教えてください',news:'最新情報',play:'あそぶ',nModes:'{n} つのモード',allMaps:'すべての地図',
@@ -539,7 +553,7 @@ const T = {
     usS2:'ナンバープレート完成、ドライブに出発！あなたも挑戦する？',usS1:'ナンバープレートは作りかけ。あと {left} か所！',usS0:'ナンバープレートはまだ真っ白…完成できる？',
     wdS2:'パスポートがスタンプでいっぱい！あなたも世界一周できる？',wdS1:'パスポートにスタンプ {n} 個。あと {left} 個でいっぱい！',wdS0:'パスポートはまだ真っ白…もっとスタンプを集められる？',
     genS2:'全問正解！あなたも満点をねらえる？',genS1:'{n} 問正解、あと {left} 問！',genS0:'まだまだ…私に勝てる？'},
-  en:{home:'Chizu map puzzles',homeLead:'Put the names back on the map. No sign-up, just play.',daily:'Daily challenge',dailyToday:'Today: {map}',dailyD:'{n} questions a day, the same for everyone. Only your first try counts',dailyQz:'Quiz',dailyOn:'Continue {n}/{max}',dailyErr:'Could not load the questions. Please check your connection and try again.',quitKeep:'Your answers are kept and you can go on later today, but the clock keeps running.',lbLate:'Finished after more than 6 hours or after midnight, so it is not on the leaderboard.',dailyGo:'Play today',doneToday:'Today {pts}/{max}',next:'Next in',streak:'{n}-day streak',myLog:'My record',logPlayed:'{n} days played',logAvg:'average {n}',logBest:'best streak {n}',practice:'Practice',pracMark:'P',pracGo:'Practice this day',pracNote:'Practice does not count for the leaderboard or your streak.',notPlayed:'Not played',lbRankD:'#{rank} of {total} today',weekdays:'M,T,W,T,F,S,S',
+  en:{home:'Chizu map puzzles',homeLead:'Put the names back on the map. No sign-up, just play.',daily:'Daily challenge',dailyToday:'Today: {map}',dailyD:'{n} questions a day, the same for everyone. Only your first try counts',waveGo:'Go!',waveEnd:'Done!',dailyQz:'Quiz',dailyOn:'Continue {n}/{max}',dailyErr:'Could not load the questions. Please check your connection and try again.',quitKeep:'Your answers are kept and you can go on later today, but the clock keeps running.',lbLate:'Finished after more than 6 hours or after midnight, so it is not on the leaderboard.',dailyGo:'Play today',doneToday:'Today {pts}/{max}',next:'Next in',streak:'{n}-day streak',myLog:'My record',logPlayed:'{n} days played',logAvg:'average {n}',logBest:'best streak {n}',practice:'Practice',pracMark:'P',pracGo:'Practice this day',pracNote:'Practice does not count for the leaderboard or your streak.',notPlayed:'Not played',lbRankD:'#{rank} of {total} today',weekdays:'M,T,W,T,F,S,S',
     quickmtr:'Quick quiz (MTR stations)',quickmtr_taipei:'Quick quiz',quickmtrD:'Tap the station you are asked for. {n} questions, and you see at once if you are right.',quickmtrHint:'Tap a station to answer. Crowded? Zoom in, or press and hold on a phone for a magnifier.',
     quick:'Quick quiz',quickD:'Tap the place you are asked for. {n} questions, and you see at once if you are right.',quickD_hongkong:'Sights, food and history: tap the right district. {n} questions, and you see at once if you are right.',quickD_japan:'Sights, food and history: tap the right prefecture. {n} questions, and you see at once if you are right.',quickD_taiwan:'Sights, food and history: tap the right county or city. {n} questions, and you see at once if you are right.',quickQ:'Find: {x}',quickHint:'Tap the map to answer. On a phone, press and hold to pick small places with a magnifier.',quickOk:'Right!',quickNo:'You tapped {x}',
     more:'More maps on the way',moreAsk:'Tell us where you’d like to play',news:'Latest update',play:'Play',nModes:'{n} ways to play',allMaps:'All maps',
@@ -1030,7 +1044,29 @@ function stars(done){
   }).join('');
   document.body.appendChild(c); setTimeout(() => c.remove(), 1700);
   // the player may have left, started again or opened the results in the meantime
-  setTimeout(() => { if (S.checked && S.res === res && $('#resVeil').hidden) done(); }, 1400);
+  setTimeout(() => { if (S.checked && S.res === res && $('#resVeil').hidden) done(); }, 1100);
+}
+
+/* ---------- the wave: it rolls over the screen before a game and before its results ---------- */
+// `mid` runs while the screen is covered, `end` when the wave is gone. Leaving the page of a game stops it (stopGame).
+let waveOff = null;
+function wave(word, mood, mid, end = () => {}){
+  const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--wave')) * 1000;
+  if (calm() || !ms){ mid(); end(); return; }
+  if (waveOff) return;
+  const w = document.createElement('div'), timers = [setTimeout(mid, ms / 2), setTimeout(() => { waveOff(); end(); }, ms)];
+  w.className = 'wave'; w.setAttribute('aria-hidden', 'true');
+  w.innerHTML = `<i></i><i></i><div class="mate ${mood}">${mateArt()}<span>${esc(t(word))}</span></div>`;
+  document.body.append(w); $('main').inert = true;
+  waveOff = () => { timers.forEach(clearTimeout); w.remove(); $('main').inert = false; waveOff = null; };
+}
+// a game with the wave before it: the clock and the leaderboard's time start when the map can be seen again
+function begin(mode, ids){
+  let keep;
+  wave('waveGo', 'y', () => keep = start(mode, ids, true), () => {
+    if (!keep){ S.t0 = Date.now(); if (dailyKeeps()) store.set('dailyNow', { ...dailyNow(), t0: S.t0 }); }
+    go();
+  });
 }
 
 /* ---------- quick quiz: a name is asked, the player taps the place, the answer shows at once ---------- */
@@ -1052,7 +1088,7 @@ function askOne(id){
 // how the character feels: the answer on show, or the score once the game is over
 function setMate(){
   let run = 0; for (let i = S.q; i >= 0 && S.placed[S.order[i]] === S.order[i]; i--) run++;
-  $('#mate').className = S.checked ? S.res.pts === S.res.max ? 's' : '' : !S.show ? '' : run > 2 ? 's' : run ? 'y' : 'n';
+  $('#mate').className = 'mate ' + (S.checked ? S.res.pts === S.res.max ? 's' : '' : !S.show ? '' : run > 2 ? 's' : run ? 'y' : 'n');
 }
 function renderQuick(){
   setMate();
@@ -1304,7 +1340,8 @@ function fixIds(){
   return [...miss, ...all.filter(id => !miss.includes(id)).sort((a, b) => far(a) - far(b)).slice(0, Math.max(0, FIX_MIN - miss.length))];
 }
 // ids: a practice round with these places of the game just played, the rest are given; no traps, no best score, no leaderboard
-function start(mode, ids){
+// wait: go() follows later, when the wave is gone. Returns the kept game of today's quiz, if there is one
+function start(mode, ids, wait){
   const all = isQuick() ? S.pool : [...S.targets, ...S.given];
   clearTimeout(quickT);
   Object.assign(S, { mode, placed: {}, typed: {}, sel: null, focus: null, checked: false, res: null, rated: '', t0: Date.now(), tEnd: 0, q: 0, show: null });
@@ -1327,9 +1364,10 @@ function start(mode, ids){
   if (mode === 'type') setFocus(S.order[0], false); else if (S.q < N()){ renderTray(); paint(); }
   clearInterval(tick); tick = setInterval(hud, 1000); hud();
   if (!keep) track((ids ? 'practice ' : 'start ') + gameName(), true);
-  lbStart();
-  if (S.q === N()) check(); // left while the last answer was shown
+  if (!wait) go();
+  return keep;
 }
+function go(){ lbStart(); if (S.q === N()) check(); } // all answered: the game was left while the last answer was shown
 const fmt = ms => { const s = Math.round(ms / 1000); return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
 const setName = k => t((k = 'set' + k) + '_' + R.id in T[lang] ? k + '_' + R.id : k); // e.g. setbasic_usa, else setbasic
 function modeTitle(mode = S.mode){ return gameTitle(mode) + (S.prac && !(mode === 'daily' && S.day !== dayOf()) ? ' · ' + t('practice') : ''); }
@@ -1374,7 +1412,7 @@ function check(){
     S.res.newBest = !prev || prev.max !== max /* the game had another length then */ || pts > prev.pts || (pts === prev.pts && S.res.time < prev.time);
     if (S.res.newBest){ b[key] = { pts, max, time: S.res.time }; store.set('best', b); }
   }
-  paint(); $('#tray').innerHTML = ''; stars(() => showRes(true)); if (!S.prac) track('finish ' + gameName(), true); lbFinish();
+  paint(); $('#tray').innerHTML = ''; stars(() => wave('waveEnd', S.res.pts === S.res.max ? 's' : 'y', () => showRes(true))); if (!S.prac) track('finish ' + gameName(), true); lbFinish();
 }
 // result of one dragged answer; rebuilt on a language change because world names follow the language
 function resItem(id){
@@ -1532,8 +1570,8 @@ $('#res').addEventListener('click', e => {
   const a = e.target.closest('[data-a]'); if (!a) return;
   const k = a.dataset.a;
   if (k === 'force'){ $('#resVeil').hidden = true; check(); }
-  else if (k === 'retry') start(S.mode);
-  else if (k === 'fix') start(S.mode, fixIds());
+  else if (k === 'retry') begin(S.mode);
+  else if (k === 'fix') begin(S.mode, fixIds());
   else if (k === 'map' || k === 'close') $('#resVeil').hidden = true; else menu();
 });
 $('#resVeil').addEventListener('click', e => { if (e.target.id === 'resVeil') $('#resVeil').hidden = true; });
@@ -1685,7 +1723,7 @@ $('#check').onclick = () => {
 };
 
 /* ---------- screens: home (all maps) and a map's menu ---------- */
-function stopGame(){ document.querySelectorAll('.conf').forEach(c => c.remove()); S.mode = ''; S.checked = false; S.targets = []; S.given = []; S.pool = []; S.show = null; S.prac = false; clearInterval(tick); clearTimeout(quickT); hud(); $('#tray').innerHTML = ''; $('#status').textContent = ''; $('#resVeil').hidden = true; }
+function stopGame(){ waveOff?.(); document.querySelectorAll('.conf').forEach(c => c.remove()); S.mode = ''; S.checked = false; S.targets = []; S.given = []; S.pool = []; S.show = null; S.prac = false; clearInterval(tick); clearTimeout(quickT); hud(); $('#tray').innerHTML = ''; $('#status').textContent = ''; $('#resVeil').hidden = true; }
 function home(){
   stopGame(); M = null; R = null; svg.innerHTML = ''; side();
   document.title = 'Chizu · ' + t('home');
@@ -1734,7 +1772,7 @@ $('#start').addEventListener('click', e => {
   const o = e.target.closest('button[data-o]');
   if (o){ opt[o.dataset.o] = o.dataset.v; store.set('opt', opt); menu(); return; }
   const l = e.target.closest('[data-lb]'); if (l){ lbOpen(l.dataset.lb); return; }
-  const s = e.target.closest('[data-start]'); if (s) start(s.dataset.start);
+  const s = e.target.closest('[data-start]'); if (s) begin(s.dataset.start);
 });
 $('#start').addEventListener('change', e => { const k = e.target.dataset.o;
   if (k === 'lenient' || k === 'landmarks'){ opt[k] = e.target.checked; store.set('opt', opt); }
@@ -1766,7 +1804,7 @@ async function openMap(id, daily){
     for (const a of R.areas){ a.en = a.en || a.romaji; byId[a.id] = a; }
     for (const p of R.points || []) byId[p.id] = p;
     if (R.lines && !R.lines.some(l => l.id === opt.line) && opt.line !== 'all') opt.line = R.lines[0].id;
-    if (daily) start('daily'); else menu();
+    if (daily) begin('daily'); else menu();
   } catch (er) {
     if (!daily) $('#start .lead').textContent = 'Could not load the map data.';
     else if (M && M.id === id){ history.replaceState(null, '', location.pathname + location.search); home(); $('#start .lead').textContent = t('dailyErr'); }
