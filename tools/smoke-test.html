@@ -727,6 +727,22 @@ async function mates(){
   check(rules.some(x => x.media && /reduced-motion/.test(x.media.mediaText) && /animation:\s*(auto ease 0s 1 normal none running )?none\s*!important/.test(x.cssText.replace(/;/g, ' ; ').replace(/\s+;/g, ';'))), 'character: no movement for players who ask for less motion');
   hurry(false);
 }
+// boats, clouds and gulls: only while playing, moving, behind the land, and never in the way of a tap
+async function seaLife(){
+  const sea = () => q('.sea'), on = () => win.getComputedStyle(sea()).display !== 'none', all = () => [...sea().children], at = () => all().map(x => x.getBoundingClientRect().left);
+  await openMenu('japan'); const menu = on(); q('[data-start="place"]').click(); await waitFor(() => q('#tray .chip'), 'tray');
+  const drag = on(), a = at(); await sleep(400); const b = at(), moving = a.length === 5 && a.every((x, i) => Math.abs(x - b[i]) > .5);
+  const under = sea().compareDocumentPosition(q('#map')) & 4 && !q('#mapg .sea') && !sea().querySelector('[tabindex],a,button');
+  // hold everything still in view: a tap there still reaches the map
+  const st = doc.createElement('style'); st.textContent = '.sea *{animation:none!important}'; doc.head.append(st); const bad = [];
+  for (const w of [360, 1024]){
+    frame.style.width = w + 'px'; await sleep(80); const m = q('.mapbox').getBoundingClientRect();
+    all().forEach((x, i) => { const c = x.firstElementChild.getBoundingClientRect(), hit = doc.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2); if (c.left < m.left || c.right > m.right || c.top < m.top || c.bottom > m.bottom || !hit || hit.closest('.sea')) bad.push(w + ' ' + i); });
+  }
+  st.remove(); frame.style.width = '1024px';
+  check(!menu && drag && moving && under, 'sea: boats, clouds and gulls move behind the map while playing, not in the menus ' + JSON.stringify({ menu, drag, moving, under: !!under }));
+  check(!bad.length, 'sea: standing still they are all inside the map, and a tap goes through them' + (bad.length ? ', but not ' + bad.join(', ') : ''));
+}
 // phone: a tap answers, moving the map does not, a long press answers with the place under the magnifier
 async function quickTouch(){
   hurry(true); const g = await quickStart('japan'), n = () => q('#prog').textContent.split('/')[0], map = q('#map'), box = () => map.getAttribute('viewBox'); await sleep(200);
@@ -842,7 +858,7 @@ async function run(){
     await leaderboard();
     await dailyMode();
     await dailyQuizMode();
-    { const was = q('#lang').value; await mates(); await load(1024); setLang(was); }
+    { const was = q('#lang').value; await mates(); await seaLife(); await load(1024); setLang(was); }
     await allMistakes();
     await quitButton();
     await tinyNames();

@@ -75,6 +75,19 @@ select.hbtn option{color:#13263a}
 <style>
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
 .mapbox{position:relative;min-height:0;overflow:hidden;background:var(--sea) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Cpath d='M0 20a20 20 0 0 1 40 0M-20 10a20 20 0 0 1 40 0M20 10a20 20 0 0 1 40 0' fill='none' stroke='%237fa7c4' stroke-opacity='.3'/%3E%3C/svg%3E")}
+/* boats, clouds and gulls between the sea and the map: land always hides them, so they never cover a place or a name.
+   Each one crosses the map in --t; --x is where it stands for players who ask for less motion */
+.sea{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none}
+.play .sea{display:block}
+.sea div{position:absolute;left:0;width:100%;animation:cross var(--t) linear var(--d) infinite}
+.sea .back{animation-direction:reverse}
+.sea svg{display:block;margin-left:var(--x);overflow:visible}
+.sea .boat svg{transform-origin:50% 100%;animation:bob 3.4s ease-in-out infinite alternate}
+.sea .gulls path{transform-box:fill-box;transform-origin:50% 100%;animation:flap .7s ease-in-out infinite alternate}
+.sea .gulls path:nth-child(2){animation-delay:-.3s}.sea .gulls path:nth-child(3){animation-delay:-.5s}
+@keyframes cross{from{transform:translateX(calc(-90px - var(--x)))}to{transform:translateX(calc(100% - var(--x)))}}
+@keyframes bob{from{transform:rotate(-4deg)}to{transform:translateY(-3px) rotate(4deg)}}
+@keyframes flap{to{transform:scaleY(.35)}}
 #map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;display:block}
 /* #mapg is the group of map shapes inside #map: the magnifier shows a copy of it, where only these names match */
 #mapg path.a{fill:var(--land);stroke:#55606a;stroke-width:.7;vector-effect:non-scaling-stroke;stroke-linejoin:round;transition:fill .15s}
@@ -106,7 +119,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
 #mapg .lmg circle{fill:#c98a35;stroke:#fff;stroke-width:1}
 #mapg .lmg .lm-w text{fill:#3a77a8;font-style:italic;letter-spacing:.12em;text-anchor:middle;stroke:none}
 #mapg .lmg .lm-x text{fill:#7d8a96;letter-spacing:.2em;text-anchor:middle}
-#mapg .inset{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+#mapg .inset{fill:var(--sea);pointer-events:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
 #map text,#mapg text{fill:#13263a;stroke:#fffdf6;stroke-width:3px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;pointer-events:none;font-weight:700}
 #map text .r{fill:#a2321f}#map text.giv .r{fill:inherit}
 #map text.badt{fill:#a2321f}
@@ -125,6 +138,13 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
       <button id="zin" type="button" aria-label="Zoom in">+</button>
       <button id="zout" type="button" aria-label="Zoom out">−</button>
       <button id="zfit" type="button" aria-label="Reset view">⤢</button>
+    </div>
+    <div class="sea" aria-hidden="true">
+      <div style="top:7%;--x:6%;--t:95s;--d:-20s"><svg width="64" height="32" viewBox="0 0 64 32" opacity=".85"><path d="M8 30a9 9 0 0 1 3-17a15 15 0 0 1 28-4a11 11 0 0 1 17 9a7 7 0 0 1 1 12z" fill="light-dark(#fff,#48688a)"/></svg></div>
+      <div class="back" style="top:44%;--x:78%;--t:120s;--d:-45s"><svg width="48" height="24" viewBox="0 0 64 32" opacity=".7"><path d="M8 30a9 9 0 0 1 3-17a15 15 0 0 1 28-4a11 11 0 0 1 17 9a7 7 0 0 1 1 12z" fill="light-dark(#fff,#48688a)"/></svg></div>
+      <div class="gulls" style="top:21%;--x:66%;--t:38s;--d:-9s"><svg width="58" height="30" viewBox="0 0 58 30" fill="none" stroke="light-dark(#4d6478,#b8cde0)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12Q8 3 13 11Q18 3 24 12"/><path d="M32 7Q37 0 41 6Q45 0 50 7"/><path d="M27 27Q32 20 36 26Q40 20 45 27"/></svg></div>
+      <div class="boat back" style="top:60%;--x:88%;--t:75s;--d:-30s"><svg width="34" height="31" viewBox="0 0 46 42"><path d="M4 28h38l-7 11H11z" fill="#2f6fb0" stroke="#16324f" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 28v-9h15v9z" fill="#fff" stroke="#16324f" stroke-width="1.5"/><path d="M20 19v-9h6v9z" fill="#d93d26" stroke="#16324f" stroke-width="1.5"/><circle cx="18.5" cy="23.5" r="1.8" fill="#16324f"/><circle cx="24.5" cy="23.5" r="1.8" fill="#16324f"/><path d="M29 7q4-5 8-1t8-1" fill="none" stroke="light-dark(#fff,#7f9ab3)" stroke-width="3" stroke-linecap="round"/></svg></div>
+      <div class="boat" style="bottom:6%;--x:10%;--t:55s;--d:-12s"><svg width="46" height="46" viewBox="0 0 46 46"><path d="M3 32h40l-7 11H10z" fill="#d93d26" stroke="#16324f" stroke-width="1.5" stroke-linejoin="round"/><path d="M23 32V3" stroke="#16324f" stroke-width="2"/><path d="M25 5q14 10 15 24H25z" fill="#fffdf8" stroke="#16324f" stroke-width="1.5" stroke-linejoin="round"/><path d="M21 10Q10 18 8 29h13z" fill="#f6c453" stroke="#16324f" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
     </div>
     <svg id="map" aria-label="Map" tabindex="-1"></svg>
     <div class="status"><span id="status"></span></div>
@@ -1318,7 +1338,7 @@ const par = s => esc(lang === 'en' ? ` (${s})` : `（${s}）`);
 const lineName = l => lang === 'en' ? l.en : l.name;
 function hud(){
   const on = !!S.mode;
-  $('main').classList.toggle('quick', isQuick());
+  $('main').classList.toggle('quick', isQuick()); $('main').classList.toggle('play', on);
   ['#lvl', '#prog', '#clock', '#check', '#quit'].forEach(s => $(s).hidden = !on);
   if (!on) return;
   $('#lvl').textContent = modeTitle();
