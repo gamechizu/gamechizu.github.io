@@ -795,8 +795,17 @@ function drawLabels(){
     if (!lines) continue;
     const w = Math.max(width(l1), width(l2)) + 4, h = lines * 16;
     if (pt){
-      const left = shown && o.x + (8 + w) / s > vb.x + vb.w / 2 + (svg.clientWidth / 2 - 60) / s; // no room on the right of the station (60: the zoom buttons)
-      cand.push({ id, x: left ? o.x - (4 + w) / s : o.x + 8 / s, y: o.y, l1, l2, lines, w: w / s, h: h / s, pt, pri: S.focus === id || shown && id === S.show.id ? 1e9 : shown ? 9e8 : given ? 1e-6 : 1 }); continue;
+      let dx = 8; let dy = 0; // px from the station: its name is on the right
+      if (shown && S.show.at?.[id]) [dx, dy] = S.show.at[id]; // once it is there, it moves with the map
+      else if (shown){
+        const x = (o.x - vb.x - vb.w / 2) * s, y = (o.y - vb.y - vb.h / 2) * s, X = svg.clientWidth / 2, Y = svg.clientHeight / 2; // from the middle of the screen
+        if (x + dx + w > X - 60){ // no room on the right (60: the zoom buttons): on the left, or for a long name above the station, else below
+          if (x - 4 - w >= 2 - X) dx = -4 - w;
+          else { dx = Math.max(Math.min(x - w / 2, X - 60 - w), 4 - X) - x; dy = y - 26 - h / 2 > -Y ? -26 : 26; }
+        }
+        if (S.show.at) S.show.at[id] = [dx, dy];
+      }
+      cand.push({ id, x: o.x + dx / s, y: o.y + dy / s, l1, l2, lines, w: w / s, h: h / s, pt, pri: S.focus === id || shown && id === S.show.id ? 1e9 : shown ? 9e8 : given ? 1e-6 : 1 }); continue;
     }
     const fits = o.w * s >= w * .85 && o.h * s >= h * .8;
     // the answer in the quick quiz always has its name, moved in from the edge of the map if needed
@@ -1229,7 +1238,7 @@ function quickTap(id){
   if (keep && keep.you.length !== S.q){ start('daily'); return; }
   const ask = S.order[S.q], ok = id === ask, o = byId[ask], [x, y] = ctrOf(ask);
   S.placed[ask] = id; S.show = { id: ask, you: id };
-  if (S.q === N() - 1) S.tEnd = Date.now(); // the time to look at the last answer does not count
+  if (S.q === N() - 1){ S.tEnd = Date.now(); lbStop(); } // the time to look at the last answer does not count
   if (keep) store.set('dailyNow', { ...keep, end: S.tEnd, you: [...keep.you, id] });
   setHot(null); renderQuick();
   // the right place is off the screen: move the map there (never otherwise, or the map would jump about)
@@ -1742,12 +1751,12 @@ function playerId(){
   if (!/^[0-9a-f-]{36}$/.test(p)){ p = crypto.randomUUID(); store.set('player', p); }
   return p;
 }
-const lbPost = (path, body) => fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
+const lbPost = (path, body, keepalive = false) => fetch(API + path, { method: 'POST', keepalive, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
 const lbBoard = (board, n, period) => fetch(`${API}/board?b=${encodeURIComponent(board)}&limit=${n}${period === 'all' ? '' : '&period=' + period}`).then(r => r.json());
 const lbTime = ms => { const s = ms / 1000; return `${s / 60 | 0}:${(s % 60).toFixed(1).padStart(4, '0')}`; };
 // a game starts: the server notes the start time, so the answer time on the board is measured there
 function lbStart(){
-  S.run = null; S.lb = null; ++lbSeq;
+  S.run = null; S.lb = null; S.stopped = false; ++lbSeq;
   if (S.prac || !ranked()) return;
   if (S.mode === 'daily' && S.day !== dayOf()) return; // practice of an earlier day is not ranked
   if (!API || !window.crypto || !crypto.randomUUID) return;
@@ -1759,11 +1768,18 @@ function lbStart(){
   S.run = lbPost('/start', { board: gameName(), player: playerId() }).then(j => j.token || null).catch(() => null);
   if (keep) S.run.then(token => { const k = dailyNow(); if (token && k && k.day === day && !k.token) store.set('dailyNow', { ...k, token }); });
 }
+// the last answer is given: the server stops the clock, so looking at that answer or typing a nickname takes no time.
+// The result waits for this; if it fails, the time simply runs until the result is sent.
+function lbStop(){
+  if (!S.lb || S.stopped) return;
+  S.stopped = true;
+  S.run = S.run.then(token => token && lbPost('/stop', { token, player: playerId() }, true /* even if the page is closed now */).catch(() => {}).then(() => token));
+}
 // results: send the score at once when the player already has a nickname, otherwise ask for one
 function lbFinish(){
   if (!S.lb) return;
   const name = store.get('name', '');
-  if (name) lbSubmit(name); else { S.lb = { state: 'form' }; lbShow(); }
+  if (name) lbSubmit(name); else { lbStop(); S.lb = { state: 'form' }; lbShow(); }
 }
 function lbSubmit(name){
   const seq = lbSeq, pts = S.res.pts;

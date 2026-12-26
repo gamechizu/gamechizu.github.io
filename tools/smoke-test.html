@@ -64,6 +64,7 @@ function fakeApi(url, o){
   // like the Worker: only the boards in worker/src/boards.json, and no score above the full score
   if (u.pathname === '/start' && !(body.board in api.boards)){ api.refused.push(body.board); r = { error: 'board' }; }
   else if (u.pathname === '/start'){ const token = 'run' + Object.keys(api.runs).length; api.runs[token] = body; r = { token }; }
+  else if (u.pathname === '/stop'){ const run = api.runs[body.token]; run.stops = (run.stops || 0) + 1; run.early = q('#check').hidden; r = { ms: 61200 }; } // early: the results are not up yet
   else if (u.pathname === '/finish'){
     const run = api.runs[body.token];
     if (!run) r = { error: 'token' };
@@ -216,6 +217,8 @@ async function leaderboard(){
   await play('taiwan', 'place');
   check(q('#res .lbForm') && Object.values(api.runs).some(r => r.board === 'taiwan/place' && /^[0-9a-f-]{36}$/.test(r.player)),
     'leaderboard: game start is sent with the board and a player ID; first results ask for a nickname');
+  const last = () => Object.values(api.runs).at(-1), sent = api.finished.length; await waitFor(() => last().stops, 'clock stopped');
+  check(api.finished.length === sent, 'leaderboard: the clock stops before the nickname is typed');
   const send = name => { const f = q('#res .lbForm'); f.n.value = name; f.requestSubmit(); };
   send('bad name');
   await waitFor(() => q('#res .lbErr'), 'nickname refused');
@@ -232,7 +235,7 @@ async function leaderboard(){
   for (let guard = 0; guard < 100; guard++){ const chip = q('#tray .chip'); if (!chip) break; chip.click(); tap(target(chip.dataset.tok)); }
   q('#check').click();
   await waitFor(() => q('#res .lbList li.me'), 'second result sent');
-  check(api.finished.length === n + 1 && !q('#res .lbForm'), 'leaderboard: with a saved nickname the next result is sent by itself');
+  check(api.finished.length === n + 1 && !q('#res .lbForm') && !last().stops && Object.values(api.runs).every(r => !(r.stops > 1)), 'leaderboard: with a saved nickname the next result is sent by itself');
   await openMenu('taiwan');
   q('[data-lb="place"]').click();
   await waitFor(() => q('#res .lbList li'), 'menu leaderboard');
@@ -587,6 +590,7 @@ async function quickQuiz(map, set, mode = 'quick'){
   // ranked on its own board, whose full score is the number of questions
   const board = key.replace(map + '-', map + '/').replace(set ? new RegExp('-' + set + '$') : /$^/, '/' + set), run = Object.values(api.runs).at(-1);
   r.ranked = !!q('#res .lb') && Object.keys(api.runs).length === runs + 1 && run.board === board && api.boards[board] === total;
+  r.clock = run.stops === 1 && run.early; // stopped at the last answer, not after it was shown
   q('#res [data-a="fix"].pri').click(); await waitFor(() => q('#prog').textContent === '0/4', name + ' practice');
   r.practice = count('#map text.giv') === g.pool.length - 4 && open().length === 4;
   let again = !g.item;
@@ -717,7 +721,7 @@ async function dailyQuizMode(){
   check(other.join() === ten.join(), 'daily quiz: the same questions in the same order for everyone; a result after more than 6 hours is explained');
   // earlier days are practice: always the same, not kept, not ranked. The next day of a map brings other questions
   wipe(); await fresh('2027-01-02'); const n0 = runs(), days = {};
-  for (const [d, m] of [[TW, 'taiwan'], ['2026-12-29', 'japan'], ['2026-12-31', 'hongkong'], ['2027-01-01', 'taiwan']]){ win.location.hash = 'daily/' + d; await waitFor(() => q('#tray .ask'), d); days[d] = await play(m, 0, 10); await results(); win.location.hash = ''; await waitFor(() => q('#start .daily'), 'home'); }
+  for (const [d, m] of [[TW, 'taiwan'], ['2026-12-29', 'japan'], ['2026-12-31', 'hongkong'], ['2027-01-01', 'taiwan']]){ win.location.hash = 'daily/' + d; await waitFor(() => q('#tray .ask'), d); days[d] = await play(m, 0, 10); await results(); win.location.hash = ''; await waitFor(() => q('#start .daily') && !q('#startVeil').hidden, 'home'); }
   check(days[TW].join() === ten.join() && Object.values(days).every(x => new Set(x).size === 10) && !days['2027-01-01'].some(id => ten.includes(id)) && !now() && runs() === n0, 'daily quiz: earlier days in Japan, Taiwan and Hong Kong can be practised; the next Taiwan day has new questions');
   // days before the start keep their names to drag, also on a map with questions
   win.location.hash = 'daily/2026-12-24'; await waitFor(() => q('#tray .chip'), 'names'); check(doc.querySelectorAll('#tray .chip').length === 10 && !q('#tray .ask'), 'daily quiz: days before the start still have names to drag');
@@ -855,6 +859,9 @@ async function quickTouch(){
   const v1 = box(); let still = true;
   for (let i = 0; i < QN; i++){ const no = [m.pool[0], m.pool.at(-1), ...m.pool].find(x => x !== m.asked()[0] && isTarget(x)); tap(target(no)); look(); if (box() !== v1) still = false; if (i < QN - 1) await m.next(i + 1); }
   await waitFor(() => !q('#check').hidden, 'end'); setLang('ja');
+  // the longest name: no room for it on either side of its station
+  setLang('en'); const long = (await fetch('../taipei.json').then(r => r.json())).points.find(p => p.en === 'Chiang Kai-Shek Memorial Hall').id; await quickStart('taipei', 'R', 'quickmtr'); tap(target(long)); look();
+  const has = [...doc.querySelectorAll('#map text')].some(x => x.textContent.startsWith('Chiang')); if (!has) cut.push('no name for the longest station'); setLang('ja');
   // a tap on a station that is grey already is nothing, not the station next to it
   const k = await quickStart('hongkong', 'EAL', 'quickmtr'), done = k.asked()[0]; tap(target(done)); await k.next(1); tap(target(done));
   check(n() === '1' && !isTarget(done), 'quick quiz: a tap on a station answered before does not count');

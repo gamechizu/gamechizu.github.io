@@ -38,6 +38,18 @@ const s2 = await call('/start', { board: B, player: A });
 check((await call('/finish', { token: s2.token, player: C, name: 'Mika', pts: 22 })).error === 'token', "another player cannot finish someone else's run");
 check((await call('/finish', { token: s2.token, player: A, name: 'Mika', pts: 23 })).error === 'score', 'a score above the full score is refused');
 
+// the clock stops at the last answer: typing a nickname afterwards takes no time on the board
+const N = crypto.randomUUID(), st = async (token, player = N) => call('/stop', { token, player });
+const s3 = await call('/start', { board: B, player: N }); await sleep(300);
+const p1 = await st(s3.token); await sleep(1200);
+const p2 = await st(s3.token), n0 = await call('/finish', { token: s3.token, player: N, name: 'fuck', pts: 5 }), n1 = await call('/finish', { token: s3.token, player: N, name: 'Nana', pts: 5 });
+check(p1.ms >= 300 && p1.ms < 1200 && p2.ms === p1.ms && n0.error === 'name_bad' && n1.ms === p1.ms && n1.best.ms === p1.ms && n1.improved, `stop: the time until the nickname is sent does not count (${n1.ms} ms)`);
+check((await st(s3.token)).error === 'used' && (await call('/finish', { token: s3.token, player: N, name: 'Nana', pts: 22 })).error === 'used', 'stop: a saved run can be neither stopped nor finished again');
+const s4 = await call('/start', { board: B, player: N }), theirs = await st(s4.token, A);
+await call('/finish', { token: s4.token, player: N, name: 'fuck', pts: 6 }); await sleep(1200);
+const n2 = await call('/finish', { token: s4.token, player: N, name: 'Nana', pts: 6 });
+check(theirs.error === 'token' && n2.ms < 1200, `stop: nobody else can stop a run, and a refused nickname stops it too (${n2.ms} ms)`);
+
 const a2 = await play(A, 'Mika', 10);
 check(!a2.improved && a2.best.pts === 18, 'a worse result does not replace the best');
 const c1 = await play(C, 'Mika', 20);
@@ -72,7 +84,7 @@ check((await call('/admin/delete', { tag: a1.best.tag }, { Authorization: 'Beare
 if (KEY) {
   const d = await call('/admin/delete', { tag: a1.best.tag, name: 'Mika2' }, { Authorization: 'Bearer ' + KEY });
   check(d.deleted >= 1, `admin: delete by tag and name (${d.deleted} rows)`);
-  await call('/admin/delete', { tag: c1.best.tag }, { Authorization: 'Bearer ' + KEY });
+  for (const x of [c1, n1]) await call('/admin/delete', { tag: x.best.tag }, { Authorization: 'Bearer ' + KEY });
   const left = (await call('/board?b=' + encodeURIComponent(B) + '&limit=100&period=month')).rows;
   check(!left.some(r => r.tag === a1.best.tag || r.tag === c1.best.tag), 'admin: deleted players leave the month board too');
 } else console.log('SKIP admin delete: no ADMIN_KEY in .dev.vars');

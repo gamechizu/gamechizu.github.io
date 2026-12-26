@@ -2,7 +2,7 @@
 
 The game itself stays a static site. Only the leaderboard runs on Cloudflare:
 a Worker (`src/index.js`) with a D1 (SQLite) database. Free plan limits (100,000 requests
-and 100,000 row writes a day, 5 GB) are far above what the game needs: a game uses 3–4 requests.
+and 100,000 row writes a day, 5 GB) are far above what the game needs: a game uses 3–5 requests.
 
 What is stored, and shown in public: nickname, a 4-character tag, score, answer time.
 Also stored, never shown: a random player ID made by the player's browser. No IP addresses or
@@ -20,7 +20,9 @@ other personal data are stored.
 
 ## How it works
 - **Game starts** → `POST /start`. The server stores the start time and gives back a one-time token.
-- **Game ends** → `POST /finish`. Answer time = now − start time, measured by the server.
+- **Last answer** → `POST /stop`. The clock stops, so the time to look at that answer or to type a nickname
+  does not count. A player who already has a nickname skips this in games that are sent at once (all but the quick quiz).
+- **Result** → `POST /finish`. Answer time = stop time (or now) − start time, measured by the server.
   The server keeps only the player's best (higher score, or the same score in less time) and
   answers with the rank.
 - **Today, this week and this month**: `day_scores` keeps each player's best per day; `/board?period=day`,
@@ -48,7 +50,7 @@ Create `.dev.vars` with the two lines shown in the table above.
 ## Testing locally
 ```sh
 npm run dev        # Worker on http://localhost:8787 (local database, nothing goes to Cloudflare)
-npm test           # in a second terminal: 43 checks, removes its own rows at the end
+npm test           # in a second terminal: 46 checks, removes its own rows at the end
 ```
 
 ## Going live (first time)

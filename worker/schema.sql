@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS runs (
   board      TEXT NOT NULL,
   player     TEXT NOT NULL,
   started_at INTEGER NOT NULL,          -- ms since 1970
-  used       INTEGER NOT NULL DEFAULT 0
+  used       INTEGER NOT NULL DEFAULT 0 -- 0: being played, 1: result saved, below 0: over but not saved yet, minus the answer time in ms
 );
 CREATE INDEX IF NOT EXISTS runs_started ON runs (started_at);
 

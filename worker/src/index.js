@@ -1,5 +1,6 @@
 // Chizu leaderboard API: a Cloudflare Worker with a D1 database. See ../README.md.
 //   POST /start         {board, player}             -> {token}        (when a game starts)
+//   POST /stop          {token, player}             -> {ms}           (the last answer is given: the clock stops)
 //   POST /finish        {token, player, name, pts}  -> {best, rank, total, ms, improved, day, week, month: {rank, total}}
 //   GET  /board?b=<board>[&limit=50][&period=day|week|month] -> {board, max, rows: [{name, tag, pts, max, ms}]}  (no period: all time)
 // The daily challenge (board "daily") counts only each player's first result of the day, and has only
@@ -30,6 +31,7 @@ export default {
         const body = await req.json().catch(() => null);
         if (!body || typeof body !== 'object') r = { error: 'bad_request' };
         else if (url.pathname === '/start') r = await start(body, env);
+        else if (url.pathname === '/stop') r = await stop(body, env);
         else if (url.pathname === '/finish') r = await finish(body, env);
         else if (url.pathname === '/admin/delete') r = await adminDelete(req, body, env);
       }
@@ -85,15 +87,31 @@ async function start({ board, player }, env) {
   return { token };
 }
 
+// The game is over, but its result comes later: the player may still have to type a nickname.
+// runs.used keeps the answer time as a negative number until then (see schema.sql); only the first stop counts.
+async function stopClock(run, env) {
+  if (run.used < 0) return -run.used;
+  const ms = Math.max(1, Date.now() - run.started_at);
+  await env.DB.prepare('UPDATE runs SET used = ?1 WHERE token = ?2 AND used = 0').bind(-ms, run.token).run();
+  return ms;
+}
+
+async function stop({ token, player }, env) {
+  const run = await env.DB.prepare('SELECT * FROM runs WHERE token = ?1').bind(String(token || '')).first();
+  if (!run || run.player !== player) return { error: 'token' };
+  if (run.used > 0) return { error: 'used' };
+  return { ms: await stopClock(run, env) };
+}
+
 async function finish({ token, player, name, pts }, env) {
   const run = await env.DB.prepare('SELECT * FROM runs WHERE token = ?1').bind(String(token || '')).first();
   if (!run || run.player !== player) return { error: 'token' };
-  if (run.used) return { error: 'used' };
-  const now = Date.now(), ms = now - run.started_at, max = BOARDS[run.board];
-  if (ms > MAX_RUN_MS) return { error: 'expired' };
+  if (run.used > 0) return { error: 'used' };
+  const now = Date.now(), ms = run.used < 0 ? -run.used : now - run.started_at, max = BOARDS[run.board];
+  if (now - run.started_at > MAX_RUN_MS) return { error: 'expired' };
   if (!Number.isInteger(pts) || pts < 0 || pts > max) return { error: 'score' };
   const nm = cleanName(name);
-  if (nm.error) return nm;
+  if (nm.error) { await stopClock(run, env); return nm; } // the time to think of another name does not count
   const tag = await tagOf(player, env);
   if (run.board === DAILY) return finishDaily(run, player, nm.name, tag, pts, max, ms, now, env);
   await env.DB.batch([
