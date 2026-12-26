@@ -61,10 +61,13 @@ let api;
 function fakeApi(url, o){
   const u = new URL(url), body = o && o.body ? JSON.parse(o.body) : {};
   let r;
-  if (u.pathname === '/start'){ const token = 'run' + Object.keys(api.runs).length; api.runs[token] = body; r = { token }; }
+  // like the Worker: only the boards in worker/src/boards.json, and no score above the full score
+  if (u.pathname === '/start' && !(body.board in api.boards)){ api.refused.push(body.board); r = { error: 'board' }; }
+  else if (u.pathname === '/start'){ const token = 'run' + Object.keys(api.runs).length; api.runs[token] = body; r = { token }; }
   else if (u.pathname === '/finish'){
     const run = api.runs[body.token];
     if (!run) r = { error: 'token' };
+    else if (body.pts > api.boards[run.board]){ api.refused.push(run.board + ' ' + body.pts); r = { error: 'score' }; }
     else if (api.late) r = { error: 'expired' };
     else if (/bad/i.test(body.name)) r = { error: 'name_bad' };
     else { const best = { name: body.name, tag: 'AB12', pts: body.pts, max: body.pts, ms: 61200 }; api.scores[run.board] = best; api.finished.push(run.board);
@@ -73,8 +76,11 @@ function fakeApi(url, o){
   return win.Promise.resolve(new win.Response(JSON.stringify(r), { headers: { 'Content-Type': 'application/json' } }));
 }
 const q = s => doc.querySelector(s);
+// where the names of a quiz file show, a place is tapped on its name: the middle of its box may lie on another place or its name
+const nameOn = id => { const i = q('#znames').hidden ? -1 : [...doc.querySelectorAll('#mapg path.a')].findIndex(p => p.dataset.id === id); return i >= 0 && doc.querySelectorAll('#map > g:not(#mapg) > text')[i]; };
 function tap(el){
-  const b = el.getBoundingClientRect(), o = { bubbles: true, pointerId: 7, pointerType: 'mouse', clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 };
+  const name = nameOn(el.dataset.id);
+  const b = (name && name.textContent ? name : el).getBoundingClientRect(), o = { bubbles: true, pointerId: 7, pointerType: 'mouse', clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 };
   el.dispatchEvent(new win.PointerEvent('pointerdown', o)); el.dispatchEvent(new win.PointerEvent('pointerup', o));
 }
 // a finger drag from one point to another, after holding still for `hold` ms
@@ -562,7 +568,7 @@ async function quickQuiz(map, set, mode = 'quick'){
   // a best score of a time when the quiz had another length does not count any more
   win.localStorage.setItem('chizu-best', JSON.stringify({ [key]: { pts: 99, max: 99, time: 1 } })); hurry(true);
   const g = await quickStart(map, set, mode), open = () => g.pool.filter(isTarget), r = {}, total = Math.min(g.item ? QZN : QN, g.pool.length);
-  r.start = q('#prog').textContent === '0/' + total && q('#check').hidden && !count('#tray .chip') && ![...doc.querySelectorAll('#map > g:not(#mapg) text')].some(x => x.textContent) && open().length === g.pool.length;
+  r.start = q('#prog').textContent === '0/' + total && q('#check').hidden && !count('#tray .chip') && [...doc.querySelectorAll('#map > g:not(#mapg) text')].filter(x => x.textContent).length === (g.item ? g.pool.length : 0) && open().length === g.pool.length;
   r.one = r.grey = r.wrong = true; let lv = 0, missed = '';
   for (let i = 0; i < total; i++){
     const [id, twice] = g.asked(); if (!id || twice) r.one = false;
@@ -578,17 +584,19 @@ async function quickQuiz(map, set, mode = 'quick'){
   const best = store()[key];
   r.result = q('#res .big').textContent.replace(/\s/g, '') === `${total - 1}/${total}` && count('#res .sq i') === total && count('#res .sq i.x') === 1 && count('#res .wrong li') === 1 && best && best.pts === total - 1 && best.max === total;
   if (g.item) r.question = q('#res .wrong li').textContent.startsWith(missed);
-  r.unranked = !q('#res .lb') && Object.keys(api.runs).length === runs;
+  // ranked on its own board, whose full score is the number of questions
+  const board = key.replace(map + '-', map + '/').replace(set ? new RegExp('-' + set + '$') : /$^/, '/' + set), run = Object.values(api.runs).at(-1);
+  r.ranked = !!q('#res .lb') && Object.keys(api.runs).length === runs + 1 && run.board === board && api.boards[board] === total;
   q('#res [data-a="fix"].pri').click(); await waitFor(() => q('#prog').textContent === '0/4', name + ' practice');
   r.practice = count('#map text.giv') === g.pool.length - 4 && open().length === 4;
   let again = !g.item;
   for (let i = 0; i < 4; i++){ if (g.item && q('#tray .ask').textContent === missed) again = true; tap(target(g.asked()[0])); if (i < 3){ await g.next(i + 1); if (open().length !== 4) r.practice = false; } }
   await waitFor(() => !q('#check').hidden, name + ' practice end'); if (q('#resVeil').hidden) q('#check').click(); await waitFor(() => q('#res .big'), name + ' practice results');
   r.again = again; // practising asks the missed question again
-  r.kept = !q('#res [data-a="fix"]') && store()[key].pts === total - 1 && Object.keys(api.runs).length === runs;
+  r.kept = !q('#res [data-a="fix"]') && store()[key].pts === total - 1 && !q('#res .lb') && Object.keys(api.runs).length === runs + 1;
   hurry(false);
   const bad = Object.keys(r).filter(k => !r[k]);
-  check(!bad.length, name + `: ${total} questions, one wrong,` + ' then practice; best score kept, no leaderboard' + (bad.length ? ', but not: ' + bad.join(', ') : ''));
+  check(!bad.length, name + `: ${total} questions, one wrong,` + ' ranked; then practice, not ranked; best score kept' + (bad.length ? ', but not: ' + bad.join(', ') : ''));
 }
 // the questions about a map: the file, how they are drawn, the size on a phone, and the game without the file
 async function mapQuiz(map){
@@ -616,14 +624,39 @@ async function mapQuiz(map){
   ask.textContent = was; check(!tall.length && h > 380 && q('#map').clientHeight === h, `${name}: every question fits two lines on a phone (map ${h}px)` + (tall.length ? ', but not ' + tall.join(', ') : ''));
   // the file is missing: the quiz asks for the names, as on the other maps
   await load(1024); const f = win.fetch; win.fetch = (u, o) => String(u).includes(map + '-quiz') ? Promise.reject(new TypeError('offline')) : f(u, o);
-  const g = await quickStart(map); check(!q('#tray .ask.two') && g.asked().length === 1 && !g.item() && q('#prog').textContent === '0/' + QN, `${name}: without its file the quick quiz asks for ${QN} names`);
+  const n = Object.keys(api.runs).length, g = await quickStart(map); check(n === Object.keys(api.runs).length && !q('#tray .ask.two') && g.asked().length === 1 && !g.item() && q('#prog').textContent === '0/' + QN, `${name}: without its file the quick quiz asks for ${QN} names, without a leaderboard`);
   await load(1024);
 }
+// the names on a map with a quiz file, wide and on a phone: all of them, inside the map; a tap on a name or on the middle of a
+// place answers that place; the names move with the map; the button hides them
+async function quizNames(){
+  const opt = () => JSON.parse(win.localStorage.getItem('chizu-opt') || '{}'), bad = [], stuck = [], was = q('#lang').value;
+  const names = () => [...doc.querySelectorAll('#map > g:not(#mapg) > text')].map((x, i) => ({ x, id: doc.querySelectorAll('#mapg path[data-id]')[i].dataset.id })).filter(o => o.x.textContent);
+  const hot = (x, y) => { const e = doc.elementFromPoint(x, y); e.dispatchEvent(new win.PointerEvent('pointermove', { bubbles: true, pointerId: 9, pointerType: 'mouse', clientX: x, clientY: y })); const h = q('#mapg .hot'); return h && h.dataset.id; };
+  for (const w of [1024, 375]) for (const map of QUIZ) for (const style of ['native', 'en']){
+    frame.style.width = w + 'px'; await openMenu(map); q(`[data-o="nameStyle"][data-v="${style}"]`).click();
+    const areas = (await fetch(`../${map}.json`).then(r => r.json())).areas, g = await quickStart(map); await sleep(80);
+    const at = `${map} ${style} ${w}px: `, b = q('#map').getBoundingClientRect(), m = q('#map').getScreenCTM(), all = names();
+    if (all.length !== areas.length) bad.push(at + all.length + ' names');
+    for (const { x, id } of all){ const c = x.getBoundingClientRect(); if (c.left < b.left || c.right > b.right || c.top < b.top || c.bottom > b.bottom) bad.push(at + x.textContent + ' cut off'); if (hot(...middle(x)) !== id) bad.push(at + 'name of ' + x.textContent + ' (' + hot(...middle(x)) + ')'); }
+    for (const a of areas) if (hot(a.lx * m.a + m.e, a.ly * m.d + m.f) !== a.id) bad.push(at + 'middle of ' + a.en + ' (' + hot(a.lx * m.a + m.e, a.ly * m.d + m.f) + ')');
+    // moved until places leave the screen on the left, then on the right: every name keeps its distance to its place
+    const from = () => names().map(o => { const c = middle(o.x), p = middle(target(o.id)); return [c[0] - p[0], c[1] - p[1]]; }), was = from(), v = q('#map').getAttribute('viewBox');
+    for (const d of [-w * .3, w * .5]){ const y = b.top + 20; await swipe(q('#map'), [w * .4, y], [w * .4 + d, y + 30]); const now = from(); if (now.length !== was.length || now.some((p, i) => Math.hypot(p[0] - was[i][0], p[1] - was[i][1]) > 1)) stuck.push(at.slice(0, -2)); }
+    if (q('#map').getAttribute('viewBox') === v || q('#prog').textContent[0] !== '0') stuck.push(at + 'the map did not move');
+  }
+  check(!bad.length, 'quiz names: all on the map, and a tap on a name or on the middle of a place means that place' + (bad.length ? ', but not ' + bad.join(', ') : ''));
+  check(!stuck.length, 'quiz names: they move with the map' + (stuck.length ? ', but not ' + stuck.join(', ') : ''));
+  const b = q('#znames'), on = opt().names !== false && b.getAttribute('aria-pressed') === 'true'; b.click(); const off = opt().names === false && b.getAttribute('aria-pressed') === 'false' && !names().length; b.click();
+  const back = names().length; await openMenu('japan'); q('[data-start="place"]').click(); await waitFor(() => q('#tray .chip'), 'tray');
+  check(on && off && back && b.hidden, 'quiz names: the button hides them and brings them back, and is there only in the quiz');
+  await openMenu('japan'); q('[data-o="nameStyle"][data-v="native"]').click(); frame.style.width = '1024px'; setLang(was);
+}
 async function quickMore(){
-  // the menu: first in the list, without a leaderboard; Hong Kong has one for the districts and one for the stations
+  // the menu: first in the list, with a leaderboard; Hong Kong has one for the districts and one for the stations
   await openMenu('japan'); const cards = [...doc.querySelectorAll('#start [data-start]')].map(b => b.dataset.start), lb = [...doc.querySelectorAll('#start [data-lb]')].map(b => b.dataset.lb);
   const list = async m => { await openMenu(m); return [...doc.querySelectorAll('#start [data-start]')].map(b => b.dataset.start).join(); }, hk = await list('hongkong'), hkLb = doc.querySelectorAll('#start [data-lb]').length, tp = await list('taipei');
-  check(cards[0] === 'quick' && cards.length === 5 && lb.length === 4 && !lb.includes('quick') && hk === 'quick,place,quickmtr,mtr' && hkLb === 2 && tp === 'quickmtr,mtr', 'quick quiz: first in the menu, for areas and for stations, no leaderboard');
+  check(cards[0] === 'quick' && cards.length === 5 && lb.length === 5 && lb[0] === 'quick' && hk === 'quick,place,quickmtr,mtr' && hkLb === 4 && tp === 'quickmtr,mtr', 'quick quiz: first in the menu, for areas and for stations, each with a leaderboard');
   // real speed: a right answer goes on after 0.8 s, a wrong one after 2 s
   const g = await quickStart('japan'), wait = async (id, n) => { const t0 = Date.now(); tap(target(id)); await g.next(n); return Date.now() - t0; };
   const a = await wait(g.asked()[0], 1), b = await wait(g.pool.find(id => id !== g.asked()[0] && isTarget(id)), 2);
@@ -758,7 +791,7 @@ async function clips(){
       const id = g.asked()[0], p = g.item().p, no = i % 3 === 2 && g.pool.find(x => x !== id && isTarget(x)), tag = [map, w, id].join(' ');
       if (all().length) early.push(tag);
       tap(target(no || id)); const c = all(); if (c.length !== 1 || c[0].dataset.p !== p){ wrong.push(tag); continue; }
-      const a = c[0].getBoundingClientRect(), m = q('.mapbox').getBoundingClientRect(), names = [...doc.querySelectorAll('#map > g:not(#mapg) text:not(.giv)')].filter(x => x.textContent), hit = doc.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2);
+      const a = c[0].getBoundingClientRect(), m = q('.mapbox').getBoundingClientRect(), names = [id, no || id].map(nameOn).filter(x => x.textContent), hit = doc.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2);
       const on = b => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
       if (a.left < m.left || a.right > m.right || a.top < m.top || a.bottom > m.bottom || on(q('.zoom').getBoundingClientRect()) || !names.length || names.some(x => on(x.getBoundingClientRect())) || !hit || hit.closest('.clip')) place.push(tag);
       if (i < QZN - 1) await g.next(i + 1); else { await waitFor(() => !q('#check').hidden, 'end'); if (all().length) early.push(tag + ' after the end'); }
@@ -766,7 +799,7 @@ async function clips(){
   }
   st.remove(); frame.style.width = '1024px';
   check(!early.length && !wrong.length, 'pictures: the right one comes with the answer, right or wrong, and is gone before the next question' + (early.length || wrong.length ? ', but not ' + [...early, ...wrong].join(', ') : ''));
-  check(!place.length, 'pictures: inside the map, clear of the names and the zoom buttons, and never tapped' + (place.length ? ', but not ' + place.join(', ') : ''));
+  check(!place.length, 'pictures: inside the map, clear of the names of the answer and of the place tapped and the zoom buttons, and never tapped' + (place.length ? ', but not ' + place.join(', ') : ''));
   const g = await quickStart('usa', 'basic'); tap(target(g.asked()[0])); check(!all().length, 'pictures: none for questions about names'); hurry(false);
 }
 // the wave before a game and before its results: it takes no time from the player, and leaving stops it
@@ -855,17 +888,18 @@ async function keyboard(){
   check(doc.activeElement.dataset.id === '12', `keyboard: Tokyo + ArrowRight focuses Chiba (got ${doc.activeElement.dataset.id})`);
   key('Enter');
   check(q('#prog').textContent.startsWith('1/'), 'keyboard: Enter places the selected name');
-  const order = [...doc.querySelectorAll('.zoom button, #map [tabindex="0"], #tray .chip')].map(e => e.closest('.zoom') ? 'zoom' : e.closest('#map') ? 'map' : 'tray');
+  const order = [...doc.querySelectorAll('.zoom button:not([hidden]), #map [tabindex="0"], #tray .chip')].map(e => e.closest('.zoom') ? 'zoom' : e.closest('#map') ? 'map' : 'tray');
   check(order.indexOf('map') === 3 && order[4] === 'tray', 'keyboard: tab order is zoom buttons, map, tray');
 }
 
 async function run(){
   $('#run').disabled = true; log.innerHTML = ''; $('#sum').textContent = 'running...'; $('#sum').className = '';
-  errors = []; pass = 0; fail = 0; api = { runs: {}, scores: {}, finished: [], asked: [] };
+  errors = []; pass = 0; fail = 0; api = { runs: {}, scores: {}, finished: [], asked: [], refused: [] };
   // keep the player's own settings and best scores
   const saved = {};
   try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.startsWith('chizu-')) saved[k] = localStorage.getItem(k); } } catch (er) {}
   try {
+    api.boards = await fetch('../worker/src/boards.json').then(r => r.json());
     const jp = await fetch('../japan.json').then(r => r.json());
     [QN, QZN] = (await fetch('../index.html').then(r => r.text())).match(/const QUICK_N = (\d+), QUIZ_N = (\d+)/).slice(1).map(Number);
     await load(1024);
@@ -888,6 +922,7 @@ async function run(){
     await quickQuiz('japan'); await quickQuiz('taiwan'); await quickQuiz('hongkong'); await quickQuiz('usa', 'basic'); await quickQuiz('world', 'expert');
     await quickQuiz('hongkong', 'SIL', 'quickmtr'); await quickQuiz('hongkong', 'all', 'quickmtr'); await quickQuiz('taipei', 'BL', 'quickmtr');
     for (const m of QUIZ) await mapQuiz(m);
+    await quizNames();
     await quickMore();
     await play('japan', 'reading');
     await play('japan', 'type', null, jp);
@@ -921,6 +956,7 @@ async function run(){
     await chineseNames();
     await allTexts();
     await keyboard();
+    check(!api.refused.length, 'leaderboard: the Worker has a board for every game played' + (api.refused.length ? ', but not for ' + [...new Set(api.refused)].join(', ') : ''));
     const ext = win.performance.getEntriesByType('resource').map(e => e.name).filter(u => !u.startsWith(win.location.origin));
     check(!ext.length, 'no requests to other servers' + (ext.length ? ': ' + ext.join(', ') : ''));
 

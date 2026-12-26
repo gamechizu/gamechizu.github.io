@@ -474,8 +474,8 @@ const MAPS = [
     credit: { zh: '地圖資料：美國人口普查局（公有領域）', ja: '地図データ：アメリカ合衆国国勢調査局（パブリックドメイン）', en: 'Map data: U.S. Census Bureau (public domain)' } },
 ];
 // The quick quiz comes first in the menu of every map with areas ('quick'), and before the stations ('quickmtr'). It is not in
-// `modes` because it has no leaderboard (worker/make-boards.mjs makes one for each of those): its questions are random,
-// so scores cannot be compared.
+// `modes`, which lists only the games that ask every place. It has leaderboards too: worker/make-boards.mjs adds them by the same
+// rule. Its questions are random, so a board compares each player's best result, not the same questions.
 const modesOf = m => m.modes.flatMap((x, i) => x === 'mtr' ? ['quickmtr', x] : i ? [x] : ['quick', x]);
 const T = {
   zh:{home:'Chizu 地圖拼圖',homeLead:'把名稱放回地圖上。不用註冊，打開就能玩。',daily:'每日挑戰',dailyToday:'今天：{map}',dailyD:'每天 {n} 題，大家同一題，只算第一次',waveGo:'開始！',waveEnd:'完成！',dailyQz:'知識題',dailyOn:'繼續挑戰 {n}/{max}',dailyErr:'題目載入失敗，請檢查網路後再試一次。',quitKeep:'答過的會保留，今天之內可以繼續，但時間會一直算。',lbLate:'超過 6 小時或過了午夜才完成，這次不列入排行榜。',dailyGo:'開始挑戰',doneToday:'今天 {pts}/{max}',next:'下一題',streak:'連續 {n} 天',myLog:'我的紀錄',logPlayed:'玩了 {n} 天',logAvg:'平均 {n} 分',logBest:'最長連續 {n} 天',practice:'練習',pracMark:'練',pracGo:'練習這一天',pracNote:'練習不會算進排行榜和連續天數。',notPlayed:'沒有玩',lbRankD:'你今天排第 {rank} 名（共 {total} 人）',weekdays:'一,二,三,四,五,六,日',
@@ -800,14 +800,17 @@ function drawLabels(){
     }
     const fits = o.w * s >= w * .85 && o.h * s >= h * .8;
     // the answer in the quick quiz always has its name, moved in from the edge of the map if needed
-    const half = Math.max(0, svg.clientWidth / 2 - w / 2 - 4) / s, mid = vb.x + vb.w / 2;
-    // so do all names of a quiz file, as long as the middle of their place is on the screen
-    const halfY = Math.max(0, svg.clientHeight / 2 - h / 2 - 2) / s, midY = vb.y + vb.h / 2, inX = x => Math.abs(x - mid) <= half, inY = y => Math.abs(y - midY) <= halfY;
-    const edge = hasQuiz() && !shown && Math.abs(o.lx - mid) * s <= svg.clientWidth / 2 && Math.abs(o.ly - midY) * s <= svg.clientHeight / 2;
-    const lx = shown || edge ? Math.min(Math.max(o.lx, mid - half), mid + half) : o.lx, ly = edge ? Math.min(Math.max(o.ly, midY - halfY), midY + halfY) : o.ly - dy;
+    const near = (v, mid, half) => Math.min(Math.max(v, mid - half), mid + half);
+    let lx = shown ? near(o.lx, vb.x + vb.w / 2, Math.max(0, svg.clientWidth / 2 - w / 2 - 4) / s) : o.lx, ly = o.ly - dy;
+    if (shown && S.show.at) lx = S.show.at[id] ??= lx; // once it is there, it moves with the map
+    // the names of a quiz file stay inside what the screen shows of the whole map before it is zoomed or moved. This does not
+    // depend on where the map is now, so while the map is moved every name moves with its place
+    const rest = hasQuiz() && !shown, s0 = Math.min(svg.clientWidth / R.w, svg.clientHeight / R.h) || 1;
+    const maxX = Math.max(0, svg.clientWidth / 2 / s0 - (w / 2 + 4) / s), maxY = Math.max(0, svg.clientHeight / 2 / s0 - (h / 2 + 2) / s);
+    if (rest){ lx = near(lx, R.w / 2, maxX); ly = near(ly, R.h / 2, maxY); }
     // a quiz file: a name too big for its place, or with no room there, goes to the first free spot around it, with a line to the place.
     // These names come after the ones that fit, so they never push a name out of its own place.
-    const alt = hasQuiz() && !shown && S.focus !== id ? LEAD_AT.map(([x, y, r]) => [x * (w / 2 + r) / s, y * (h / 2 + r) / s]).filter(([x, y]) => !edge || inX(lx + x) && inY(ly + y)).sort((p, q) => Math.hypot(...p) - Math.hypot(...q)) : null;
+    const alt = hasQuiz() && !shown && S.focus !== id ? LEAD_AT.map(([x, y, r]) => [x * (w / 2 + r) / s, y * (h / 2 + r) / s]).map(([x, y]) => [near(lx + x, R.w / 2, maxX) - lx, near(ly + y, R.h / 2, maxY) - ly]).sort((p, q) => Math.hypot(...p) - Math.hypot(...q)) : null;
     if (fits || S.focus === id || shown || alt) cand.push({ id, x: lx, y: ly, l1, l2, lines, w: w / s, h: h / s, alt, pri: S.focus === id || shown && id === S.show.id ? 1e9 : shown ? 9e8 : o.w * o.h * (given ? 1e-6 : 1) * (fits ? 1 : 1e-9) });
     // world, zoomed in: countries that never get big enough (Singapore, Hong Kong) have their name beside them
     else if (R.sets && R.w / vb.w >= maxK() / 2){ tx.classList.add('sl'); cand.push({ id, x: o.lx + o.w / 2 + 4 / s, y: o.ly, l1, l2, lines, w: w / s, h: h / s, pt: true, pri: o.w * o.h * (given ? 1e-6 : 1) }); }
@@ -815,17 +818,21 @@ function drawLabels(){
   cand.sort((p, q) => q.pri - p.pri);
   const taken = [];
   if (onStations()) for (const id of isQuick() ? S.pool : S.targets){ const o = byId[id], r = 6 / s; taken.push([o.x - r, o.y - r, o.x + r, o.y + r]); }
+  // a quiz file, not zoomed in: no name behind the zoom buttons
+  if (hasQuiz() && vb.w > R.w * .99){ const m = svg.getBoundingClientRect(), z = $('.zoom').getBoundingClientRect(), x = v => R.w / 2 + (v - m.left - m.width / 2) / s, y = v => R.h / 2 + (v - m.top - m.height / 2) / s; taken.push([x(z.left), y(z.top), x(z.right), y(z.bottom)]); }
   const dots = taken.length; // the name of a wrongly tapped station may cover other stations, but not the right name
   for (const c of cand){
     const boxAt = c => c.pt ? [c.x, c.y - c.h / 2, c.x + c.w, c.y + c.h / 2] : [c.x - c.w / 2, c.y - c.h / 2, c.x + c.w / 2, c.y + c.h / 2];
     const hit = box => c.pri < 1e9 && (c.pri === 9e8 ? taken.slice(dots) : taken).some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
     let box = boxAt(c);
-    if (hit(box) && c.alt){
-      const to = c.alt.find(([dx, dy]) => !hit(boxAt({ ...c, x: c.x + dx, y: c.y + dy })));
+    // a tap on a name answers its place, so a name keeps off the middle of every other place, unless there is no other room
+    const onMid = (box, px = 6) => S.pool.some(id => { const o = byId[id], r = px / s; return id !== c.id && o.lx > box[0] - r && o.lx < box[2] + r && o.ly > box[1] - r && o.ly < box[3] + r; });
+    if (c.alt && (hit(box) || onMid(box))){
+      const free = [[0, 0], ...c.alt].filter(([dx, dy]) => !hit(boxAt({ ...c, x: c.x + dx, y: c.y + dy }))), off = px => free.find(([dx, dy]) => !onMid(boxAt({ ...c, x: c.x + dx, y: c.y + dy }), px)), to = off(6) || off(1) || free[0];
       if (!to) continue;
       const px = byId[c.id].lx, py = byId[c.id].ly; c.x += to[0]; c.y += to[1]; box = boxAt(c);
       const ex = Math.min(Math.max(px, box[0]), box[2]), ey = Math.min(Math.max(py, box[1]), box[3]);
-      leadG.insertAdjacentHTML('beforeend', `<path d="M${px} ${py}L${ex} ${ey}"/><circle cx="${px}" cy="${py}" r="${2.5 / s}"/>`);
+      if (to[0] || to[1]) leadG.insertAdjacentHTML('beforeend', `<path d="M${px} ${py}L${ex} ${ey}"/><circle cx="${px}" cy="${py}" r="${2.5 / s}"/>`);
     }
     if (hit(box)) continue;
     taken.push(box); if (hasQuiz()) nameBox.push([c.id, box]);
@@ -1228,6 +1235,7 @@ function quickTap(id){
   // the right place is off the screen: move the map there (never otherwise, or the map would jump about)
   const b = svg.getBoundingClientRect(), m = svg.getScreenCTM(), px = x * m.a + m.e, py = y * m.d + m.f;
   if (px < b.left + 8 || px > b.right - 8 || py < b.top + 8 || py > b.bottom - 8) keepInView(ask);
+  S.show.at = {}; // the view is settled: from here on the names of the answer move with the map
   paint();
   const s = scr();
   if (isPt(ask) || Math.max(o.w, o.h) * s < 26) svg.insertAdjacentHTML('beforeend', `<circle class="ring" cx="${x}" cy="${y}" r="${15 / s}"/>`);
@@ -1727,6 +1735,8 @@ document.addEventListener('click', e => { const s = e.target.closest('[data-shar
 // A player is a random ID made here and kept in localStorage (never shown); the board shows the
 // nickname and a 4-character tag the server derives from the ID. The game works the same without it.
 let lbSeq = 0;
+// a map whose quiz file could not be loaded asks for names instead: that game has no board
+const ranked = (mode = S.mode) => !(mode === 'quick' && M.quiz && !QZ);
 function playerId(){
   let p = store.get('player', '');
   if (!/^[0-9a-f-]{36}$/.test(p)){ p = crypto.randomUUID(); store.set('player', p); }
@@ -1738,7 +1748,7 @@ const lbTime = ms => { const s = ms / 1000; return `${s / 60 | 0}:${(s % 60).toF
 // a game starts: the server notes the start time, so the answer time on the board is measured there
 function lbStart(){
   S.run = null; S.lb = null; ++lbSeq;
-  if (S.prac || isQuick() && S.mode !== 'daily') return;
+  if (S.prac || !ranked()) return;
   if (S.mode === 'daily' && S.day !== dayOf()) return; // practice of an earlier day is not ranked
   if (!API || !window.crypto || !crypto.randomUUID) return;
   S.lb = { state: 'wait' };
@@ -1879,7 +1889,7 @@ function menu(){
     <h1>${esc(M.title[lang])}</h1></div><p class="lead">${esc(M.lead[lang])}</p>
     <div class="levels${modesOf(M).length > 3 ? ' four' : ''}">${modesOf(M).map(m => { const key = R && bestKey(m), b = key && best[key];
       return `<div class="lv"><h3><span class="n">${ICON[m]}</span>${esc(tm(m))}${m === 'quick' && NEW_QUIZ.badge.includes(M.id) && isNew(NEW_QUIZ) ? ' ' + NEW_TAG : ''}</h3><p>${esc(tm(m + 'D', { n: m === 'easy' ? EASY_N : isQuick(m) ? Math.min(quickN(m), R ? quickPool(m).length : quickN(m)) : n, noun: M.noun[lang], given: R ? easyPool().length - EASY_N : '' }))}</p>${opts[m]}
-      <span class="best">${b ? `${esc(t('best'))}: ${b.pts}/${b.max} · ${fmt(b.time)}` : '&nbsp;'}${API && R && !isQuick(m) ? ` <button type="button" class="linkbtn" data-lb="${m}">${esc(t('lbAll'))} →</button>` : ''}</span>
+      <span class="best">${b ? `${esc(t('best'))}: ${b.pts}/${b.max} · ${fmt(b.time)}` : '&nbsp;'}${API && R && ranked(m) ? ` <button type="button" class="linkbtn" data-lb="${m}">${esc(t('lbAll'))} →</button>` : ''}</span>
       <button class="btn pri" type="button" data-start="${m}" ${R ? '' : 'disabled'}>${esc(t('start'))}</button></div>`; }).join('')}
       ${MAPS.filter(m => m.in === M.id).map(m => `<div class="lv"><h3>${esc(m.title[lang])} ${newBadge(m)}</h3><img src="img/${m.id}.webp" alt="" width="800" height="600" style="--y:${m.artY}%"><p>${esc(m.lead[lang])}</p>
       <a class="btn pri" href="#${m.id}">${esc(t('play'))} →</a></div>`).join('')}</div>`;

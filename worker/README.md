@@ -32,7 +32,8 @@ other personal data are stored.
 - **Same name, different people**: rows belong to the player ID, not the name, and the
   tag after the name comes from the player ID and the secret `TAG_SALT`, so nobody can take
   over someone else's row or copy their tag.
-- **Boards** are the game's `gameName()`, e.g. `world/place/europe`, `japan/type`, `hongkong/mtr/ISL`.
+- **Boards** are the game's `gameName()`, e.g. `world/place/europe`, `japan/type`, `hongkong/mtr/ISL`;
+  the quick quiz has `japan/quiz` (questions from a quiz file), `world/quick/europe` and `hongkong/quickmtr/ISL`.
   Unknown boards and scores above the full score are refused.
 
 ## Setup (once)
@@ -61,7 +62,7 @@ npm test           # in a second terminal: 43 checks, removes its own rows at th
    That address goes into `API` in `../index.html`.
 
 ## After changing the game
-- New map, mode, MTR line or world set: `npm run boards`, then `npm run deploy`.
+- New map, mode, MTR line or world set, or another number of questions in the quick quiz: `npm run boards`, then `npm run deploy`.
 - Site moved to another address: add it to `ORIGINS` in `wrangler.toml`, then `npm run deploy`.
 
 ## Deleting a row
